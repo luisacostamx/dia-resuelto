@@ -1,0 +1,19 @@
+from fastapi.testclient import TestClient
+from app.main import app
+def test_api(tmp_path,monkeypatch):
+    import app.main as m
+    def fake(mensaje,al_evento=None):
+        from app.plan import cargar_plan_demo
+        from pathlib import Path
+        from app.salida.pdf import generar_pdf
+        from app.salida.ics import generar_ics
+        p=cargar_plan_demo(); d=tmp_path/"out"; d.mkdir(exist_ok=True); (d/"plan.json").write_text(p.model_dump_json()); generar_pdf(p,d/"dia.pdf"); generar_ics(p,d/"dia.ics"); return p,d
+    monkeypatch.setattr(m,"planear",fake); c=TestClient(app); r=c.post("/api/planear",json={"mensaje":"hola"}); id_=r.json()["id"]
+    import time
+    for _ in range(100):
+        data=c.get(f"/api/planes/{id_}").json()
+        if data["estado"]!="corriendo": break
+        time.sleep(.01)
+    assert data["estado"]=="listo"
+    for n in ("plan.json","dia.pdf","dia.ics"): assert c.get(f"/api/planes/{id_}/{n}").status_code==200
+    assert c.post("/api/planear",json={"mensaje":" "}).status_code==422

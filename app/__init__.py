@@ -1,0 +1,1 @@
+"""Aplicación Día resuelto."""

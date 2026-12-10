@@ -1,0 +1,45 @@
+"""API web y traza de trabajos."""
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from threading import Lock
+from uuid import uuid4
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.templating import Jinja2Templates
+from fastapi import Request
+from pydantic import BaseModel
+from app.ejecutar import planear
+app=FastAPI(title="Día resuelto"); templates=Jinja2Templates(directory=str(Path(__file__).parent/"templates"))
+trabajos={}; lock=Lock(); pool=ThreadPoolExecutor()
+class Solicitud(BaseModel): mensaje: str
+def _ejecutar(id_,mensaje):
+    try:
+        def evento(n,r,d):
+            with lock: trabajos[id_]["eventos"].append({"nodo":n,"resumen":r,"duracion_s":round(d,3)})
+        _,carpeta=planear(mensaje,evento)
+        with lock: trabajos[id_].update(estado="listo",archivos={n:str(carpeta/n) for n in ("plan.json","dia.pdf","dia.ics")})
+    except Exception as exc:
+        with lock: trabajos[id_].update(estado="error",error=str(exc))
+@app.get("/",response_class=HTMLResponse)
+def index(request:Request): return templates.TemplateResponse(request=request,name="index.html",context={})
+@app.post("/api/planear")
+def api_planear(solicitud:Solicitud):
+    if not solicitud.mensaje.strip(): raise HTTPException(422,"mensaje vacío")
+    id_=uuid4().hex[:12]
+    with lock: trabajos[id_] = {"estado":"corriendo","eventos":[],"archivos":{}}
+    pool.submit(_ejecutar,id_,solicitud.mensaje); return {"id":id_}
+@app.get("/api/planes/{id_}")
+def estado(id_:str):
+    with lock:
+        if id_ not in trabajos: raise HTTPException(404,"No encontrado")
+        return {k:trabajos[id_][k] for k in ("estado","eventos","archivos")}
+@app.get("/api/planes/{id_}/{archivo}")
+def archivo(id_:str,archivo:str):
+    with lock:
+        path=trabajos.get(id_,{}).get("archivos",{}).get(archivo)
+    if not path: raise HTTPException(404,"Archivo no disponible")
+    return FileResponse(path,filename=archivo)
+@app.get("/traza/{id_}",response_class=HTMLResponse)
+def traza(request:Request,id_:str): return templates.TemplateResponse(request=request,name="traza.html",context={"id":id_})
+@app.get("/health")
+def health(): return {"ok":True}
