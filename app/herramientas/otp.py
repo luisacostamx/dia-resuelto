@@ -11,7 +11,7 @@ from app.plan import ParadaTransporte, Paso, Ruta, Tramo
 
 TARIFA_MXN = 9.5  # fare_attributes.txt del GTFS, corte 2026-12-04.
 _CONSULTA = """
-query Ruta($from: CoordinatesInput!, $to: CoordinatesInput!, $date: String!,
+query Ruta($from: InputCoordinates!, $to: InputCoordinates!, $date: String!,
            $time: String!, $arriveBy: Boolean!) {
   plan(from: $from, to: $to, date: $date, time: $time,
        arriveBy: $arriveBy, numItineraries: 5) {
@@ -133,7 +133,10 @@ def planear_viaje(
     finally:
         if propio:
             cliente.close()
-    itinerarios = datos.get("data", {}).get("plan", {}).get("itineraries", [])
+    if datos.get("errors"):
+        # Un error de la consulta no es "sin ruta": que se note y que LangGraph reintente.
+        raise RuntimeError(f"OTP respondió con error: {datos['errors'][0].get('message', '')}")
+    itinerarios = ((datos.get("data") or {}).get("plan") or {}).get("itineraries") or []
     if not itinerarios:
         return None
     elegido = (
