@@ -58,6 +58,13 @@ def _tramo(origen, destino, reloj: datetime, supuestos: list[str]) -> Tramo:
     )
 
 
+def _minuto_siguiente(momento: datetime) -> datetime:
+    """Redondea hacia arriba al minuto completo."""
+    if momento.second or momento.microsecond:
+        return momento.replace(second=0, microsecond=0) + timedelta(minutes=1)
+    return momento
+
+
 def nodo(estado) -> dict:
     """Calcula el itinerario real alternando tramos y paradas."""
     if modo_demo():
@@ -119,7 +126,8 @@ def nodo(estado) -> dict:
                 lugar=objetivo,
             )
         )
-        reloj = fin_parada
+        # OTP recibe HH:MM: se redondea al minuto siguiente para no salir «antes».
+        reloj = _minuto_siguiente(fin_parada)
         actual = objetivo
 
     if estado.get("regresa_a_origen"):

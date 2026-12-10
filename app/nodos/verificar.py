@@ -1,6 +1,6 @@
 """Agente Verificador; en la versión real usará solo código."""
 
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from app.plan import Problema, Verificacion, cargar_plan_demo
 
@@ -37,7 +37,8 @@ def nodo(estado) -> dict:
                 problemas.append(
                     Problema(tipo="cerrado", detalle=f"Lugar cerrado: {elemento.lugar.nombre}")
                 )
-        if ultimo is not None and inicio < ultimo:
+        # Tolerancia de 1 min: OTP trabaja en minutos y nuestro reloj trae segundos.
+        if ultimo is not None and inicio < ultimo - timedelta(minutes=1):
             problemas.append(
                 Problema(
                     tipo="ruta_inexistente", detalle="Las horas del itinerario no son crecientes"

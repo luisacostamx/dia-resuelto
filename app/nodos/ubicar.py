@@ -30,9 +30,16 @@ def nodo(envio) -> dict:
     categoria = envio["categoria"]
     resultados = buscar(texto)
     if not resultados:
-        simplificado = " ".join(_PALABRAS.sub(" ", texto).split())
-        if simplificado and simplificado.casefold() != texto.casefold():
-            resultados = buscar(simplificado)
+        # Variantes: «Ciudad del Sol en Zapopan» → «Ciudad del Sol, Zapopan», luego sin
+        # artículos. Cada intento respeta el límite de 1 petición por segundo.
+        con_coma = " ".join(texto.replace(" en ", ", ").split())
+        simplificado = " ".join(_PALABRAS.sub(" ", con_coma).split())
+        intentados = {texto.casefold()}
+        for variante in (con_coma, simplificado):
+            if resultados or not variante or variante.casefold() in intentados:
+                continue
+            intentados.add(variante.casefold())
+            resultados = buscar(variante)
     supuestos = []
     if resultados:
         resultado = resultados[0]

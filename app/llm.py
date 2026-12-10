@@ -32,6 +32,7 @@ def _opencode(prompt: str) -> str:
             ],
             cwd=directorio,
             capture_output=True,
+            timeout=int(os.getenv("OPENCODE_TIMEOUT_S", "180")),
             text=True,
             check=False,
         )
@@ -52,39 +53,64 @@ def _opencode(prompt: str) -> str:
     return "".join(textos)
 
 
+def _prompt_opencode(system: str, usuario: str, modelo_salida: type[BaseModel]) -> str:
+    """opencode no acepta un esquema aparte: va dentro del prompt, con ejemplo de forma."""
+    esquema = json.dumps(modelo_salida.model_json_schema(), ensure_ascii=False)
+    return (
+        f"{system}\n\n"
+        "FORMATO DE RESPUESTA (obligatorio): responde SOLO con un objeto JSON, sin texto "
+        "antes ni después, que cumpla EXACTAMENTE este JSON Schema. Usa solo los campos "
+        "definidos, con sus tipos (las listas son listas aunque tengan un elemento; los "
+        "campos que pueden ser null se incluyen con null).\n"
+        f"{esquema}\n\n"
+        f"ENTRADA:\n{usuario}"
+    )
+
+
+def _claude_cli(system: str, usuario: str, modelo_salida: type[BaseModel]) -> str:
+    resultado = subprocess.run(
+        [
+            "claude",
+            "-p",
+            "--output-format",
+            "json",
+            "--json-schema",
+            json.dumps(modelo_salida.model_json_schema()),
+            "--system-prompt",
+            system,
+            "--tools",
+            "",
+            usuario,
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=int(os.getenv("CLAUDE_TIMEOUT_S", "180")),
+    )
+    datos = json.loads(resultado.stdout)
+    return json.dumps(datos.get("structured_output") or datos.get("result", ""))
+
+
 def llamar_estructurado(system: str, usuario: str, modelo_salida: type[BaseModel]) -> BaseModel:
-    prompt = f"{system}\n\n{usuario}"
+    """Llama al motor configurado y valida la respuesta; un reintento con el error a la vista."""
+    motor = os.getenv("LLM_BACKEND", "opencode")
+    if motor not in {"opencode", "claude_cli"}:
+        raise ValueError(f"LLM_BACKEND no reconocido: {motor}")
+    prompt = _prompt_opencode(system, usuario, modelo_salida)
     for intento in range(2):
-        motor = os.getenv("LLM_BACKEND", "opencode")
         if motor == "opencode":
             texto = _opencode(prompt)
-        elif motor == "claude_cli":
-            resultado = subprocess.run(
-                [
-                    "claude",
-                    "-p",
-                    "--output-format",
-                    "json",
-                    "--json-schema",
-                    json.dumps(modelo_salida.model_json_schema()),
-                    "--system-prompt",
-                    system,
-                    "--tools",
-                    "",
-                    usuario,
-                ],
-                capture_output=True,
-                text=True,
-                check=True,
-            )
-            datos = json.loads(resultado.stdout)
-            texto = json.dumps(datos.get("structured_output", datos.get("result", "")))
         else:
-            raise ValueError(f"LLM_BACKEND no reconocido: {motor}")
+            texto = _claude_cli(system, usuario, modelo_salida)
         try:
             return modelo_salida.model_validate_json(extraer_json(texto))
-        except (ValueError, Exception):
+        except (ValueError, json.JSONDecodeError) as error:
+            # pydantic.ValidationError hereda de ValueError.
             if intento:
                 raise
-            prompt += "\nResponde únicamente con JSON válido del esquema solicitado."
+            prompt += (
+                "\n\nTu respuesta anterior NO cumplió el esquema. Errores:\n"
+                f"{str(error)[:1500]}\n"
+                "Corrige y responde de nuevo SOLO con el JSON válido."
+            )
     raise AssertionError("inalcanzable")
