@@ -16,7 +16,7 @@ def test_grafo_completo_demo():
         )
     )
     names = [n for u in updates for n in u]
-    assert names.count("ubicar") == len(p.tareas)
+    assert names.count("ubicar") == len(p.tareas) + 1  # + origen
     assert "armar" in names
 
 
