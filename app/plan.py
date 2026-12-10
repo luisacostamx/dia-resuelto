@@ -1,15 +1,20 @@
 """Modelos del contrato plan v1."""
+
+import json
 from pathlib import Path
 from typing import Annotated, Literal
-import json
+
 from pydantic import BaseModel, ConfigDict, Field
+
 
 class Modelo(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
+
 class Horario(Modelo):
     abre: str
     cierra: str
+
 
 class Lugar(Modelo):
     nombre: str
@@ -18,6 +23,7 @@ class Lugar(Modelo):
     lon: float
     fuente: Literal["nominatim", "gtfs", "supuesto"]
     horario: Horario | None
+
 
 class Tarea(Modelo):
     id: str
@@ -28,16 +34,19 @@ class Tarea(Modelo):
     lugar: Lugar
     que_llevar: list[str]
 
+
 class Ruta(Modelo):
     corta: str
     nombre: str
     color: str
+
 
 class ParadaTransporte(Modelo):
     nombre: str
     lat: float
     lon: float
     parada_id: str
+
 
 class Paso(Modelo):
     modo: Literal["caminar", "camion", "macro", "tren", "electrico"]
@@ -48,6 +57,7 @@ class Paso(Modelo):
     llega: str
     distancia_m: float
     geometria: str
+
 
 class Tramo(Modelo):
     tipo: Literal["tramo"]
@@ -60,6 +70,7 @@ class Tramo(Modelo):
     transbordos: int
     pasos: list[Paso]
 
+
 class Parada(Modelo):
     tipo: Literal["parada"]
     tarea_id: str
@@ -68,13 +79,16 @@ class Parada(Modelo):
     margen_min: int
     lugar: Lugar
 
+
 ElementoItinerario = Annotated[Tramo | Parada, Field(discriminator="tipo")]
+
 
 class HoraClima(Modelo):
     hora: str
     temp_c: float
     prob_lluvia: int
     codigo: int
+
 
 class Resumen(Modelo):
     sale_de_casa: str
@@ -84,22 +98,27 @@ class Resumen(Modelo):
     costo_total_mxn: float
     transbordos: int
 
+
 class Problema(Modelo):
     tipo: Literal["llega_tarde", "cerrado", "ruta_inexistente", "sin_ruta"]
     detalle: str
+
 
 class Verificacion(Modelo):
     ok: bool
     problemas: list[Problema]
 
+
 class PlanB(Modelo):
     si: str
     entonces: str
+
 
 class Fuente(Modelo):
     dato: str
     fuente: str
     corte: str
+
 
 class Plan(Modelo):
     version: Literal[1]
@@ -116,6 +135,7 @@ class Plan(Modelo):
     plan_b: list[PlanB]
     supuestos: list[str]
     fuentes: list[Fuente]
+
 
 def cargar_plan_demo() -> Plan:
     ruta = Path(__file__).resolve().parents[1] / "ejemplos" / "plan-demo.json"

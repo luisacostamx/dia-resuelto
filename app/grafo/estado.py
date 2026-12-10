@@ -1,9 +1,13 @@
 """Estado compartido por los nodos LangGraph."""
+
 from typing import Annotated, TypedDict
-from app.plan import Lugar, Tarea, Verificacion, Plan, PlanB
+
+from app.plan import Lugar, Plan, PlanB, Tarea, Verificacion
+
 
 def mezclar_diccionarios(izquierda: dict, derecha: dict) -> dict:
     return {**izquierda, **derecha}
+
 
 class Estado(TypedDict, total=False):
     mensaje: str

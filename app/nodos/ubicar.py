@@ -1,5 +1,8 @@
 """Agente Ubicador; en la versión real usará Nominatim + IA."""
+
 from app.plan import cargar_plan_demo
+
+
 def nodo(estado) -> dict:
     """Ubica la tarea recibida con el lugar correspondiente del demo."""
     tarea = estado["tarea"]

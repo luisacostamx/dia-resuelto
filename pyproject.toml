@@ -3,7 +3,7 @@ name = "dia-resuelto"
 version = "0.1.0"
 description = "Planeador de días en transporte público de Guadalajara"
 requires-python = ">=3.12,<3.13"
-dependencies = ["langgraph", "fastapi", "jinja2", "pydantic>=2", "httpx", "python-dotenv", "reportlab", "icalendar"]
+dependencies = ["langgraph", "fastapi", "uvicorn[standard]", "jinja2", "pydantic>=2", "httpx", "python-dotenv", "reportlab", "icalendar"]
 
 [dependency-groups]
 dev = ["ruff", "pytest"]
@@ -17,3 +17,4 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
