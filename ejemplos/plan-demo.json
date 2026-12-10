@@ -1,0 +1,182 @@
+{
+  "version": 1,
+  "fecha": "2026-12-11",
+  "mensaje_original": "Mañana salgo de Ciudad del Sol a las 8:30, sin carro. Cita en el IMSS a las 10, recoger lentes en Plaza del Sol, fruta en un tianguis y a las 6 recoger a mi hija en la escuela.",
+  "origen": {
+    "nombre": "Casa (Ciudad del Sol)",
+    "direccion": "Ciudad del Sol, Zapopan",
+    "lat": 20.6497,
+    "lon": -103.4093,
+    "fuente": "supuesto",
+    "horario": null
+  },
+  "regreso": {
+    "nombre": "Casa (Ciudad del Sol)",
+    "direccion": "Ciudad del Sol, Zapopan",
+    "lat": 20.6497,
+    "lon": -103.4093,
+    "fuente": "supuesto",
+    "horario": null
+  },
+  "tareas": [
+    {
+      "id": "t1",
+      "descripcion": "Cita en el IMSS",
+      "tipo": "fija",
+      "hora_fija": "2026-12-11T10:00:00-06:00",
+      "duracion_min": 60,
+      "lugar": {
+        "nombre": "IMSS (por definir)",
+        "direccion": "",
+        "lat": 20.67,
+        "lon": -103.37,
+        "fuente": "supuesto",
+        "horario": {
+          "abre": "07:00",
+          "cierra": "20:00"
+        }
+      },
+      "que_llevar": [
+        "INE",
+        "Carnet del IMSS"
+      ]
+    },
+    {
+      "id": "t2",
+      "descripcion": "Recoger lentes",
+      "tipo": "flexible",
+      "hora_fija": null,
+      "duracion_min": 20,
+      "lugar": {
+        "nombre": "Plaza del Sol",
+        "direccion": "Av. López Mateos Sur, Zapopan",
+        "lat": 20.6502,
+        "lon": -103.4018,
+        "fuente": "nominatim",
+        "horario": {
+          "abre": "10:00",
+          "cierra": "21:00"
+        }
+      },
+      "que_llevar": [
+        "Ticket de los lentes"
+      ]
+    }
+  ],
+  "itinerario": [
+    {
+      "tipo": "tramo",
+      "desde": "Casa (Ciudad del Sol)",
+      "hasta": "IMSS (por definir)",
+      "sale": "2026-12-11T09:05:00-06:00",
+      "llega": "2026-12-11T09:48:00-06:00",
+      "duracion_min": 43,
+      "costo_mxn": 11.0,
+      "transbordos": 1,
+      "pasos": [
+        {
+          "modo": "caminar",
+          "ruta": null,
+          "sube_en": null,
+          "baja_en": null,
+          "sale": "2026-12-11T09:05:00-06:00",
+          "llega": "2026-12-11T09:12:00-06:00",
+          "distancia_m": 550,
+          "geometria": ""
+        },
+        {
+          "modo": "macro",
+          "ruta": {
+            "corta": "MP",
+            "nombre": "Mi Macro Periférico",
+            "color": "#E4002B"
+          },
+          "sube_en": {
+            "nombre": "(parada ejemplo)",
+            "lat": 20.65,
+            "lon": -103.41,
+            "parada_id": "X"
+          },
+          "baja_en": {
+            "nombre": "(parada ejemplo)",
+            "lat": 20.66,
+            "lon": -103.38,
+            "parada_id": "Y"
+          },
+          "sale": "2026-12-11T09:12:00-06:00",
+          "llega": "2026-12-11T09:40:00-06:00",
+          "distancia_m": 7800,
+          "geometria": ""
+        }
+      ]
+    },
+    {
+      "tipo": "parada",
+      "tarea_id": "t1",
+      "llegada": "2026-12-11T09:48:00-06:00",
+      "salida": "2026-12-11T11:00:00-06:00",
+      "margen_min": 12,
+      "lugar": {
+        "nombre": "IMSS (por definir)",
+        "direccion": "",
+        "lat": 20.67,
+        "lon": -103.37,
+        "fuente": "supuesto",
+        "horario": {
+          "abre": "07:00",
+          "cierra": "20:00"
+        }
+      }
+    }
+  ],
+  "clima": [
+    {
+      "hora": "2026-12-11T16:00:00-06:00",
+      "temp_c": 24.0,
+      "prob_lluvia": 60,
+      "codigo": 61
+    }
+  ],
+  "avisos": [
+    "Lleva paraguas a partir de las 16:00 (60 % de lluvia)."
+  ],
+  "resumen": {
+    "sale_de_casa": "2026-12-11T09:05:00-06:00",
+    "termina": "2026-12-11T18:40:00-06:00",
+    "minutos_transporte": 120,
+    "minutos_caminando": 35,
+    "costo_total_mxn": 44.0,
+    "transbordos": 3
+  },
+  "verificacion": {
+    "ok": true,
+    "problemas": []
+  },
+  "plan_b": [
+    {
+      "si": "La cita del IMSS se alarga 30 min",
+      "entonces": "Deja el tianguis para el sábado; los lentes siguen dando tiempo."
+    }
+  ],
+  "supuestos": [
+    "«IMSS» se tomó como la clínica más cercana a tu ruta: confírmalo.",
+    "La salida se calculó para llegar 10 min antes de la cita."
+  ],
+  "fuentes": [
+    {
+      "dato": "rutas y horarios",
+      "fuente": "GTFS SETRAN vía Mobility Database",
+      "corte": "2026-12-04"
+    },
+    {
+      "dato": "clima",
+      "fuente": "Open-Meteo",
+      "corte": "pronóstico del día"
+    },
+    {
+      "dato": "ubicaciones",
+      "fuente": "OpenStreetMap / Nominatim",
+      "corte": "consulta del día"
+    }
+  ]
+}
