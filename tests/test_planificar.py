@@ -109,18 +109,35 @@ def test_planifica_respeta_despues_de(monkeypatch):
     tareas = [_tarea("t1"), _tarea("t2")]
     pendientes = [
         Pendiente(
-            id="t1", descripcion="Primero", tipo="flexible", hora_fija=None,
-            duracion_min=10, lugar_texto="uno", categoria="otro", que_llevar=[],
+            id="t1",
+            descripcion="Primero",
+            tipo="flexible",
+            hora_fija=None,
+            duracion_min=10,
+            lugar_texto="uno",
+            categoria="otro",
+            que_llevar=[],
         ),
         Pendiente(
-            id="t2", descripcion="Después", tipo="flexible", hora_fija=None,
-            duracion_min=10, lugar_texto="dos", categoria="otro", que_llevar=[],
+            id="t2",
+            descripcion="Después",
+            tipo="flexible",
+            hora_fija=None,
+            duracion_min=10,
+            lugar_texto="dos",
+            categoria="otro",
+            que_llevar=[],
             despues_de="t1",
         ),
     ]
     _sin_ia(monkeypatch, planificar)
-    salida = planificar.nodo({
-        "fecha": "2026-12-11", "hora_salida": "08:00", "tareas": tareas,
-        "pendientes": pendientes, "matriz": _matriz(["t1", "t2"]),
-    })
+    salida = planificar.nodo(
+        {
+            "fecha": "2026-12-11",
+            "hora_salida": "08:00",
+            "tareas": tareas,
+            "pendientes": pendientes,
+            "matriz": _matriz(["t1", "t2"]),
+        }
+    )
     assert salida["orden"] == ["t1", "t2"]

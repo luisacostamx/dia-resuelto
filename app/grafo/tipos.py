@@ -5,8 +5,16 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict
 
 Categoria = Literal[
-    "salud", "gobierno", "banco", "tienda", "mercado", "escuela", "trabajo", "casa",
-    "evento", "otro"
+    "salud",
+    "gobierno",
+    "banco",
+    "tienda",
+    "mercado",
+    "escuela",
+    "trabajo",
+    "casa",
+    "evento",
+    "otro",
 ]
 
 

@@ -101,9 +101,7 @@ class Resumen(Modelo):
 
 
 class Problema(Modelo):
-    tipo: Literal[
-        "llega_tarde", "cerrado", "ruta_inexistente", "sin_ruta", "lugar_no_encontrado"
-    ]
+    tipo: Literal["llega_tarde", "cerrado", "ruta_inexistente", "sin_ruta", "lugar_no_encontrado"]
     detalle: str
 
 

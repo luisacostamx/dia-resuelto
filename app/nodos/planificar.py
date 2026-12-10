@@ -130,8 +130,7 @@ def nodo(estado: dict) -> dict:
 
     tareas_lista = [Tarea.model_validate(t) for t in estado.get("tareas", [])]
     dependencias = {
-        pendiente.id: pendiente.despues_de
-        for pendiente in estado.get("pendientes", [])
+        pendiente.id: pendiente.despues_de for pendiente in estado.get("pendientes", [])
     }
     tareas_lista = [
         tarea.model_copy(

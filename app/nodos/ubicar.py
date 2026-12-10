@@ -35,13 +35,9 @@ def nodo(envio) -> dict:
     if entre_parentesis:
         variantes.extend([entre_parentesis.group(1).strip(), sin_parentesis])
     direccion_base = entre_parentesis.group(1).strip() if entre_parentesis else texto
-    sin_numero = re.sub(
-        r"\b(\D+?)\s+\d+[A-Za-z]?\b", r"\1", direccion_base, count=1
-    )
+    sin_numero = re.sub(r"\b(\D+?)\s+\d+[A-Za-z]?\b", r"\1", direccion_base, count=1)
     sin_numero = re.sub(r"\s+,", ",", sin_numero)
-    variantes.extend(
-        [sin_numero, texto.replace(" en ", ", "), _PALABRAS.sub(" ", texto)]
-    )
+    variantes.extend([sin_numero, texto.replace(" en ", ", "), _PALABRAS.sub(" ", texto)])
     resultados = []
     intentados = set()
     for variante in variantes:

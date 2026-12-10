@@ -52,20 +52,24 @@ def test_ubicar_prueba_direccion_de_parentesis_sin_numero(monkeypatch):
     def buscar(texto):
         consultas.append(texto)
         if texto == "Chimalhuacán, Ciudad del Sol, Zapopan":
-            return [{
-                "nombre": "UNIAT",
-                "direccion": texto,
-                "lat": 20.65,
-                "lon": -103.4,
-            }]
+            return [
+                {
+                    "nombre": "UNIAT",
+                    "direccion": texto,
+                    "lat": 20.65,
+                    "lon": -103.4,
+                }
+            ]
         return []
 
     monkeypatch.setattr(ubicar, "buscar", buscar)
-    salida = ubicar.nodo({
-        "id": "t1",
-        "texto": "UNIAT (Chimalhuacán 20, Ciudad del Sol, Zapopan)",
-        "categoria": "evento",
-    })
+    salida = ubicar.nodo(
+        {
+            "id": "t1",
+            "texto": "UNIAT (Chimalhuacán 20, Ciudad del Sol, Zapopan)",
+            "categoria": "evento",
+        }
+    )
     assert salida["lugares"]["t1"].fuente == "nominatim"
     assert consultas[3] == "Chimalhuacán, Ciudad del Sol, Zapopan"
 
