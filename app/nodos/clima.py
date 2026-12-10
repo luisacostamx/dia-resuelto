@@ -26,8 +26,7 @@ def nodo(estado) -> dict:
         primera = min(lluvias, key=lambda dato: dato.hora)
         maxima = max(dato.prob_lluvia for dato in clima)
         avisos.append(
-            f"Lleva paraguas a partir de las {primera.hora[11:16]} "
-            f"({maxima} % de lluvia)."
+            f"Lleva paraguas a partir de las {primera.hora[11:16]} ({maxima} % de lluvia)."
         )
     maxima_temp = max(dato.temp_c for dato in clima)
     if maxima_temp >= 30:

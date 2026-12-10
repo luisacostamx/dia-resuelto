@@ -49,9 +49,15 @@ def _itinerario(salida, llegada):
 
 def test_convierte_pasos_costos_colores_y_horas(monkeypatch):
     monkeypatch.setenv("MODO_DEMO", "0")
-    datos = {"data": {"plan": {"itineraries": [_itinerario(
-        "2026-12-11T08:00:00-06:00", "2026-12-11T08:45:00-06:00"
-    )]}}}
+    datos = {
+        "data": {
+            "plan": {
+                "itineraries": [
+                    _itinerario("2026-12-11T08:00:00-06:00", "2026-12-11T08:45:00-06:00")
+                ]
+            }
+        }
+    }
 
     def responder(request):
         cuerpo = request.read().decode()
@@ -59,9 +65,12 @@ def test_convierte_pasos_costos_colores_y_horas(monkeypatch):
         return httpx.Response(200, json=datos)
 
     cliente = httpx.Client(transport=httpx.MockTransport(responder))
-    tramo = planear_viaje((20.65, -103.4), (20.67, -103.35), datetime.fromisoformat(
-        "2026-12-11T08:00:00-06:00"
-    ), client=cliente)
+    tramo = planear_viaje(
+        (20.65, -103.4),
+        (20.67, -103.35),
+        datetime.fromisoformat("2026-12-11T08:00:00-06:00"),
+        client=cliente,
+    )
     assert [p.modo for p in tramo.pasos] == ["caminar", "macro", "camion", "caminar"]
     assert tramo.pasos[1].ruta.color == "#E4002B"
     assert tramo.pasos[2].ruta.corta == "C123-V1"
@@ -77,24 +86,38 @@ def test_llegar_antes_elige_salida_mas_tarde(monkeypatch):
     monkeypatch.setenv("MODO_DEMO", "0")
     temprano = _itinerario("2026-12-11T08:00:00-06:00", "2026-12-11T08:45:00-06:00")
     tarde = _itinerario("2026-12-11T08:20:00-06:00", "2026-12-11T08:55:00-06:00")
-    cliente = httpx.Client(transport=httpx.MockTransport(
-        lambda request: httpx.Response(200, json={"data": {"plan": {
-            "itineraries": [temprano, tarde]
-        }}})
-    ))
-    tramo = planear_viaje((20.65, -103.4), (20.67, -103.35), datetime.fromisoformat(
-        "2026-12-11T09:00:00-06:00"
-    ), llegar_antes=True, client=cliente)
+    cliente = httpx.Client(
+        transport=httpx.MockTransport(
+            lambda request: httpx.Response(
+                200, json={"data": {"plan": {"itineraries": [temprano, tarde]}}}
+            )
+        )
+    )
+    tramo = planear_viaje(
+        (20.65, -103.4),
+        (20.67, -103.35),
+        datetime.fromisoformat("2026-12-11T09:00:00-06:00"),
+        llegar_antes=True,
+        client=cliente,
+    )
     assert tramo.sale == "2026-12-11T08:20:00-06:00"
     cliente.close()
 
 
 def test_sin_itinerarios_devuelve_none(monkeypatch):
     monkeypatch.setenv("MODO_DEMO", "0")
-    cliente = httpx.Client(transport=httpx.MockTransport(
-        lambda request: httpx.Response(200, json={"data": {"plan": {"itineraries": []}}})
-    ))
-    assert planear_viaje((20.65, -103.4), (20.67, -103.35), datetime.fromisoformat(
-        "2026-12-11T09:00:00-06:00"
-    ), client=cliente) is None
+    cliente = httpx.Client(
+        transport=httpx.MockTransport(
+            lambda request: httpx.Response(200, json={"data": {"plan": {"itineraries": []}}})
+        )
+    )
+    assert (
+        planear_viaje(
+            (20.65, -103.4),
+            (20.67, -103.35),
+            datetime.fromisoformat("2026-12-11T09:00:00-06:00"),
+            client=cliente,
+        )
+        is None
+    )
     cliente.close()

@@ -2,19 +2,17 @@
 
 from datetime import datetime, timedelta
 from math import asin, cos, radians, sin, sqrt
+from zoneinfo import ZoneInfo
 
 from app.config import ZONA_HORARIA, modo_demo
 from app.herramientas.otp import planear_viaje
 from app.plan import Parada, Paso, Tramo, cargar_plan_demo
-from zoneinfo import ZoneInfo
 
 
 def _distancia_km(a: tuple[float, float], b: tuple[float, float]) -> float:
     """Calcula distancia geodésica aproximada entre coordenadas."""
     lat1, lon1, lat2, lon2 = map(radians, (*a, *b))
-    valor = sin((lat2 - lat1) / 2) ** 2 + cos(lat1) * cos(lat2) * sin(
-        (lon2 - lon1) / 2
-    ) ** 2
+    valor = sin((lat2 - lat1) / 2) ** 2 + cos(lat1) * cos(lat2) * sin((lon2 - lon1) / 2) ** 2
     return 6371 * 2 * asin(sqrt(valor))
 
 
@@ -66,9 +64,9 @@ def nodo(estado) -> dict:
         return {"itinerario": cargar_plan_demo().itinerario, "supuestos": []}
 
     zona = ZoneInfo(ZONA_HORARIA)
-    reloj = datetime.fromisoformat(
-        f"{estado['fecha']}T{estado['hora_salida']}:00"
-    ).replace(tzinfo=zona)
+    reloj = datetime.fromisoformat(f"{estado['fecha']}T{estado['hora_salida']}:00").replace(
+        tzinfo=zona
+    )
     tareas = {t.id: t for t in estado.get("tareas", [])}
     lugares = estado.get("lugares", {})
     actual = lugares["origen"]
@@ -90,9 +88,7 @@ def nodo(estado) -> dict:
             if tramo is not None and datetime.fromisoformat(tramo.sale) < reloj:
                 tramo = _tramo(actual, objetivo, reloj, supuestos)
             elif tramo is not None:
-                tramo = tramo.model_copy(
-                    update={"desde": actual.nombre, "hasta": objetivo.nombre}
-                )
+                tramo = tramo.model_copy(update={"desde": actual.nombre, "hasta": objetivo.nombre})
             else:
                 tramo = _tramo(actual, objetivo, reloj, supuestos)
         else:
@@ -111,10 +107,7 @@ def nodo(estado) -> dict:
         if tarea.tipo == "fija" and tarea.hora_fija:
             margen = max(
                 0,
-                int(
-                    (datetime.fromisoformat(tarea.hora_fija) - llegada).total_seconds()
-                    // 60
-                ),
+                int((datetime.fromisoformat(tarea.hora_fija) - llegada).total_seconds() // 60),
             )
         itinerario.append(
             Parada(

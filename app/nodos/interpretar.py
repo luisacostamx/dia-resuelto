@@ -100,4 +100,6 @@ def nodo(estado: dict) -> dict:
     if not isinstance(interpretacion, Interpretacion):
         interpretacion = Interpretacion.model_validate(interpretacion)
     interpretacion = _normalizar(interpretacion)
-    return interpretacion.model_dump()
+    datos = interpretacion.model_dump(exclude={"pendientes"})
+    # Los pendientes viajan como objetos Pendiente, igual que en la rama demo.
+    return {**datos, "pendientes": interpretacion.pendientes}

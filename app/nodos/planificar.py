@@ -58,33 +58,38 @@ def _evaluar(orden, tareas, matriz, hora_salida):
             horario = tarea.lugar.horario
             if horario:
                 cierra = datetime.combine(
-                    llegada.date(), datetime.strptime(horario.cierra, "%H:%M").time(),
+                    llegada.date(),
+                    datetime.strptime(horario.cierra, "%H:%M").time(),
                     tzinfo=llegada.tzinfo,
                 )
                 if inicio + timedelta(minutes=tarea.duracion_min) > cierra:
                     retraso += int(
-                        (inicio + timedelta(minutes=tarea.duracion_min) - cierra)
-                        .total_seconds() // 60
+                        (inicio + timedelta(minutes=tarea.duracion_min) - cierra).total_seconds()
+                        // 60
                     )
                     factible = False
         else:
             inicio = llegada
             horario = tarea.lugar.horario
             if horario:
-                abre = datetime.combine(llegada.date(), datetime.strptime(
-                    horario.abre, "%H:%M"
-                ).time(), tzinfo=llegada.tzinfo)
-                cierra = datetime.combine(llegada.date(), datetime.strptime(
-                    horario.cierra, "%H:%M"
-                ).time(), tzinfo=llegada.tzinfo)
+                abre = datetime.combine(
+                    llegada.date(),
+                    datetime.strptime(horario.abre, "%H:%M").time(),
+                    tzinfo=llegada.tzinfo,
+                )
+                cierra = datetime.combine(
+                    llegada.date(),
+                    datetime.strptime(horario.cierra, "%H:%M").time(),
+                    tzinfo=llegada.tzinfo,
+                )
                 if inicio < abre:
                     espera = int((abre - inicio).total_seconds() // 60)
                     costo += espera
                     inicio = abre
                 if inicio + timedelta(minutes=tarea.duracion_min) > cierra:
                     retraso += int(
-                        (inicio + timedelta(minutes=tarea.duracion_min) - cierra)
-                        .total_seconds() // 60
+                        (inicio + timedelta(minutes=tarea.duracion_min) - cierra).total_seconds()
+                        // 60
                     )
                     factible = False
         reloj = inicio + timedelta(minutes=tarea.duracion_min)
@@ -128,18 +133,12 @@ def nodo(estado: dict) -> dict:
     problemas = getattr(verificacion, "problemas", None)
     if isinstance(verificacion, dict):
         problemas = verificacion.get("problemas", [])
-    orden_anterior = (
-        estado.get("orden")
-        if estado.get("intentos", 0) >= 1 and problemas
-        else None
-    )
+    orden_anterior = estado.get("orden") if estado.get("intentos", 0) >= 1 and problemas else None
     candidatos = []
     for orden in _ordenes(tareas_lista):
         if orden_anterior and orden == orden_anterior:
             continue
-        factible, costo, retraso, llegadas = _evaluar(
-            orden, tareas, matriz, hora_salida
-        )
+        factible, costo, retraso, llegadas = _evaluar(orden, tareas, matriz, hora_salida)
         candidatos.append((factible, costo, retraso, orden, llegadas))
     if not candidatos:
         candidatos.append((True, 0, 0, [], {}))
@@ -190,9 +189,7 @@ def nodo(estado: dict) -> dict:
             plan_b = [
                 PlanB(
                     si=f"Te retrasas en {fija_critica.descripcion}",
-                    entonces=(
-                        f"Deja «{ultimo_flexible.descripcion}» para otro día."
-                    ),
+                    entonces=(f"Deja «{ultimo_flexible.descripcion}» para otro día."),
                 )
             ]
         else:

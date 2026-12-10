@@ -3,27 +3,27 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from math import asin, cos, radians, sin, sqrt
+from zoneinfo import ZoneInfo
 
 from app.config import ZONA_HORARIA, modo_demo
 from app.grafo.tipos import Pendiente
 from app.herramientas.otp import planear_viaje
 from app.plan import Tarea, cargar_plan_demo
-from zoneinfo import ZoneInfo
 
 
 def _iso_hora(fecha: str, hora: str) -> str:
     """Forma una hora local ISO con el desplazamiento vigente en Guadalajara."""
-    return datetime.fromisoformat(f"{fecha}T{hora}:00").replace(
-        tzinfo=ZoneInfo(ZONA_HORARIA)
-    ).isoformat(timespec="seconds")
+    return (
+        datetime.fromisoformat(f"{fecha}T{hora}:00")
+        .replace(tzinfo=ZoneInfo(ZONA_HORARIA))
+        .isoformat(timespec="seconds")
+    )
 
 
 def _distancia_km(a: tuple[float, float], b: tuple[float, float]) -> float:
     """Calcula distancia geodésica aproximada entre dos coordenadas."""
     lat1, lon1, lat2, lon2 = map(radians, (*a, *b))
-    valor = sin((lat2 - lat1) / 2) ** 2 + cos(lat1) * cos(lat2) * sin(
-        (lon2 - lon1) / 2
-    ) ** 2
+    valor = sin((lat2 - lat1) / 2) ** 2 + cos(lat1) * cos(lat2) * sin((lon2 - lon1) / 2) ** 2
     return 6371 * 2 * asin(sqrt(valor))
 
 
@@ -55,9 +55,7 @@ def nodo(estado) -> dict:
         return {"tareas": plan.tareas, "matriz": matriz, "supuestos": []}
 
     fecha = estado["fecha"]
-    salida = datetime.fromisoformat(
-        _iso_hora(fecha, estado["hora_salida"])
-    )
+    salida = datetime.fromisoformat(_iso_hora(fecha, estado["hora_salida"]))
     lugares = estado.get("lugares", {})
     pendientes = estado.get("pendientes", [])
     tareas = [_tarea(p, lugares[p.id], fecha) for p in pendientes]

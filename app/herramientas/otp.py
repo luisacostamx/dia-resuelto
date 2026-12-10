@@ -1,13 +1,13 @@
 """Cliente pequeño para consultar rutas de transporte público en OTP."""
 
-from datetime import datetime, timezone
 import os
+from datetime import UTC, datetime
+from zoneinfo import ZoneInfo
 
 import httpx
 
 from app.config import ZONA_HORARIA
-from app.plan import Paso, ParadaTransporte, Ruta, Tramo
-from zoneinfo import ZoneInfo
+from app.plan import ParadaTransporte, Paso, Ruta, Tramo
 
 TARIFA_MXN = 9.5  # fare_attributes.txt del GTFS, corte 2026-12-04.
 _CONSULTA = """
@@ -32,7 +32,7 @@ query Ruta($from: CoordinatesInput!, $to: CoordinatesInput!, $date: String!,
 
 def _iso(milisegundos: int) -> str:
     """Convierte la marca temporal de OTP a la zona del proyecto."""
-    instante = datetime.fromtimestamp(milisegundos / 1000, timezone.utc)
+    instante = datetime.fromtimestamp(milisegundos / 1000, UTC)
     return instante.astimezone(ZoneInfo(ZONA_HORARIA)).isoformat(timespec="seconds")
 
 

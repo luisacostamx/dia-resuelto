@@ -15,7 +15,6 @@ _HORARIOS = {
     "escuela": ("07:00", "19:00"),
 }
 _PALABRAS = re.compile(r"\b(?:el|la|de la|de|mi)\b", re.IGNORECASE)
-from app.plan import cargar_plan_demo
 
 
 def nodo(envio) -> dict:
@@ -60,9 +59,7 @@ def nodo(envio) -> dict:
             fuente="supuesto",
             horario=None,
         )
-        supuestos.append(
-            f"No encontré «{texto}»; usé el centro de Guadalajara: confírmalo"
-        )
+        supuestos.append(f"No encontré «{texto}»; usé el centro de Guadalajara: confírmalo")
     horario = None if envio["id"] == "origen" else _HORARIOS.get(categoria)
     if horario:
         lugar.horario = Horario(abre=horario[0], cierra=horario[1])
