@@ -38,7 +38,7 @@ def construir_grafo():
             else None,
         )
     builder.add_edge(START, "interpretar")
-    builder.add_conditional_edges("interpretar", _repartir)
+    builder.add_conditional_edges("interpretar", _repartir, ["ubicar", "clima"])
     builder.add_edge(["ubicar", "clima"], "matriz")
     builder.add_edge("matriz", "planificar")
     builder.add_edge("planificar", "rutear")
