@@ -8,9 +8,19 @@ from app.nodos import armar, clima, interpretar, matriz, planificar, rutear, ubi
 
 
 def _repartir(estado: Estado):
-    return [Send("ubicar", {"tarea": tarea}) for tarea in estado.get("tareas", [])] + [
-        Send("clima", estado)
+    """Un `ubicar` por cada pendiente y otro para el origen, más `clima`, todos en paralelo.
+
+    Lo que recibe `ubicar`: {"id": str, "texto": str, "categoria": str}.
+    Lo que recibe `clima`: {"fecha": "YYYY-MM-DD"}.
+    """
+    envios = [Send("ubicar", {"id": "origen", "texto": estado.get("origen_texto", ""),
+                               "categoria": "casa"})]
+    envios += [
+        Send("ubicar", {"id": p.id, "texto": p.lugar_texto, "categoria": p.categoria})
+        for p in estado.get("pendientes", [])
     ]
+    envios.append(Send("clima", {"fecha": estado.get("fecha", "")}))
+    return envios
 
 
 def _siguiente(estado: Estado) -> str:
