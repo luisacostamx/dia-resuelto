@@ -1,9 +1,200 @@
-"""Agente Planificador; código que prueba órdenes + IA que explica y escribe plan B."""
+"""Agente Planificador: optimiza el orden y propone alternativas prácticas."""
 
-from app.plan import cargar_plan_demo
+from datetime import date, datetime, time, timedelta
+from itertools import permutations
+from zoneinfo import ZoneInfo
+
+from pydantic import BaseModel, ConfigDict
+
+from app import config
+from app.llm import llamar_estructurado
+from app.plan import PlanB, Tarea, cargar_plan_demo
 
 
-def nodo(estado) -> dict:
-    """Propone las tareas y datos ilustrativos en el orden del ejemplo."""
-    p = cargar_plan_demo()
-    return {"orden": [t.id for t in p.tareas], "plan_b": p.plan_b}
+class RespuestaPlanB(BaseModel):
+    """Respuesta estructurada del modelo para las alternativas."""
+
+    model_config = ConfigDict(extra="forbid")
+    plan_b: list[PlanB]
+
+
+def _fecha_hora(texto: str) -> datetime:
+    """Interpreta una hora ISO del estado."""
+    return datetime.fromisoformat(texto)
+
+
+def _minutos(matriz: dict, desde: str, hasta: str) -> int:
+    """Obtiene una duración no negativa de la matriz de viajes."""
+    try:
+        return max(0, int(matriz[desde][hasta]))
+    except (KeyError, TypeError, ValueError):
+        return 0
+
+
+def _evaluar(orden, tareas, matriz, hora_salida):
+    """Simula un orden y devuelve factibilidad, costo y retraso acumulado."""
+    reloj = hora_salida
+    ubicacion = "origen"
+    costo = 0
+    retraso = 0
+    factible = True
+    llegadas = {}
+    for tarea_id in orden:
+        tarea = tareas[tarea_id]
+        viaje = _minutos(matriz, ubicacion, tarea_id)
+        costo += viaje
+        llegada = reloj + timedelta(minutes=viaje)
+        llegadas[tarea_id] = llegada
+        hora_fija = _fecha_hora(tarea.hora_fija) if tarea.hora_fija else None
+        if tarea.tipo == "fija" and hora_fija:
+            ultima_llegada = hora_fija - timedelta(minutes=5)
+            if llegada > ultima_llegada:
+                retraso += int((llegada - ultima_llegada).total_seconds() // 60)
+                factible = False
+                inicio = max(llegada, hora_fija)
+            else:
+                inicio = hora_fija
+                costo += int((hora_fija - llegada).total_seconds() // 60)
+            horario = tarea.lugar.horario
+            if horario:
+                cierra = datetime.combine(
+                    llegada.date(), datetime.strptime(horario.cierra, "%H:%M").time(),
+                    tzinfo=llegada.tzinfo,
+                )
+                if inicio + timedelta(minutes=tarea.duracion_min) > cierra:
+                    retraso += int(
+                        (inicio + timedelta(minutes=tarea.duracion_min) - cierra)
+                        .total_seconds() // 60
+                    )
+                    factible = False
+        else:
+            inicio = llegada
+            horario = tarea.lugar.horario
+            if horario:
+                abre = datetime.combine(llegada.date(), datetime.strptime(
+                    horario.abre, "%H:%M"
+                ).time(), tzinfo=llegada.tzinfo)
+                cierra = datetime.combine(llegada.date(), datetime.strptime(
+                    horario.cierra, "%H:%M"
+                ).time(), tzinfo=llegada.tzinfo)
+                if inicio < abre:
+                    espera = int((abre - inicio).total_seconds() // 60)
+                    costo += espera
+                    inicio = abre
+                if inicio + timedelta(minutes=tarea.duracion_min) > cierra:
+                    retraso += int(
+                        (inicio + timedelta(minutes=tarea.duracion_min) - cierra)
+                        .total_seconds() // 60
+                    )
+                    factible = False
+        reloj = inicio + timedelta(minutes=tarea.duracion_min)
+        ubicacion = tarea_id
+    return factible, costo, retraso, llegadas
+
+
+def _ordenes(tareas):
+    """Genera permutaciones sin alterar el orden relativo de las citas fijas."""
+    ids = [t.id for t in tareas]
+    fijas = [
+        t.id
+        for t in sorted(
+            (t for t in tareas if t.tipo == "fija"),
+            key=lambda t: _fecha_hora(t.hora_fija),
+        )
+    ]
+    for orden in permutations(ids):
+        orden_fijas = [tarea_id for tarea_id in orden if tarea_id in fijas]
+        if orden_fijas == fijas:
+            yield list(orden)
+
+
+def nodo(estado: dict) -> dict:
+    """Elige el mejor orden y genera planes B concretos."""
+    if config.modo_demo():
+        plan = cargar_plan_demo()
+        return {"orden": [t.id for t in plan.tareas], "plan_b": plan.plan_b}
+
+    tareas_lista = [Tarea.model_validate(t) for t in estado.get("tareas", [])]
+    tareas = {t.id: t for t in tareas_lista}
+    matriz = estado.get("matriz", {})
+    zona_hora = estado.get("hora_salida", "08:00")
+    fecha = estado.get("fecha", datetime.now().date().isoformat())
+    hora_salida = datetime.combine(
+        date.fromisoformat(fecha),
+        time.fromisoformat(zona_hora),
+        tzinfo=ZoneInfo(config.ZONA_HORARIA),
+    )
+    verificacion = estado.get("verificacion")
+    problemas = getattr(verificacion, "problemas", None)
+    if isinstance(verificacion, dict):
+        problemas = verificacion.get("problemas", [])
+    orden_anterior = (
+        estado.get("orden")
+        if estado.get("intentos", 0) >= 1 and problemas
+        else None
+    )
+    candidatos = []
+    for orden in _ordenes(tareas_lista):
+        if orden_anterior and orden == orden_anterior:
+            continue
+        factible, costo, retraso, llegadas = _evaluar(
+            orden, tareas, matriz, hora_salida
+        )
+        candidatos.append((factible, costo, retraso, orden, llegadas))
+    if not candidatos:
+        candidatos.append((True, 0, 0, [], {}))
+    factibles = [c for c in candidatos if c[0]]
+    if factibles:
+        elegidos = min(factibles, key=lambda c: c[1])
+    else:
+        elegidos = min(candidatos, key=lambda c: (c[2], c[1]))
+    supuestos = []
+    if not factibles:
+        supuestos.append(
+            "Ningún orden cumple todos los horarios; se eligió el de menor retraso estimado."
+        )
+
+    orden = elegidos[3]
+    fijas_con_margen = []
+    reloj = hora_salida
+    ubicacion = "origen"
+    for tarea_id in orden:
+        tarea = tareas[tarea_id]
+        llegada = reloj + timedelta(minutes=_minutos(matriz, ubicacion, tarea_id))
+        if tarea.tipo == "fija" and tarea.hora_fija:
+            fija = _fecha_hora(tarea.hora_fija)
+            fijas_con_margen.append((int((fija - llegada).total_seconds() // 60), tarea))
+            reloj = max(llegada, fija) + timedelta(minutes=tarea.duracion_min)
+        else:
+            reloj = llegada + timedelta(minutes=tarea.duracion_min)
+        ubicacion = tarea_id
+    fijas_con_margen.sort(key=lambda par: par[0])
+    fija_critica = fijas_con_margen[0][1] if fijas_con_margen else None
+    flexibles = [t for t in tareas_lista if t.tipo == "flexible"]
+    ultimo_flexible = next(
+        (tareas[i] for i in reversed(orden) if tareas[i].tipo == "flexible"),
+        flexibles[-1] if flexibles else None,
+    )
+    system = (
+        "Eres un asistente de planeación. Propón uno o dos planes B concretos y breves "
+        "para el orden de vueltas dado, centrados en qué hacer si se retrasa una cita."
+    )
+    usuario = f"Orden: {orden}. Tareas: {[t.model_dump() for t in tareas_lista]}"
+    try:
+        respuesta = llamar_estructurado(system, usuario, RespuestaPlanB)
+        plan_b = respuesta.plan_b[:2]
+        if not plan_b:
+            raise ValueError("La respuesta no incluyó alternativas")
+    except Exception:
+        if fija_critica and ultimo_flexible:
+            plan_b = [
+                PlanB(
+                    si=f"Te retrasas en {fija_critica.descripcion}",
+                    entonces=(
+                        f"Deja «{ultimo_flexible.descripcion}» para otro día."
+                    ),
+                )
+            ]
+        else:
+            plan_b = []
+    return {"orden": orden, "plan_b": plan_b, "supuestos": supuestos}

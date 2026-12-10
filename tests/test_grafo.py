@@ -1,5 +1,5 @@
 from app.grafo.construir import construir_grafo
-from app.plan import cargar_plan_demo
+from app.plan import Plan, cargar_plan_demo
 
 
 def test_grafo_completo_demo():
@@ -18,6 +18,10 @@ def test_grafo_completo_demo():
     names = [n for u in updates for n in u]
     assert names.count("ubicar") == len(p.tareas) + 1  # + origen
     assert "armar" in names
+    plan_armado = next(u["armar"]["plan"] for u in updates if "armar" in u)
+    assert isinstance(plan_armado, Plan)
+    assert plan_armado.origen == p.origen
+    assert plan_armado.itinerario == p.itinerario
 
 
 def test_verificacion_fuerza_replanificar(monkeypatch):

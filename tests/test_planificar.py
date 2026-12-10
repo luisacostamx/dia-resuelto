@@ -1,0 +1,101 @@
+from app.plan import Horario, Lugar, Tarea
+
+
+def _tarea(id_, tipo="flexible", hora=None, abre="00:00", cierra="23:59"):
+    return Tarea(
+        id=id_,
+        descripcion=f"Vuelta {id_}",
+        tipo=tipo,
+        hora_fija=hora,
+        duracion_min=10,
+        lugar=Lugar(
+            nombre=id_,
+            direccion="",
+            lat=20.0,
+            lon=-103.0,
+            fuente="supuesto",
+            horario=Horario(abre=abre, cierra=cierra),
+        ),
+        que_llevar=[],
+    )
+
+
+def _matriz(ids, costo=20):
+    return {
+        desde: {hasta: (0 if desde == hasta else costo) for hasta in ids}
+        for desde in ["origen", *ids]
+    }
+
+
+def _sin_ia(monkeypatch, modulo):
+    def falla(*args):
+        raise RuntimeError("LLM no disponible")
+
+    monkeypatch.setattr(modulo, "llamar_estructurado", falla)
+
+
+def test_planifica_orden_optimo_y_plan_b_regla(monkeypatch):
+    import app.nodos.planificar as planificar
+
+    monkeypatch.setenv("MODO_DEMO", "0")
+    tareas = [
+        _tarea("t1", "fija", "2026-12-11T10:00:00-06:00"),
+        _tarea("t2"),
+        _tarea("t3"),
+    ]
+    matriz = _matriz([t.id for t in tareas])
+    matriz["origen"].update({"t1": 40, "t2": 5, "t3": 20})
+    matriz["t2"].update({"t1": 5, "t3": 5})
+    matriz["t3"].update({"t1": 5, "t2": 5})
+    _sin_ia(monkeypatch, planificar)
+    out = planificar.nodo(
+        {
+            "fecha": "2026-12-11",
+            "hora_salida": "08:00",
+            "tareas": tareas,
+            "matriz": matriz,
+        }
+    )
+    assert out["orden"] == ["t2", "t3", "t1"]
+    assert out["plan_b"][0].entonces.endswith("«Vuelta t3» para otro día.")
+
+
+def test_planifica_respeta_fija_y_espera_apertura(monkeypatch):
+    import app.nodos.planificar as planificar
+
+    monkeypatch.setenv("MODO_DEMO", "0")
+    tareas = [
+        _tarea("t1", "flexible", abre="09:00"),
+        _tarea("t2", "fija", "2026-12-11T10:00:00-06:00"),
+    ]
+    matriz = _matriz([t.id for t in tareas], 10)
+    _sin_ia(monkeypatch, planificar)
+    out = planificar.nodo(
+        {
+            "fecha": "2026-12-11",
+            "hora_salida": "08:00",
+            "tareas": tareas,
+            "matriz": matriz,
+        }
+    )
+    assert out["orden"] == ["t1", "t2"]
+
+
+def test_planifica_reintento_descarta_orden_anterior(monkeypatch):
+    import app.nodos.planificar as planificar
+
+    monkeypatch.setenv("MODO_DEMO", "0")
+    _sin_ia(monkeypatch, planificar)
+    tareas = [_tarea("t1"), _tarea("t2")]
+    out = planificar.nodo(
+        {
+            "fecha": "2026-12-11",
+            "hora_salida": "08:00",
+            "tareas": tareas,
+            "matriz": _matriz([t.id for t in tareas]),
+            "intentos": 1,
+            "orden": ["t1", "t2"],
+            "verificacion": {"ok": False, "problemas": [{"tipo": "cerrado", "detalle": "x"}]},
+        }
+    )
+    assert out["orden"] == ["t2", "t1"]
