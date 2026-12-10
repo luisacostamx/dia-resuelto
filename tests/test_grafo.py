@@ -48,3 +48,17 @@ def test_verificacion_fuerza_replanificar(monkeypatch):
         )
     )
     assert any("planificar" in u for u in out) and sum("verificar" in u for u in out) == 2
+
+
+def test_lugar_no_encontrado_no_replanifica():
+    from app.grafo.construir import _siguiente
+    from app.plan import Problema, Verificacion
+
+    estado = {
+        "verificacion": Verificacion(
+            ok=False,
+            problemas=[Problema(tipo="lugar_no_encontrado", detalle="No se encontró")],
+        ),
+        "intentos": 1,
+    }
+    assert _siguiente(estado) == "armar"

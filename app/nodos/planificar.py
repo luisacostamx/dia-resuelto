@@ -109,7 +109,16 @@ def _ordenes(tareas):
     ]
     for orden in permutations(ids):
         orden_fijas = [tarea_id for tarea_id in orden if tarea_id in fijas]
-        if orden_fijas == fijas:
+        posiciones = {ident: indice for indice, ident in enumerate(orden)}
+        dependencias_ok = all(
+            tarea.despues_de is None
+            or (
+                tarea.despues_de in posiciones
+                and posiciones[tarea.despues_de] < posiciones[tarea.id]
+            )
+            for tarea in tareas
+        )
+        if orden_fijas == fijas and dependencias_ok:
             yield list(orden)
 
 
@@ -120,6 +129,18 @@ def nodo(estado: dict) -> dict:
         return {"orden": [t.id for t in plan.tareas], "plan_b": plan.plan_b}
 
     tareas_lista = [Tarea.model_validate(t) for t in estado.get("tareas", [])]
+    dependencias = {
+        pendiente.id: pendiente.despues_de
+        for pendiente in estado.get("pendientes", [])
+    }
+    tareas_lista = [
+        tarea.model_copy(
+            update={
+                "despues_de": dependencias.get(tarea.id, tarea.despues_de),
+            }
+        )
+        for tarea in tareas_lista
+    ]
     tareas = {t.id: t for t in tareas_lista}
     matriz = estado.get("matriz", {})
     zona_hora = estado.get("hora_salida", "08:00")

@@ -42,6 +42,32 @@ def test_ubicar_sin_resultado_usa_centro(monkeypatch):
     lugar = salida["lugares"]["t1"]
     assert lugar.fuente == "supuesto"
     assert "No encontré «mi sitio»" in salida["supuestos"][0]
+    assert lugar.nombre == "mi sitio"
+
+
+def test_ubicar_prueba_direccion_de_parentesis_sin_numero(monkeypatch):
+    monkeypatch.setenv("MODO_DEMO", "0")
+    consultas = []
+
+    def buscar(texto):
+        consultas.append(texto)
+        if texto == "Chimalhuacán, Ciudad del Sol, Zapopan":
+            return [{
+                "nombre": "UNIAT",
+                "direccion": texto,
+                "lat": 20.65,
+                "lon": -103.4,
+            }]
+        return []
+
+    monkeypatch.setattr(ubicar, "buscar", buscar)
+    salida = ubicar.nodo({
+        "id": "t1",
+        "texto": "UNIAT (Chimalhuacán 20, Ciudad del Sol, Zapopan)",
+        "categoria": "evento",
+    })
+    assert salida["lugares"]["t1"].fuente == "nominatim"
+    assert consultas[3] == "Chimalhuacán, Ciudad del Sol, Zapopan"
 
 
 def test_nominatim_cache_y_limite(tmp_path, monkeypatch):

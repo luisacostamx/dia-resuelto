@@ -13,6 +13,7 @@ _HORARIOS = {
     "tienda": ("10:00", "21:00"),
     "mercado": ("07:00", "15:00"),
     "escuela": ("07:00", "19:00"),
+    "evento": None,
 }
 _PALABRAS = re.compile(r"\b(?:el|la|de la|de|mi)\b", re.IGNORECASE)
 
@@ -28,18 +29,29 @@ def nodo(envio) -> dict:
 
     texto = envio["texto"]
     categoria = envio["categoria"]
-    resultados = buscar(texto)
-    if not resultados:
-        # Variantes: «Ciudad del Sol en Zapopan» → «Ciudad del Sol, Zapopan», luego sin
-        # artículos. Cada intento respeta el límite de 1 petición por segundo.
-        con_coma = " ".join(texto.replace(" en ", ", ").split())
-        simplificado = " ".join(_PALABRAS.sub(" ", con_coma).split())
-        intentados = {texto.casefold()}
-        for variante in (con_coma, simplificado):
-            if resultados or not variante or variante.casefold() in intentados:
-                continue
-            intentados.add(variante.casefold())
-            resultados = buscar(variante)
+    variantes = [texto]
+    entre_parentesis = re.search(r"\(([^()]*)\)", texto)
+    sin_parentesis = re.sub(r"\s*\([^()]*\)", "", texto).strip()
+    if entre_parentesis:
+        variantes.extend([entre_parentesis.group(1).strip(), sin_parentesis])
+    direccion_base = entre_parentesis.group(1).strip() if entre_parentesis else texto
+    sin_numero = re.sub(
+        r"\b(\D+?)\s+\d+[A-Za-z]?\b", r"\1", direccion_base, count=1
+    )
+    sin_numero = re.sub(r"\s+,", ",", sin_numero)
+    variantes.extend(
+        [sin_numero, texto.replace(" en ", ", "), _PALABRAS.sub(" ", texto)]
+    )
+    resultados = []
+    intentados = set()
+    for variante in variantes:
+        clave = " ".join(variante.split()).casefold()
+        if not clave or clave in intentados or len(intentados) >= 4:
+            continue
+        intentados.add(clave)
+        resultados = buscar(" ".join(variante.split()))
+        if resultados:
+            break
     supuestos = []
     if resultados:
         resultado = resultados[0]
@@ -56,7 +68,7 @@ def nodo(envio) -> dict:
         supuestos.append(f"Tomé «{texto}» como «{nombre}, {direccion}»")
     else:
         lat, lon = config.CENTRO_ZMG
-        nombre = "Centro de Guadalajara"
+        nombre = texto
         direccion = "Centro de Guadalajara, Jalisco"
         lugar = Lugar(
             nombre=nombre,
@@ -66,7 +78,7 @@ def nodo(envio) -> dict:
             fuente="supuesto",
             horario=None,
         )
-        supuestos.append(f"No encontré «{texto}»; usé el centro de Guadalajara: confírmalo")
+        supuestos.append(f"No encontré «{texto}»: escribe su dirección para ubicarlo")
     horario = None if envio["id"] == "origen" else _HORARIOS.get(categoria)
     if horario:
         lugar.horario = Horario(abre=horario[0], cierra=horario[1])

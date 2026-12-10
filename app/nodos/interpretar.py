@@ -13,7 +13,14 @@ Zona Metropolitana de Guadalajara. Extrae fecha (por defecto mañana), hora_sali
 (por defecto 08:00), origen_texto y regresa_a_origen (por defecto true). Extrae
 pendientes con ids t1, t2…; usa tipo "fija" solo si la persona dio una hora.
 Estima duracion_min por categoría: salud 60, gobierno 60, banco 30, tienda 20,
-mercado 30, escuela 15, otro 30, salvo que la persona indique otra duración.
+mercado 30, escuela 15, evento 300, otro 30, salvo que la persona indique otra duración.
+Si una vuelta es evento, trabajo, clase o jornada (por ejemplo un hackatón, turno,
+curso o junta larga) y no dice hasta qué hora, estima 300 min para hackatón o jornada,
+120 para clase o curso y 60 para junta. Agrega el supuesto y pide que indique a qué
+hora sale. Si dice hora de salida o fin («salgo a las 6»), calcula duracion_min como
+esa hora menos hora_fija. Identifica dependencias con despues_de: id de la vuelta que
+debe terminar antes cuando diga «después de», «al salir de», «luego de» o equivalente;
+en otro caso usa null. Respeta que una dependencia apunte a otra vuelta.
 Conserva lugar_texto LITERAL como lo dijo la persona; no inventes direcciones.
 Incluye categoria, que_llevar útil y breve (INE para trámites y bancos, carnet
 para el IMSS, receta para farmacia) y supuestos: cada cosa que diste por hecho."""
@@ -76,6 +83,7 @@ def nodo(estado: dict) -> dict:
                 lugar_texto=t.lugar.nombre,
                 categoria="otro",
                 que_llevar=t.que_llevar,
+                despues_de=None,
             )
             for t in plan.tareas
         ]

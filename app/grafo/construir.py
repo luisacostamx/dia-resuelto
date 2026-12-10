@@ -27,7 +27,14 @@ def _repartir(estado: Estado):
 
 
 def _siguiente(estado: Estado) -> str:
-    return "armar" if estado["verificacion"].ok or estado.get("intentos", 0) >= 2 else "planificar"
+    verificacion = estado["verificacion"]
+    problemas = getattr(verificacion, "problemas", [])
+    if isinstance(verificacion, dict):
+        problemas = verificacion.get("problemas", [])
+    tipos = {getattr(p, "tipo", p.get("tipo") if isinstance(p, dict) else None) for p in problemas}
+    if tipos and tipos == {"lugar_no_encontrado"}:
+        return "armar"
+    return "armar" if verificacion.ok or estado.get("intentos", 0) >= 2 else "planificar"
 
 
 def construir_grafo():

@@ -2,6 +2,7 @@
 
 from datetime import datetime, timedelta
 
+from app.config import modo_demo
 from app.plan import Problema, Verificacion, cargar_plan_demo
 
 
@@ -12,8 +13,31 @@ def _fecha(s):
 def nodo(estado) -> dict:
     """Comprueba citas fijas, horario de apertura y secuencia temporal."""
     plan = cargar_plan_demo()
+    if modo_demo():
+        return {
+            "verificacion": plan.verificacion,
+            "intentos": estado.get("intentos", 0) + 1,
+        }
     tareas = {t.id: t for t in estado.get("tareas", plan.tareas)}
     problemas = []
+    origen = estado.get("lugares", {}).get("origen")
+    origen_texto = estado.get("origen_texto", "").strip().casefold()
+    if (
+        origen
+        and origen.fuente == "supuesto"
+        and origen_texto not in {"mi casa", "casa", "mi domicilio"}
+    ):
+        problemas.append(
+            Problema(tipo="lugar_no_encontrado", detalle=f"No se ubicó el origen: {origen.nombre}")
+        )
+    for tarea in tareas.values():
+        if tarea.lugar.fuente == "supuesto":
+            problemas.append(
+                Problema(
+                    tipo="lugar_no_encontrado",
+                    detalle=f"No se ubicó el lugar de {tarea.descripcion}: {tarea.lugar.nombre}",
+                )
+            )
     ultimo = None
     for elemento in estado.get("itinerario", plan.itinerario):
         if elemento.tipo == "tramo":

@@ -92,3 +92,36 @@ def test_ruteo_fijo_flexible_y_espera_apertura(monkeypatch):
     assert items[3].llegada == "2026-12-11T11:00:00-06:00"
     assert items[3].salida == "2026-12-11T11:20:00-06:00"
     assert llamadas[0][1] is True
+
+
+def test_ruteo_cita_fija_inicia_a_hora_y_calcula_hacia_atras(monkeypatch):
+    monkeypatch.setenv("MODO_DEMO", "0")
+    lugar = Lugar(
+        nombre="Hackatón", direccion="", lat=20.6, lon=-103.4,
+        fuente="nominatim", horario=None,
+    )
+    tarea = Tarea(
+        id="t1", descripcion="Hackatón", tipo="fija",
+        hora_fija="2026-12-11T13:00:00-06:00", duracion_min=300,
+        lugar=lugar, que_llevar=[],
+    )
+    llamadas = []
+
+    def ruta(desde, hasta, cuando, llegar_antes=False):
+        llamadas.append((cuando, llegar_antes))
+        return Tramo(
+            tipo="tramo", desde="", hasta="", sale="2026-12-11T12:00:00-06:00",
+            llega="2026-12-11T12:50:00-06:00", duracion_min=50, costo_mxn=0,
+            transbordos=0, pasos=[],
+        )
+
+    monkeypatch.setattr("app.nodos.rutear.planear_viaje", ruta)
+    salida = nodo({
+        "fecha": "2026-12-11", "hora_salida": "08:30", "regresa_a_origen": False,
+        "lugares": {"origen": lugar}, "tareas": [tarea], "orden": ["t1"],
+    })
+    parada = salida["itinerario"][1]
+    assert llamadas[0][1] is True
+    assert parada.llegada == "2026-12-11T13:00:00-06:00"
+    assert parada.salida == "2026-12-11T18:00:00-06:00"
+    assert parada.margen_min == 10

@@ -33,6 +33,7 @@ class Tarea(Modelo):
     duracion_min: int
     lugar: Lugar
     que_llevar: list[str]
+    despues_de: str | None = None
 
 
 class Ruta(Modelo):
@@ -100,7 +101,9 @@ class Resumen(Modelo):
 
 
 class Problema(Modelo):
-    tipo: Literal["llega_tarde", "cerrado", "ruta_inexistente", "sin_ruta"]
+    tipo: Literal[
+        "llega_tarde", "cerrado", "ruta_inexistente", "sin_ruta", "lugar_no_encontrado"
+    ]
     detalle: str
 
 

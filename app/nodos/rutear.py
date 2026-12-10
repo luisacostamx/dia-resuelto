@@ -103,6 +103,8 @@ def nodo(estado) -> dict:
         itinerario.append(tramo)
         llegada = datetime.fromisoformat(tramo.llega)
         inicio_parada = llegada
+        if tarea.tipo == "fija" and tarea.hora_fija:
+            inicio_parada = max(llegada, datetime.fromisoformat(tarea.hora_fija))
         if tarea.tipo == "flexible" and objetivo.horario:
             apertura = datetime.fromisoformat(
                 f"{estado['fecha']}T{objetivo.horario.abre}:00"
@@ -112,10 +114,7 @@ def nodo(estado) -> dict:
         fin_parada = inicio_parada + timedelta(minutes=tarea.duracion_min)
         margen = 0
         if tarea.tipo == "fija" and tarea.hora_fija:
-            margen = max(
-                0,
-                int((datetime.fromisoformat(tarea.hora_fija) - llegada).total_seconds() // 60),
-            )
+            margen = max(0, int((inicio_parada - llegada).total_seconds() // 60))
         itinerario.append(
             Parada(
                 tipo="parada",

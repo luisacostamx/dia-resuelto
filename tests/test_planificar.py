@@ -99,3 +99,28 @@ def test_planifica_reintento_descarta_orden_anterior(monkeypatch):
         }
     )
     assert out["orden"] == ["t2", "t1"]
+
+
+def test_planifica_respeta_despues_de(monkeypatch):
+    import app.nodos.planificar as planificar
+    from app.grafo.tipos import Pendiente
+
+    monkeypatch.setenv("MODO_DEMO", "0")
+    tareas = [_tarea("t1"), _tarea("t2")]
+    pendientes = [
+        Pendiente(
+            id="t1", descripcion="Primero", tipo="flexible", hora_fija=None,
+            duracion_min=10, lugar_texto="uno", categoria="otro", que_llevar=[],
+        ),
+        Pendiente(
+            id="t2", descripcion="Después", tipo="flexible", hora_fija=None,
+            duracion_min=10, lugar_texto="dos", categoria="otro", que_llevar=[],
+            despues_de="t1",
+        ),
+    ]
+    _sin_ia(monkeypatch, planificar)
+    salida = planificar.nodo({
+        "fecha": "2026-12-11", "hora_salida": "08:00", "tareas": tareas,
+        "pendientes": pendientes, "matriz": _matriz(["t1", "t2"]),
+    })
+    assert salida["orden"] == ["t1", "t2"]

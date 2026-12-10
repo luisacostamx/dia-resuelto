@@ -5,7 +5,8 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict
 
 Categoria = Literal[
-    "salud", "gobierno", "banco", "tienda", "mercado", "escuela", "trabajo", "casa", "otro"
+    "salud", "gobierno", "banco", "tienda", "mercado", "escuela", "trabajo", "casa",
+    "evento", "otro"
 ]
 
 
@@ -21,6 +22,7 @@ class Pendiente(BaseModel):
     lugar_texto: str  # como lo dijo la persona: «el IMSS de la 34», «Plaza del Sol»
     categoria: Categoria
     que_llevar: list[str]
+    despues_de: str | None = None
 
 
 class Interpretacion(BaseModel):

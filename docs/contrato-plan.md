@@ -50,6 +50,7 @@ Plan
   - `tipo`: `"fija"` o `"flexible"`
   - `hora_fija` (solo si es fija)
   - `duracion_min`
+  - `despues_de`: id de la tarea que debe terminar antes, o `null`
   - `lugar`: Lugar
   - `que_llevar`: lista de textos
 - **Parada**:
@@ -88,7 +89,7 @@ Plan
 - **Verificacion**:
   - `ok`
   - `problemas`: lista de `{tipo, detalle}`, donde `tipo` es `"llega_tarde"`,
-    `"cerrado"`, `"ruta_inexistente"` o `"sin_ruta"`
+    `"cerrado"`, `"ruta_inexistente"`, `"sin_ruta"` o `"lugar_no_encontrado"`
 - **PlanB**: `{si, entonces}`, por ejemplo: `{"si": "La cita del IMSS se alarga 30 min",
   "entonces": "Deja el tianguis para el sábado; los lentes siguen dando tiempo"}`
 - **Fuente**: `{dato, fuente, corte}`, por ejemplo: `{"dato": "rutas y horarios",
