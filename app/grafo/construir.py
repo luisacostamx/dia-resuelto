@@ -13,8 +13,11 @@ def _repartir(estado: Estado):
     Lo que recibe `ubicar`: {"id": str, "texto": str, "categoria": str}.
     Lo que recibe `clima`: {"fecha": "YYYY-MM-DD"}.
     """
-    envios = [Send("ubicar", {"id": "origen", "texto": estado.get("origen_texto", ""),
-                               "categoria": "casa"})]
+    envios = [
+        Send(
+            "ubicar", {"id": "origen", "texto": estado.get("origen_texto", ""), "categoria": "casa"}
+        )
+    ]
     envios += [
         Send("ubicar", {"id": p.id, "texto": p.lugar_texto, "categoria": p.categoria})
         for p in estado.get("pendientes", [])
