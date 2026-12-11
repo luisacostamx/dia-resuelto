@@ -9,6 +9,7 @@ Quién escribe cada campo:
 - rutear: itinerario
 - verificar: verificacion, intentos
 - armar: plan
+- todos: notas (frases para personas que la pantalla muestra en cada paso)
 """
 
 import operator
@@ -44,3 +45,5 @@ class Estado(TypedDict, total=False):
     # Varios nodos agregan supuestos (algunos en paralelo); armar quita repetidos.
     supuestos: Annotated[list[str], operator.add]
     plan: Plan
+    # Cada nodo agrega 1 o 2 frases para personas («Encontré Plaza del Sol»). Sin ids internos.
+    notas: Annotated[list[str], operator.add]

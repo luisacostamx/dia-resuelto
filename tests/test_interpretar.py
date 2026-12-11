@@ -13,9 +13,13 @@ def _pendiente(id_, tipo="flexible", hora=None):
         tipo=tipo,
         hora_fija=hora,
         duracion_min=30,
+        nombre_lugar="el lugar que dijo",
         lugar_texto="el lugar que dijo",
+        generico=False,
+        hora_limite=None,
         categoria="otro",
         que_llevar=[],
+        despues_de=None,
     )
 
 

@@ -27,10 +27,18 @@ class Pendiente(BaseModel):
     tipo: Literal["fija", "flexible"]
     hora_fija: str | None  # "HH:MM" solo si es fija
     duracion_min: int
-    lugar_texto: str  # como lo dijo la persona: «el IMSS de la 34», «Plaza del Sol»
+    # Nombre corto como lo llama la persona, para mostrar: «UNIAT», «CEDI Patria», «el IMSS».
+    nombre_lugar: str
+    # Texto para buscar: nombre + dirección si la dio («CEDI Patria, C. Volcán Jorullo 4654…»).
+    lugar_texto: str
+    # True si no es un lugar concreto sino uno de un tipo: «una farmacia», «el súper más cercano».
+    generico: bool
     categoria: Categoria
     que_llevar: list[str]
-    despues_de: str | None = None
+    # id del pendiente que debe terminar antes («después de», «al salir de», «luego»).
+    despues_de: str | None
+    # "HH:MM" si debe terminar antes de esa hora sin ser cita («antes de las 12»).
+    hora_limite: str | None
 
 
 class Interpretacion(BaseModel):
@@ -38,7 +46,8 @@ class Interpretacion(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
     fecha: str  # "YYYY-MM-DD"
-    hora_salida: str  # "HH:MM", hora más temprana a la que puede salir
+    # "HH:MM" si la persona dijo a qué hora sale; None si no lo dijo (se calcula).
+    hora_salida: str | None
     origen_texto: str
     regresa_a_origen: bool
     pendientes: list[Pendiente]

@@ -21,7 +21,7 @@ class Lugar(Modelo):
     direccion: str
     lat: float
     lon: float
-    fuente: Literal["nominatim", "gtfs", "supuesto"]
+    fuente: Literal["nominatim", "google", "gtfs", "supuesto"]
     horario: Horario | None
 
 
@@ -34,6 +34,7 @@ class Tarea(Modelo):
     lugar: Lugar
     que_llevar: list[str]
     despues_de: str | None = None
+    hora_limite: str | None = None  # ISO; terminar antes de esta hora
 
 
 class Ruta(Modelo):
