@@ -8,6 +8,7 @@ from app import config
 from app.herramientas import google_places
 from app.herramientas.nominatim import buscar
 from app.plan import Horario, Lugar, cargar_plan_demo
+from app.textos import coincide_numero, es_casa
 
 _HORARIOS = {
     "salud": ("07:00", "20:00"),
@@ -76,6 +77,31 @@ def nodo(envio) -> dict:
             "notas": [f"Buscaré «{texto}» cerca de tu ruta"],
         }
 
+    if ident == "origen" and es_casa(texto):
+        # «Mi casa» no se busca en el mapa: sin dirección guardada, se supone el Centro y se dice.
+        lat, lon = config.CENTRO_ZMG
+        aviso = (
+            "No sé de dónde sales: calculé desde el Centro de Guadalajara. "
+            "Guarda tu dirección en la app para que las horas sean exactas."
+        )
+        lugar = Lugar(
+            nombre=nombre or "tu casa",
+            direccion="Centro de Guadalajara, Jalisco (supuesto)",
+            lat=lat,
+            lon=lon,
+            fuente="supuesto",
+            horario=None,
+        )
+        return {"lugares": {ident: lugar}, "supuestos": [aviso], "notas": [aviso]}
+
+    def _validos(encontrados):
+        # Si se pidió «clínica 46», un resultado con otro número (la 34) no sirve.
+        return [
+            r
+            for r in encontrados or []
+            if coincide_numero(texto, f"{r.get('nombre', '')} {r.get('direccion', '')}")
+        ]
+
     categoria = envio.get("categoria", "otro")
     fecha = date.fromisoformat(envio["fecha"]) if envio.get("fecha") else None
     resultados = []
@@ -91,14 +117,14 @@ def nodo(envio) -> dict:
             variantes.append(consulta)
     if os.getenv("GOOGLE_MAPS_API_KEY"):
         for consulta in variantes:
-            resultados = google_places.buscar(consulta)
+            resultados = _validos(google_places.buscar(consulta))
             if resultados:
                 fuente = "google"
                 horarios = resultados[0].get("horarios")
                 break
     if not resultados:
         for consulta in variantes:
-            resultados = buscar(consulta)
+            resultados = _validos(buscar(consulta))
             if resultados:
                 fuente = "nominatim"
                 break

@@ -3,6 +3,7 @@
 from datetime import datetime, timedelta
 
 from app.config import modo_demo
+from app.textos import es_casa
 from app.plan import Problema, Verificacion, cargar_plan_demo
 
 
@@ -56,7 +57,8 @@ def nodo(estado) -> dict:
     if (
         origen
         and origen.fuente == "supuesto"
-        and origen_texto not in {"mi casa", "casa", "mi domicilio"}
+        # «Mi casa» sin dirección guardada ya va avisado; una dirección que no se halló, no.
+        and not (es_casa(origen_texto) and not estado.get("origen_guardado"))
     ):
         problemas.append(
             Problema(tipo="lugar_no_encontrado", detalle=f"No se ubicó el origen: {origen.nombre}")

@@ -4,6 +4,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import RetryPolicy, Send
 
 from app.grafo.estado import Estado
+from app.textos import es_casa
 from app.llm import LimiteLLM
 from app.nodos import (
     armar,
@@ -24,14 +25,18 @@ def _repartir(estado: Estado):
     Lo que recibe `ubicar`: id, texto, nombre, categoria, generico y fecha.
     Lo que recibe `clima`: {"fecha": "YYYY-MM-DD"}.
     """
+    origen_texto = estado.get("origen_texto", "")
+    origen_busqueda = origen_texto
+    if es_casa(origen_texto) and estado.get("origen_guardado"):
+        origen_busqueda = estado["origen_guardado"]
     envios = [
         Send(
             "ubicar",
             {
                 "id": "origen",
-                "texto": estado.get("origen_texto", ""),
+                "texto": origen_busqueda,
                 "categoria": "casa",
-                "nombre": estado.get("origen_texto", ""),
+                "nombre": origen_texto or "tu casa",
                 "generico": False,
                 "fecha": estado.get("fecha", ""),
             },

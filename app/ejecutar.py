@@ -14,10 +14,12 @@ from app.salida.pdf import generar_pdf
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def planear(mensaje: str, al_evento=None) -> tuple[Plan, Path]:
+def planear(mensaje: str, al_evento=None, origen: str | None = None) -> tuple[Plan, Path]:
     p = cargar_plan_demo()
     grafo = construir_grafo()
     estado: Estado = {"mensaje": mensaje, "lugares": {}, "intentos": 0}
+    if origen and origen.strip():
+        estado["origen_guardado"] = origen.strip()
     inicio = time.monotonic()
     plan_final = None
     for update in grafo.stream(estado, stream_mode="updates"):

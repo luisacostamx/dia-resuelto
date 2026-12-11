@@ -24,9 +24,10 @@ pool = ThreadPoolExecutor()
 
 class Solicitud(BaseModel):
     mensaje: str
+    origen: str | None = None  # dirección de casa guardada en la app (opcional)
 
 
-def _ejecutar(id_, mensaje):
+def _ejecutar(id_, mensaje, origen=None):
     try:
 
         def evento(n, r, d, nota=""):
@@ -40,7 +41,7 @@ def _ejecutar(id_, mensaje):
                     }
                 )
 
-        _, carpeta = planear(mensaje, evento)
+        _, carpeta = planear(mensaje, evento, origen=origen)
         with lock:
             trabajos[id_].update(
                 estado="listo",
@@ -63,7 +64,7 @@ def api_planear(solicitud: Solicitud):
     id_ = uuid4().hex[:12]
     with lock:
         trabajos[id_] = {"estado": "corriendo", "eventos": [], "archivos": {}}
-    pool.submit(_ejecutar, id_, solicitud.mensaje)
+    pool.submit(_ejecutar, id_, solicitud.mensaje, solicitud.origen)
     return {"id": id_}
 
 

@@ -27,6 +27,7 @@ class Estado(TypedDict, total=False):
     mensaje: str
     fecha: str
     hora_salida: str | None  # None = la persona no lo dijo
+    origen_guardado: str | None  # dirección de casa que manda la app, si la tiene
     origen_texto: str
     regresa_a_origen: bool
     pendientes: list[Pendiente]
