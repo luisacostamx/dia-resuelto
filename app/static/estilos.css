@@ -38,7 +38,8 @@
 }
 :root[data-tema="claro"] { color-scheme: light; }
 .barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.tema { appearance: none; border: 1px solid var(--linea); background: var(--tarjeta); color: var(--tinta); border-radius: 999px; height: 38px; padding: 0 14px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.tema { appearance: none; border: 0; background: transparent; color: var(--tinta); width: 34px; height: 34px; border-radius: 50%; padding: 0; font-size: 16px; line-height: 1; cursor: pointer; display: inline-grid; place-items: center; opacity: .55; transition: opacity .15s, background .15s; }
+.tema:hover { opacity: 1; background: color-mix(in srgb, var(--tinta) 10%, transparent); }
 .tema:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -139,14 +140,7 @@ textarea:focus { outline: none; border-color: var(--acento); }
 .fuentes { color: var(--suave); font-size: 14px; }
 
 /* Dirección de casa (se guarda en el celular) */
-.casa { margin-top: 16px; }
-.casa label { display: block; font-weight: 600; margin-bottom: 6px; }
-.casa input {
-  width: 100%; box-sizing: border-box; font: inherit; padding: 12px 14px;
-  border-radius: 12px; border: 1px solid var(--linea);
-  background: var(--tarjeta, #fff); color: inherit;
-}
-.casa input:focus { outline: none; border-color: var(--acento); }
+
 .nota-casa { margin: 6px 0 0; font-size: .85em; }
 
 /* ---------- Portada (landing debajo de la herramienta) ---------- */
@@ -380,18 +374,65 @@ html.modo-app .herramienta { padding-top: 20px; }
   .hud-chips { flex-direction: row; align-items: center; }
 }
 
-/* ---------- herramienta, instalar y botón fijo ---------- */
-.herramienta { padding-top: 12vh; scroll-margin-top: 0; }
-.herramienta h1 { font-size: clamp(32px, 6vw, 48px); margin-top: 6px; }
-.instalar { margin-top: 48px; padding: 22px; border-radius: var(--radio); background: var(--tarjeta); border: 1px solid var(--linea); }
-.instalar h2 { margin: 0 0 6px; font-size: 24px; letter-spacing: -.02em; }
-.instalar .boton { margin-top: 10px; }
-.pasos-ios { margin: 12px 0 0; padding-left: 22px; }
-.pasos-ios li { margin: 4px 0; }
-.instalar-qr { display: flex; gap: 16px; align-items: center; margin-top: 14px; }
-.instalar-qr img { width: 132px; height: 132px; border-radius: 12px; background: #fff; padding: 8px; flex: none; }
-.instalar-qr p { margin: 0; color: var(--suave); font-size: 16px; }
-.instalar-qr[hidden] { display: none; }
+/* ---------- herramienta: el chat del final de la historia ---------- */
+.noche, html:not(.modo-app) .herramienta {
+  --fondo: #0d0f12; --tarjeta: #15181d; --tinta: #f4f1ea; --suave: #9aa0a8; --linea: #2b2f36;
+  --acento: #ff6a3d; --sombra: none;
+}
+html:not(.modo-app) .herramienta { background: #0d0f12; color: #f4f1ea; color-scheme: dark; }
+.herramienta { min-height: 100vh; min-height: 100svh; display: flex; align-items: center; padding: 14vh 18px 72px; scroll-margin-top: 0; }
+html.modo-app .herramienta { align-items: flex-start; padding-top: max(18px, env(safe-area-inset-top)); min-height: 0; }
+.herramienta-caja { width: 100%; max-width: 620px; margin: 0 auto; }
+.herramienta-titulo { font-size: clamp(34px, 6vw, 60px); line-height: 1; letter-spacing: -.035em; margin: 8px 0 12px; }
+.herramienta-sub { color: var(--suave); font-size: clamp(17px, 2vw, 20px); margin: 0 0 22px; }
+.solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.entrada { position: relative; background: #1f6f4a; color: #fff; border-radius: 22px 22px 6px 22px; padding: 12px 64px 14px 16px;
+  box-shadow: 0 14px 50px rgb(0 0 0 / .35); transition: transform .5s cubic-bezier(.2,.7,.2,1), opacity .5s, box-shadow .2s; }
+.entrada:focus-within { box-shadow: 0 0 0 3px rgb(255 255 255 / .25), 0 14px 50px rgb(0 0 0 / .35); }
+.entrada .burbuja-de { color: rgb(255 255 255 / .75); }
+.entrada textarea { display: block; width: 100%; min-height: 0; border: 0; background: transparent; color: #fff; padding: 0; margin: 0;
+  font: inherit; font-size: 18px; line-height: 1.45; resize: none; overflow: hidden; box-shadow: none; }
+.entrada textarea:focus { outline: none; border: 0; }
+.entrada textarea::placeholder { color: rgb(255 255 255 / .6); }
+.enviar { position: absolute; right: 10px; bottom: 10px; width: 46px; height: 46px; border-radius: 50%; border: 0; cursor: pointer;
+  background: #fff; color: #1f6f4a; display: grid; place-items: center; transition: transform .15s, opacity .2s; }
+.enviar:hover { transform: scale(1.06); }
+.enviar:active { transform: scale(.94); }
+.enviar:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.enviar:disabled { opacity: .7; cursor: default; }
+.entrada.enviando { transform: translateY(-36px) scale(.98); opacity: .55; }
+.entrada.enviando .enviar svg { animation: girar 1s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+.estado { min-height: 1.4em; margin: 8px 4px 0; color: var(--suave); font-size: 15px; }
+.chat .aviso-compartido { margin-bottom: 12px; }
+.chat .error { margin: 10px 4px 0; color: #ff8a7a; }
+html.modo-app .chat .error { color: var(--error); }
+
+.arranques { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.arranques button, .chip { appearance: none; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; color: var(--tinta);
+  background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 999px; padding: 8px 14px; transition: border-color .15s, transform .15s; }
+.arranques button:hover, .chip:hover { border-color: var(--acento); }
+.arranques button:active, .chip:active { transform: scale(.96); }
+.arranques button:focus-visible, .chip:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+.chip-lleno { background: var(--acento); color: #fff; border-color: transparent; }
+.casa-chip { margin-top: 14px; }
+.casa-chip .chip { font-weight: 500; }
+.chip-cambiar { color: var(--acento); font-weight: 700; margin-left: 4px; }
+.casa-campo { margin-top: 10px; }
+.casa-campo input { width: 100%; font: inherit; font-size: 17px; color: var(--tinta); background: var(--tarjeta); border: 1px solid var(--linea);
+  border-radius: 14px; padding: 12px 14px; }
+.casa-campo input:focus { outline: none; border-color: var(--acento); }
+.nota-casa { color: var(--suave); font-size: 14px; margin: 6px 4px 0; }
+
+.instalar { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--linea); display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.instalar-texto { margin: 0; color: var(--suave); font-size: 16px; flex: 1 1 260px; }
+.instalar-texto strong { color: var(--tinta); }
+.pasos-ios { margin: 0; font-size: 15px; color: var(--suave); flex-basis: 100%; }
+.instalar-qr { display: flex; gap: 12px; align-items: center; }
+.instalar-qr img { width: 96px; height: 96px; border-radius: 10px; background: #fff; padding: 6px; flex: none; }
+.instalar-qr p { margin: 0; color: var(--suave); font-size: 14px; max-width: 160px; }
+.instalar-qr[hidden], .pasos-ios[hidden] { display: none; }
 .cta-fija { position: fixed; z-index: 20; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translate(-50%, 140%);
   background: var(--acento, #e4572e); color: #fff; font-weight: 800; text-decoration: none; padding: 14px 26px; border-radius: 999px;
   box-shadow: 0 10px 30px rgb(0 0 0 / .35); transition: transform .35s cubic-bezier(.2,.7,.2,1); white-space: nowrap; }

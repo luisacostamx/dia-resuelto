@@ -28,7 +28,8 @@
   function pintar() {
     const o = oscuro();
     for (const b of botones) {
-      b.textContent = o ? "☀️ Claro" : "🌙 Oscuro";
+      b.textContent = o ? "☀︎" : "☾";
+      b.title = o ? "Modo claro" : "Modo oscuro";
       b.setAttribute("aria-label", o ? "Cambiar a modo claro" : "Cambiar a modo oscuro");
     }
     if (meta) meta.content = o ? "#121315" : "#e4572e";
