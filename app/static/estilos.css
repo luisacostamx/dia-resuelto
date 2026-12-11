@@ -122,3 +122,14 @@ textarea:focus { outline: none; border-color: var(--acento); }
 .calendario a.hecho { border-color: var(--ok); }
 .calendario a.hecho .mas { color: var(--ok); }
 .fuentes { color: var(--suave); font-size: 14px; }
+
+/* Dirección de casa (se guarda en el celular) */
+.casa { margin-top: 16px; }
+.casa label { display: block; font-weight: 600; margin-bottom: 6px; }
+.casa input {
+  width: 100%; box-sizing: border-box; font: inherit; padding: 12px 14px;
+  border-radius: 12px; border: 1px solid var(--linea);
+  background: var(--tarjeta, #fff); color: inherit;
+}
+.casa input:focus { outline: none; border-color: var(--acento); }
+.nota-casa { margin: 6px 0 0; font-size: .85em; }

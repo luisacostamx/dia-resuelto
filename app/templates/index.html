@@ -17,6 +17,12 @@
     <textarea id="mensaje" name="mensaje" required
       placeholder="Ej.: Mañana salgo de Ciudad del Sol a las 8:30. Cita en el Hospital Civil a las 10, recoger lentes en Plaza del Sol y comprar fruta en San Juan de Dios."></textarea>
     <button type="button" class="enlace" id="ejemplo" style="margin-top:8px">Usar un ejemplo</button>
+    <div class="casa">
+      <label for="origen">🏠 ¿De dónde sales? <span class="sub">(tu casa, opcional)</span></label>
+      <input id="origen" name="origen" type="text" autocomplete="street-address" maxlength="200"
+        placeholder="Ej.: Av. Patria 1891, Zapopan">
+      <p class="sub nota-casa" id="nota-casa">Se guarda solo en este celular. Si la dejas vacía, calculamos desde el Centro.</p>
+    </div>
     <button class="boton" id="enviar">Resolver mi día</button>
     <p class="error" id="error" role="alert" hidden></p>
   </form>

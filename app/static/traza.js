@@ -8,6 +8,7 @@ const AGENTES = [
   { nodo: "interpretar", icono: "🗣️", nombre: "Intérprete", rol: "Entiende tu mensaje y separa tus vueltas" },
   { nodo: "ubicar", icono: "📍", nombre: "Ubicador", rol: "Encuentra cada lugar en el mapa" },
   { nodo: "clima", icono: "🌦️", nombre: "Meteorólogo", rol: "Revisa el pronóstico de mañana" },
+  { nodo: "cercanos", icono: "🔎", nombre: "Buscador", rol: "Encuentra la farmacia, el cajero o el súper más cerca de tu ruta" },
   { nodo: "matriz", icono: "🧮", nombre: "Calculista", rol: "Mide cuánto tardas entre cada lugar" },
   { nodo: "planificar", icono: "🧠", nombre: "Planificador", rol: "Decide el mejor orden para tu día" },
   { nodo: "rutear", icono: "🚌", nombre: "Ruteador", rol: "Busca camiones, Mi Macro y Tren reales (SETRAN)" },
@@ -63,6 +64,11 @@ function nota(ev, vez) {
       const aviso = todos(/avisos': \['([^']+)'/g)[0];
       return aviso || "Sin lluvia a la vista ☀️";
     }
+    case "cercanos": {
+      if (/lugares: \{\}/.test(r)) return "No hizo falta buscar nada cerca";
+      const n = (r.match(/Lugar\(/g) || []).length;
+      return n ? `Encontré ${n} ${n === 1 ? "lugar" : "lugares"} cerca de tu ruta` : "Busqué lo que necesitas cerca de tu ruta";
+    }
     case "matriz":
       return "Calculé los tiempos entre todos tus lugares";
     case "planificar": {
@@ -110,7 +116,8 @@ function siguientes(eventos) {
   switch (ultimo.nodo) {
     case "interpretar": return ["ubicar", "clima"];
     case "ubicar":
-    case "clima": return hubo("ubicar") && hubo("clima") ? ["matriz"] : ["ubicar", "clima"].filter((n) => !hubo(n));
+    case "clima": return hubo("ubicar") && hubo("clima") ? ["cercanos"] : ["ubicar", "clima"].filter((n) => !hubo(n));
+    case "cercanos": return ["matriz"];
     case "matriz": return ["planificar"];
     case "planificar": return ["rutear"];
     case "rutear": return ["verificar"];

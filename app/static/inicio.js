@@ -6,6 +6,16 @@ const forma = document.querySelector("#forma");
 const caja = document.querySelector("#mensaje");
 const enviar = document.querySelector("#enviar");
 const error = document.querySelector("#error");
+const origen = document.querySelector("#origen");
+const notaCasa = document.querySelector("#nota-casa");
+
+// La dirección de casa se pide una vez y se queda en este celular (localStorage), nunca en el servidor.
+const CLAVE_CASA = "dia-resuelto.casa";
+const guardada = (() => { try { return localStorage.getItem(CLAVE_CASA) || ""; } catch { return ""; } })();
+if (guardada) {
+  origen.value = guardada;
+  notaCasa.textContent = "Guardada en este celular. Cámbiala o bórrala cuando quieras.";
+}
 
 // Compartir desde WhatsApp (Android) o desde el Atajo de iOS llega como ?text=…&title=…&url=…
 const q = new URLSearchParams(location.search);
@@ -25,6 +35,11 @@ forma.addEventListener("submit", async (e) => {
   e.preventDefault();
   const mensaje = caja.value.trim();
   if (!mensaje) return;
+  const casa = origen.value.trim();
+  try {
+    if (casa) localStorage.setItem(CLAVE_CASA, casa);
+    else localStorage.removeItem(CLAVE_CASA);
+  } catch {}
   enviar.disabled = true;
   enviar.textContent = "Mandando a los agentes…";
   error.hidden = true;
@@ -32,7 +47,7 @@ forma.addEventListener("submit", async (e) => {
     const r = await fetch("/api/planear", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mensaje }),
+      body: JSON.stringify(casa ? { mensaje, origen: casa } : { mensaje }),
     });
     const d = await r.json();
     if (!r.ok) throw new Error(d.detail || "No pudimos empezar");
