@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict
 
 from app import config
 from app.llm import llamar_estructurado
+from app.textos import humanizar
 from app.plan import PlanB, Tarea, cargar_plan_demo
 
 
@@ -310,4 +311,5 @@ def nodo(estado: dict) -> dict:
     notas = [f"Orden: {nombres_orden}"] if orden else []
     if orden_anterior and orden != orden_anterior:
         notas.append("Probé otro orden porque el anterior presentó un problema.")
+    supuestos = [humanizar(texto, list(tareas.values())) for texto in supuestos]
     return {"orden": orden, "plan_b": plan_b, "supuestos": supuestos, "notas": notas}
