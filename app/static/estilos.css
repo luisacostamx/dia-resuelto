@@ -14,8 +14,9 @@
   --radio: 18px;
   color-scheme: light dark;
 }
+/* Oscuro: lo pide el sistema o el botón 🌙 (data-tema en <html>, guardado en el celular). */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-tema="claro"]) {
     --fondo: #121315;
     --tarjeta: #1c1e21;
     --tinta: #f2efe9;
@@ -25,6 +26,20 @@
     --sombra: none;
   }
 }
+:root[data-tema="oscuro"] {
+  --fondo: #121315;
+  --tarjeta: #1c1e21;
+  --tinta: #f2efe9;
+  --suave: #a3a7ad;
+  --linea: #2c2f33;
+  --acento: #ff6a3d;
+  --sombra: none;
+  color-scheme: dark;
+}
+:root[data-tema="claro"] { color-scheme: light; }
+.barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tema { appearance: none; border: 1px solid var(--linea); background: var(--tarjeta); color: var(--tinta); border-radius: 999px; height: 38px; padding: 0 14px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.tema:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body {
@@ -179,4 +194,69 @@ html { scroll-behavior: smooth; }
   .objetos { grid-template-columns: repeat(3, 1fr); }
   .contraste { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; align-items: start; }
   .contraste .antetitulo, .contraste h2 { grid-column: 1 / -1; }
+}
+
+/* ---------- Recorrido (scrollytelling sobre el mapa de Guadalajara) ---------- */
+.recorrido {
+  --noche: #0d0f12; --noche-2: #15181d; --tinta-noche: #f4f1ea; --suave-noche: #9aa0a8;
+  position: relative; background: var(--noche); color: var(--tinta-noche);
+  margin-top: 36px;
+}
+.escenario { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.mapa { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.mapa .calle { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.mapa .calle.grande { stroke: #3a3f47; stroke-width: 1.5; }
+.mapa .calle.media { stroke: #2b2f36; stroke-width: 1; }
+.mapa .calle.chica { stroke: #22262c; stroke-width: .7; }
+.mapa .parque { fill: #14251c; stroke: none; }
+.mapa .tren { fill: none; stroke-width: 1.6; stroke-dasharray: 5 4; opacity: .3; }
+.mapa .ruta { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.mapa .ruta.camion { stroke-width: 4.5; filter: url(#brillo); }
+.mapa .ruta.caminar { stroke: #f4f1ea; stroke-width: 2.4; stroke-dasharray: .1 5.5; }
+.mapa .fantasma { fill: none; stroke: #ffffff; stroke-opacity: .07; stroke-width: 3; stroke-linecap: round; }
+.mapa .lugar circle { fill: var(--noche); stroke: #f4f1ea; stroke-width: 2.4; }
+.mapa .lugar.activo circle { fill: #ff6a3d; stroke: #fff; }
+.mapa .lugar text { fill: #f4f1ea; font: 700 12px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; paint-order: stroke; stroke: var(--noche); stroke-width: 4px; }
+.mapa .marcador circle.halo { fill: #ff6a3d; opacity: .25; }
+.mapa .marcador circle.punto { fill: #ff6a3d; stroke: #fff; stroke-width: 2; }
+.mapa .marcador text { font-size: 11px; }
+
+.hud { position: absolute; top: max(18px, env(safe-area-inset-top)); left: 18px; right: 18px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
+.hud-hora { font-weight: 800; font-size: clamp(44px, 9vw, 96px); line-height: .9; letter-spacing: -.04em; font-variant-numeric: tabular-nums; text-shadow: 0 2px 24px rgb(0 0 0 / .6); }
+.hud-hora small { font-size: .28em; letter-spacing: 0; margin-left: .3em; color: var(--suave-noche); font-weight: 700; }
+.hud-modo { background: rgb(21 24 29 / .8); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid #2b2f36; border-radius: 999px; padding: 8px 14px; font-weight: 700; font-size: 15px; white-space: nowrap; }
+.hud-dia { position: absolute; left: 18px; right: 18px; top: calc(max(18px, env(safe-area-inset-top)) + clamp(52px, 10vw, 104px)); max-width: 420px; pointer-events: none; }
+.hud-dia-barra { height: 4px; border-radius: 4px; background: #2b2f36; overflow: hidden; }
+.hud-dia-barra span { display: block; height: 100%; width: 0; background: #ff6a3d; border-radius: 4px; }
+.hud-dia-marcas { display: flex; justify-content: space-between; font-size: 11px; color: var(--suave-noche); margin-top: 6px; font-weight: 600; }
+.mapa-creditos { position: absolute; right: 12px; bottom: 8px; margin: 0; font-size: 10px; color: #6b717a; }
+
+.escenas { position: relative; margin-top: -100vh; margin-top: -100svh; pointer-events: none; }
+.escena { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 16px 72px; }
+.escena > .vidrio { pointer-events: auto; will-change: opacity; }
+.escena h2 { font-size: clamp(30px, 6vw, 52px); line-height: 1.02; letter-spacing: -.03em; margin: 8px 0 14px; }
+.escena h3 { font-size: clamp(24px, 4.6vw, 34px); line-height: 1.1; letter-spacing: -.02em; margin: 4px 0 10px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.escena-hora { font-variant-numeric: tabular-nums; color: #ff6a3d; font-weight: 800; letter-spacing: .02em; margin: 0; }
+.vidrio > p:not(.escena-hora):not(.antetitulo) { color: #d9d5cc; }
+.escena .antetitulo { color: #ff6a3d; }
+.mensaje-cita { font-style: italic; border-left: 3px solid #ff6a3d; padding-left: 12px; color: #c9c4ba !important; margin-top: 8px !important; }
+.chip-ruta { display: inline-block; background: var(--c); color: #fff; font-size: .55em; font-weight: 800; padding: .25em .6em; border-radius: 8px; letter-spacing: .02em; }
+.cierre { font-size: clamp(34px, 7vw, 60px); font-weight: 800; letter-spacing: -.03em; color: #fff !important; margin: 0 0 12px !important; }
+.cifras { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 0 6px; }
+.cifras div { background: #15181d; border: 1px solid #2b2f36; border-radius: 12px; padding: 10px; }
+.cifras dt { font-size: 12px; color: var(--suave-noche); }
+.cifras dd { margin: 2px 0 0; font-weight: 800; font-size: 18px; }
+
+/* Tarjeta de vidrio detrás del texto de cada escena */
+.escena > .vidrio { background: rgb(13 15 18 / .72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid #2b2f36; border-radius: 22px; padding: 18px 20px; max-width: 460px; }
+.escena > .vidrio > :last-child { margin-bottom: 0; }
+
+@media (min-width: 900px) {
+  .escena { justify-content: center; align-items: flex-end; padding: 0 5vw; }
+  .escena > .vidrio { width: 440px; }
+  .hud { right: auto; gap: 18px; align-items: center; }
+  .hud-modo { align-self: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .escena > .vidrio { transition: none; }
 }

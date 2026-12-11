@@ -31,6 +31,38 @@
     <a class="enlace" href="/traza/demo">¿Sin tiempo? Mira una corrida de ejemplo</a></p>
 </main>
 
+<section class="recorrido" id="recorrido" aria-labelledby="t-recorrido">
+  <div class="escenario" aria-hidden="true">
+    <svg class="mapa" id="mapa" preserveAspectRatio="xMidYMid slice"></svg>
+    <div class="hud">
+      <div class="hud-hora"><span id="hud-hora">9:04</span><small id="hud-ampm">a. m.</small></div>
+      <div class="hud-modo" id="hud-modo">🏠 En casa</div>
+    </div>
+    <div class="hud-dia"><div class="hud-dia-barra"><span id="hud-avance"></span></div><div class="hud-dia-marcas"><span>9:04</span><span>Hospital</span><span>Mercado</span><span>Plaza del Sol</span><span>12:57</span></div></div>
+    <p class="mapa-creditos">Mapa © colaboradores de OpenStreetMap · Rutas SETRAN</p>
+  </div>
+  <div class="escenas">
+    <article class="escena intro"><div class="vidrio">
+      <p class="antetitulo">El día de ejemplo, en la calle</p>
+      <h2 id="t-recorrido">Del mensaje a la calle</h2>
+      <p>Haz scroll y sigue el plan que armaron los agentes para el mensaje de ejemplo: las rutas, caminatas y horas reales de SETRAN.</p>
+      <p class="mensaje-cita">«Mañana salgo de Ciudad del Sol a las 8:30, sin carro. Cita en el Hospital Civil a las 10, recoger mis lentes en Plaza del Sol y comprar fruta en San Juan de Dios.»</p>
+    </div></article>
+    <article class="escena" data-escena="0"><div class="vidrio"><p class="escena-hora">9:04 a. m.</p><h3>Sales de casa</h3><p>Ciudad del Sol. Amanece a 11 °C y sin lluvia: lleva suéter. Identificación, comprobante de la cita y una bolsa para la fruta: ya están en tu lista de qué llevar.</p></div></article>
+    <article class="escena" data-escena="1"><div class="vidrio"><p class="escena-hora">9:04 → 9:13</p><h3>🚶 Caminas a la parada</h3><p>622 metros hasta Plaza del Sol. El QR de tu PDF te lleva caminando a la parada exacta, no solo a la calle.</p></div></article>
+    <article class="escena" data-escena="2"><div class="vidrio"><p class="escena-hora">9:13 → 9:34</p><h3><span class="chip-ruta" style="--c:#05820f">C123-V1</span> Te subes al camión</h3><p>21 minutos y 7.5 km hasta la parada Pedro Loza. Ruta y horario sacados del GTFS oficial de SETRAN.</p></div></article>
+    <article class="escena" data-escena="3"><div class="vidrio"><p class="escena-hora">9:37 → 9:48</p><h3><span class="chip-ruta" style="--c:#4C8D2B">C21</span> Un transbordo corto</h3><p>Cuatro minutos hasta Calle Belén y 600 metros a pie. Un solo transbordo en todo el día.</p></div></article>
+    <article class="escena" data-escena="4"><div class="vidrio"><p class="escena-hora">9:48 a. m.</p><h3>✅ Llegas al Hospital Civil</h3><p>Tu cita es a las 10: llegas con 11 minutos de margen. El Verificador revisó tiempos y horarios antes de darte el plan, y si no cuadraba lo regresaba al Planificador.</p></div></article>
+    <article class="escena" data-escena="5"><div class="vidrio"><p class="escena-hora">10:49 → 11:12</p><h3>🚶 Al mercado, a pie</h3><p>1.8 km por el Centro. Para este tramo el Planificador eligió caminar: no hace falta camión.</p></div></article>
+    <article class="escena" data-escena="6"><div class="vidrio"><p class="escena-hora">11:12 a. m.</p><h3>🍊 Compras fruta</h3><p>Mercado Libertad, San Juan de Dios. Te dejamos media hora y revisamos que esté abierto.</p></div></article>
+    <article class="escena" data-escena="7"><div class="vidrio"><p class="escena-hora">11:44 → 12:23</p><h3><span class="chip-ruta" style="--c:#05820f">C123-V1</span> De regreso</h3><p>545 metros a la parada Independencia, 24 minutos de camión hasta Moctezuma y una caminata corta a Plaza del Sol.</p></div></article>
+    <article class="escena" data-escena="8"><div class="vidrio"><p class="escena-hora">12:23 p. m.</p><h3>👓 Recoges tus lentes</h3><p>Plaza del Sol, la última vuelta del día.</p></div></article>
+    <article class="escena" data-escena="9"><div class="vidrio"><p class="escena-hora">12:57 p. m.</p><h3>🏠 Llegas a casa</h3><p class="cierre">Día resuelto.</p>
+      <dl class="cifras"><div><dt>Vueltas</dt><dd>3</dd></div><div><dt>En camión</dt><dd>47 min</dd></div><div><dt>Caminando</dt><dd>65 min</dd></div><div><dt>Pasajes</dt><dd>$28.50</dd></div></dl>
+      <a class="boton" href="#mensaje">Resolver mi día</a></div></article>
+  </div>
+</section>
+
 <div class="portada">
 
   <section class="bloque" id="como" aria-labelledby="t-como">
@@ -106,5 +138,6 @@
   </footer>
 </div>
 <script src="/static/inicio.js"></script>
+<script src="/static/recorrido.js" defer></script>
 </body>
 </html>

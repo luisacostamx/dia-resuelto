@@ -59,3 +59,18 @@ def test_portada():
     for imagen in ("pdf-resumen.jpg", "deska.jpg"):
         assert f"/static/portada/{imagen}" in texto
         assert c.get(f"/static/portada/{imagen}").status_code == 200
+
+
+def test_recorrido_y_tema():
+    """La portada trae el recorrido por Guadalajara y el botón claro/oscuro."""
+    pagina = c.get("/").text
+    assert 'id="recorrido"' in pagina
+    assert "/static/recorrido.js" in pagina
+    assert "/static/tema.js" in pagina
+    viaje = c.get("/static/portada/viaje.json").json()
+    assert len(viaje["tramos"]) == 9
+    assert {t["modo"] for t in viaje["tramos"]} == {"caminar", "camion"}
+    assert all(t["d"].startswith("M") for t in viaje["tramos"])
+    assert "OpenStreetMap" in viaje["creditos"]
+    for js in ("recorrido.js", "tema.js"):
+        assert c.get(f"/static/{js}").status_code == 200
