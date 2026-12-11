@@ -9,6 +9,12 @@
     const app = matchMedia("(display-mode: standalone)").matches || navigator.standalone
       || q.has("app") || q.has("text") || q.has("title") || q.has("url");
     if (app) document.documentElement.classList.add("modo-app");
+    // La portada siempre abre arriba: sin la marca #… en la dirección y sin recordar el scroll al recargar.
+    else {
+      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+      if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+      addEventListener("pageshow", () => scrollTo(0, 0));
+    }
   })();
 </script>
 <title>Día resuelto · Tu día, resuelto en transporte público</title>
@@ -200,8 +206,8 @@
 
 <a class="cta-fija solo-portada" id="cta-fija" href="#herramienta">Resolver mi día</a>
 
-<script src="/static/inicio.js"></script>
-<script src="/static/portada.js" defer></script>
-<script src="/static/recorrido.js" defer></script>
+<script src="/static/inicio.js?v=20261211b"></script>
+<script src="/static/portada.js?v=20261211b" defer></script>
+<script src="/static/recorrido.js?v=20261211b" defer></script>
 </body>
 </html>

@@ -3,6 +3,17 @@
   const raiz = document.documentElement;
   const reducido = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // ---------- enlaces internos: bajan suave sin dejar #… en la dirección (al recargar abre arriba) ----------
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    const destino = document.getElementById(a.getAttribute("href").slice(1));
+    if (!destino) return;
+    e.preventDefault();
+    destino.scrollIntoView({ behavior: reducido ? "auto" : "smooth", block: "start" });
+    if (destino.id === "herramienta" && matchMedia("(pointer: fine)").matches) setTimeout(() => document.getElementById("mensaje")?.focus({ preventScroll: true }), reducido ? 0 : 700);
+  });
+
   // ---------- aparecer al entrar en pantalla ----------
   const revelar = document.querySelectorAll(".revelar");
   if ("IntersectionObserver" in window && !reducido) {
