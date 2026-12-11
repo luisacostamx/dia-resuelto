@@ -126,8 +126,31 @@ function siguientes(eventos) {
   }
 }
 
+// Reloj y barra de fases, como el HUD de la portada.
+const FASE = { interpretar: 0, ubicar: 1, clima: 1, cercanos: 1, matriz: 2, planificar: 2, rutear: 2, verificar: 3, armar: 4 };
+const reloj = { inicio: performance.now(), ritmo: 1, fin: null };
+function tic() {
+  const s = reloj.fin ?? ((performance.now() - reloj.inicio) / 1000) * reloj.ritmo;
+  $("#segundos").textContent = s.toFixed(1);
+  if (reloj.fin === null) requestAnimationFrame(tic);
+}
+requestAnimationFrame(tic);
+
+function pintarFases(eventos, trabajando, terminado) {
+  const hechas = eventos.map((e) => FASE[e.nodo] ?? 0);
+  const ahora = trabajando.map((n) => FASE[n] ?? 0);
+  const fase = terminado ? 5 : Math.max(0, ...hechas.map((f) => f + 0.5), ...ahora.map((f) => f + 0.5));
+  $("#avance").style.width = `${Math.min(100, (fase / 5) * 100)}%`;
+  [...$("#fases").children].forEach((s, i) => {
+    s.className = i < Math.floor(fase) || terminado ? "hecha" : i === Math.floor(fase) ? "ahora" : "";
+  });
+}
+
+let eventosVistos = [];
 function pintarAgentes(eventos, terminado) {
+  eventosVistos = eventos;
   const trabajando = terminado ? [] : siguientes(eventos);
+  pintarFases(eventos, trabajando, terminado);
   for (const a of AGENTES) {
     const t = tarjetas[a.nodo];
     const suyos = eventos.filter((e) => e.nodo === a.nodo);
@@ -285,9 +308,131 @@ function pintarResultado(plan, archivos) {
 
   $("#fuentes").textContent = "Fuentes: " + (plan.fuentes || []).map((f) => `${f.dato}, ${f.fuente} (${f.corte})`).join(" · ");
 
-  $("#titulo").textContent = "¡Listo! Tu día está resuelto";
+  terminar(plan);
+}
+
+function terminar(plan) {
+  reloj.fin = reloj.fin ?? ((performance.now() - reloj.inicio) / 1000) * reloj.ritmo;
+  $("#segundos").textContent = reloj.fin.toFixed(1);
+  const vueltas = eventosVistos.filter((e) => e.nodo === "planificar").length;
+  $("#antetitulo").textContent = `9 agentes · ${reloj.fin.toFixed(1)} s${vueltas > 1 ? ` · ${vueltas} vueltas del Planificador` : ""}`;
+  $("#titulo").replaceChildren("¡Listo! ", el("span", {}, "Tu día está resuelto."));
+  const trabajo = $("#trabajo");
+  const boton = $("#ver-agentes");
+  trabajo.classList.add("terminado");
+  boton.hidden = false;
+  boton.onclick = () => {
+    const abierto = trabajo.classList.toggle("abierto");
+    boton.setAttribute("aria-expanded", abierto);
+    boton.textContent = abierto ? "Ocultar a los agentes" : "Ver qué hizo cada agente";
+  };
+  pintarMapa(plan);
   $("#resultado").hidden = false;
-  setTimeout(() => $("#resultado").scrollIntoView({ behavior: "smooth", block: "start" }), 600);
+  requestAnimationFrame(() => $("#resultado").classList.add("visible"));
+  setTimeout(() => {
+    const destino = matchMedia("(min-width: 900px)").matches ? $("#trabajo") : $("#resultado");
+    destino.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, 500);
+}
+
+// ---------- mapa del día: las calles de la portada (OSM) y tus rutas reales ----------
+// Misma proyección que app/salida/portada.py, para dibujar encima de viaje.json.
+const CAJA = { sur: 20.632, oeste: -103.428, norte: 20.702, este: -103.328 };
+const LAT0 = ((CAJA.sur + CAJA.norte) / 2) * Math.PI / 180;
+const ESCALA = 1000 / ((CAJA.este - CAJA.oeste) * Math.cos(LAT0));
+const proyectar = (lat, lon) => [(lon - CAJA.oeste) * Math.cos(LAT0) * ESCALA, (CAJA.norte - lat) * ESCALA];
+const SVG = "http://www.w3.org/2000/svg";
+function s(tag, attrs = {}, padre) {
+  const e = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (padre) padre.append(e);
+  return e;
+}
+function decodificar(texto) {
+  const pts = [];
+  let i = 0, lat = 0, lon = 0;
+  while (i < texto.length) {
+    for (const eje of [0, 1]) {
+      let r = 0, d = 0, b;
+      do { b = texto.charCodeAt(i++) - 63; r |= (b & 31) << d; d += 5; } while (b >= 32);
+      const v = r & 1 ? ~(r >> 1) : r >> 1;
+      if (eje === 0) lat += v; else lon += v;
+    }
+    pts.push([lat / 1e5, lon / 1e5]);
+  }
+  return pts;
+}
+const corto = (n) => n.replace(/\s*\(.*\)/, "").replace(/^(Hospital Civil) .*/, "$1").split(",")[0];
+
+async function pintarMapa(plan) {
+  const svg = $("#mapa-dia");
+  const trazos = [];
+  for (const i of plan.itinerario.filter((x) => x.tipo === "tramo")) {
+    for (const p of i.pasos) {
+      let pts = p.geometria ? decodificar(p.geometria) : [];
+      if (!pts.length && tieneCoordenadas(p.sube_en) && tieneCoordenadas(p.baja_en)) pts = [[p.sube_en.lat, p.sube_en.lon], [p.baja_en.lat, p.baja_en.lon]];
+      if (pts.length > 1) trazos.push({ p, xy: pts.map(([a, b]) => proyectar(a, b)) });
+    }
+  }
+  const lugares = [];
+  if (tieneCoordenadas(plan.origen)) lugares.push({ l: plan.origen, casa: true });
+  plan.itinerario.filter((x) => x.tipo === "parada" && tieneCoordenadas(x.lugar)).forEach((x, n) => lugares.push({ l: x.lugar, n: n + 1 }));
+  if (!trazos.length && lugares.length < 2) return;
+  for (const x of lugares) x.xy = proyectar(x.l.lat, x.l.lon);
+
+  // Encuadre: todo el día con margen, en proporción 4:3.
+  const todos = [...trazos.flatMap((t) => t.xy), ...lugares.map((x) => x.xy)];
+  let [x0, y0, x1, y1] = [Math.min(...todos.map((p) => p[0])), Math.min(...todos.map((p) => p[1])), Math.max(...todos.map((p) => p[0])), Math.max(...todos.map((p) => p[1]))];
+  x1 += (x1 - x0) * 0.3; // espacio para los nombres a la derecha
+  let w = Math.max(x1 - x0, 60) * 1.25, h = Math.max(y1 - y0, 45) * 1.3;
+  if (w / h > 4 / 3) h = w * 3 / 4; else w = h * 4 / 3;
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  svg.setAttribute("viewBox", `${(cx - w / 2).toFixed(1)} ${(cy - h / 2).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);
+  const k = w / 420; // unidades por píxel a ~420 px de ancho
+  svg.replaceChildren();
+  const defs = s("defs", {}, svg);
+  const brillo = s("filter", { id: "dia-brillo", x: "-50%", y: "-50%", width: "200%", height: "200%" }, defs);
+  s("feGaussianBlur", { stdDeviation: (2.2 * k).toFixed(2), result: "b" }, brillo);
+  const mezcla = s("feMerge", {}, brillo);
+  s("feMergeNode", { in: "b" }, mezcla);
+  s("feMergeNode", { in: "SourceGraphic" }, mezcla);
+
+  try {
+    const v = await fetch("/static/portada/viaje.json").then((r) => r.json());
+    const base = s("g", { class: "base" }, svg);
+    for (const d of v.parques || []) s("path", { class: "parque", d }, base);
+    for (const c of w < 380 ? ["chica", "media", "grande"] : ["media", "grande"]) s("path", { class: `calle ${c}`, d: v.calles[c] }, base);
+    for (const tr of v.tren || []) s("path", { class: "tren", d: tr.d, stroke: tr.color }, base);
+  } catch {}
+
+  const rutas = s("g", { class: "rutas" }, svg);
+  let retraso = 0;
+  for (const { p, xy } of trazos) {
+    const d = "M" + xy.map((q) => q.map((n) => n.toFixed(1)).join(" ")).join("L");
+    const camina = p.modo === "caminar";
+    const linea = s("path", { d, class: camina ? "ruta caminar" : "ruta transporte", "vector-effect": "non-scaling-stroke" }, rutas);
+    if (!camina) {
+      linea.setAttribute("stroke", p.ruta?.color || "#ff6a3d");
+      linea.setAttribute("filter", "url(#dia-brillo)");
+      linea.style.animationDelay = `${retraso}s`;
+      retraso += 0.35;
+    }
+  }
+  for (const x of lugares) {
+    const g = s("g", { class: `lugar${x.casa ? " casa" : ""}`, transform: `translate(${x.xy[0].toFixed(1)} ${x.xy[1].toFixed(1)})` }, svg);
+    s("circle", { r: ((x.casa ? 5 : 9) * k).toFixed(2), "stroke-width": (2 * k).toFixed(2) }, g);
+    if (!x.casa) s("text", { class: "num", "font-size": (10 * k).toFixed(2), dy: (3.5 * k).toFixed(2) }, g).textContent = x.n;
+    const etiqueta = s("text", { class: "nombre", "font-size": (11 * k).toFixed(2), x: (12 * k).toFixed(2), dy: (4 * k).toFixed(2), "stroke-width": (3.5 * k).toFixed(2) }, g);
+    etiqueta.textContent = x.casa ? "Casa" : corto(x.l.nombre);
+    // «Casa» se calla si queda encima de otro lugar.
+    if (x.casa && lugares.some((o) => !o.casa && Math.hypot(o.xy[0] - x.xy[0], o.xy[1] - x.xy[1]) < 26 * k)) etiqueta.remove();
+  }
+  const rutasUsadas = [...new Map(trazos.filter((t) => t.p.modo !== "caminar" && t.p.ruta).map((t) => [t.p.ruta.corta, t.p.ruta])).values()];
+  $("#mapa-pie").replaceChildren(
+    ...rutasUsadas.map((r) => el("span", { className: "ruta", style: `background:${r.color || "#555"}` }, r.corta)),
+    el("span", { className: "pie-camina" }, "··· a pie"),
+    el("span", { className: "pie-osm" }, "Mapa © OpenStreetMap"));
+  $("#mapa-caja").hidden = false;
 }
 
 // El botón grande: Google Maps te lleva caminando a la primera parada donde te subes.
@@ -336,15 +481,16 @@ function prepararCompartir(plan) {
 
 function mostrarError(texto) {
   pintarAgentes([], true);
-  $("#titulo").textContent = "No pudimos armar tu día";
+  reloj.fin = reloj.fin ?? 0;
+  $("#titulo").replaceChildren("No pudimos ", el("span", {}, "armar tu día."));
   $("#error").replaceChildren(texto, " ", el("a", { className: "enlace", href: "/" }, "Intentar de nuevo"));
   $("#error").hidden = false;
 }
 
 function mostrarOriginal(texto) {
   if (!texto) return;
-  $("#original").textContent = `«${texto}»`;
-  $("#original").hidden = false;
+  $("#original").textContent = texto;
+  $("#original-caja").hidden = false;
 }
 
 // ---------- arranque ----------
@@ -371,6 +517,10 @@ async function seguirDemo() {
     fetch("/static/demo/plan.json").then((r) => r.json()),
   ]);
   mostrarOriginal(plan.mensaje_original);
+  const real = eventos.reduce((a, e) => a + (e.duracion_s || 0), 0);
+  const repeticion = eventos.reduce((a, e) => a + (e.espera_s ?? 1), 0);
+  reloj.inicio = performance.now();
+  reloj.ritmo = real / repeticion;
   const vistos = [];
   pintarAgentes(vistos, false);
   for (const ev of eventos) {
@@ -378,6 +528,7 @@ async function seguirDemo() {
     vistos.push(ev);
     pintarAgentes(vistos, false);
   }
+  reloj.fin = real;
   pintarAgentes(vistos, true);
   pintarResultado(plan, { "dia.pdf": "/static/demo/dia.pdf", "dia.ics": "/static/demo/dia.ics" });
 }

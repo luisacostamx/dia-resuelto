@@ -532,3 +532,114 @@ html.modo-app .chat .error { color: var(--error); }
 .mini-cel .cel-boton { font-size: 10px; padding: 6px 4px; border-radius: 8px; background: #e4572e; }
 .mini-cel .cel-tramo { font-size: 10px; border-top-color: #e4ddd1; padding-top: 4px; }
 .mini-cel .cel-link { font-size: 9px; color: #e4572e; }
+/* =================== Pantalla de agentes y resultado (mismo lenguaje que la portada) =================== */
+/* Fuera de la app instalada va de noche como la portada; ☀︎ la pasa a claro. */
+html.pagina-noche:not([data-tema="claro"]) {
+  --fondo: #0d0f12; --tarjeta: #15181d; --tinta: #f4f1ea; --suave: #9aa0a8; --linea: #2b2f36;
+  --acento: #ff6a3d; --sombra: none; color-scheme: dark;
+}
+body.traza {
+  background:
+    radial-gradient(900px 500px at 85% -10%, color-mix(in srgb, var(--acento) 14%, transparent), transparent 70%),
+    var(--fondo);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+.pagina-traza { max-width: 1120px; margin: 0 auto; padding: max(18px, env(safe-area-inset-top)) 18px 64px; }
+.traza .tarjeta { border-radius: 22px; }
+.traza h2 { font-size: 24px; letter-spacing: -.02em; margin: 6px 0 10px; }
+.traza .antetitulo { margin-top: 36px; }
+.traza .sub { font-size: 16px; }
+
+/* ---- agentes trabajando ---- */
+.trabajo { max-width: 780px; margin: 0 auto; padding-top: 6vh; }
+.trabajo > .antetitulo { margin-top: 0; }
+.traza-titulo { font-size: clamp(36px, 6vw, 64px); line-height: .95; letter-spacing: -.045em; font-weight: 800; margin: 10px 0 22px; }
+.traza-titulo span { display: block; color: var(--acento); }
+.traza-burbuja { max-width: 520px; margin: 0 0 26px auto; animation: entra .5s ease both; }
+.traza-burbuja p { font-size: 16px; }
+.reloj { display: flex; align-items: center; gap: 20px; margin: 0 0 22px; }
+.reloj-num { font-size: 56px; font-weight: 800; letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; min-width: 3.3ch; }
+.reloj-num small { font-size: .3em; letter-spacing: 0; margin-left: .25em; color: var(--suave); font-weight: 700; }
+.fases { flex: 1; }
+.fases-barra { height: 4px; border-radius: 4px; background: var(--linea); overflow: hidden; }
+.fases-barra i { display: block; height: 100%; width: 0; background: var(--acento); border-radius: 4px; transition: width .6s cubic-bezier(.2,.7,.2,1); box-shadow: 0 0 12px var(--acento); }
+.fases-marcas { display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--suave); }
+.fases-marcas span { transition: color .3s; }
+.fases-marcas .hecha { color: var(--tinta); }
+.fases-marcas .ahora { color: var(--acento); }
+.traza .agentes { gap: 10px; }
+.traza .agente { background: color-mix(in srgb, var(--tarjeta) 82%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-radius: 18px; }
+.traza .agente .icono { background: color-mix(in srgb, var(--tinta) 7%, transparent); }
+.traza .agente[data-estado="trabajando"] { border-color: var(--acento); box-shadow: 0 0 0 1px var(--acento), 0 10px 40px color-mix(in srgb, var(--acento) 22%, transparent); }
+.traza .agente[data-estado="listo"] { animation: entra .4s ease both; }
+.traza .agente .notas li { color: var(--tinta); }
+@media (min-width: 760px) {
+  .traza .agentes { grid-template-columns: 1fr 1fr; }
+}
+.ver-agentes { appearance: none; background: none; border: 1.5px solid var(--linea); color: var(--tinta); font: inherit; font-weight: 700; font-size: 15px; padding: 10px 16px; border-radius: 999px; cursor: pointer; }
+.ver-agentes::after { content: " ▾"; color: var(--acento); }
+.trabajo.abierto .ver-agentes::after { content: " ▴"; }
+.ver-agentes:hover { border-color: var(--tinta); }
+/* Terminado: título más chico y los agentes plegados (se abren para el jurado o para quien quiera ver). */
+.trabajo.terminado { padding-top: 3vh; }
+.trabajo.terminado .traza-titulo { font-size: clamp(32px, 4.6vw, 52px); margin-bottom: 14px; }
+.trabajo.terminado .traza-burbuja, .trabajo.terminado .reloj { display: none; }
+.trabajo.terminado:not(.abierto) .agentes { display: none; }
+.trabajo.terminado.abierto .agentes { margin-bottom: 14px; }
+
+/* ---- resultado ---- */
+.resultado { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s ease; scroll-margin-top: 12px; }
+.resultado.visible { opacity: 1; transform: none; }
+.res-grid { display: grid; gap: 18px; margin-top: 26px; }
+.res-lado { display: grid; gap: 14px; align-content: start; }
+@media (min-width: 900px) {
+  .res-grid { grid-template-columns: minmax(0, 430px) minmax(0, 1fr); gap: 40px; align-items: start; }
+  .res-cuerpo > .antetitulo:first-child { margin-top: 4px; }
+}
+.traza .hero { position: relative; overflow: hidden; padding: 26px 20px 20px; border-color: color-mix(in srgb, var(--acento) 45%, var(--linea)); }
+.traza .hero::before { content: ""; position: absolute; inset: -40% -20% auto; height: 220px; background: radial-gradient(closest-side, color-mix(in srgb, var(--acento) 22%, transparent), transparent); pointer-events: none; }
+.traza .hero > * { position: relative; }
+.traza .hero .hora { font-size: clamp(54px, 9vw, 72px); letter-spacing: -.05em; }
+.traza .ir-ya { box-shadow: 0 10px 30px color-mix(in srgb, var(--acento) 35%, transparent); }
+.traza .dato { background: color-mix(in srgb, var(--tinta) 6%, transparent); }
+.traza #compartir { margin-top: 0; }
+
+.dia-mapa-caja { margin: 0; border-radius: 22px; overflow: hidden; border: 1px solid var(--linea); background: var(--fondo); }
+.dia-mapa { display: block; width: 100%; aspect-ratio: 4 / 3; height: auto; }
+.dia-mapa .calle { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.dia-mapa .calle.grande { stroke: color-mix(in srgb, var(--tinta) 22%, transparent); stroke-width: 1.4; }
+.dia-mapa .calle.media { stroke: color-mix(in srgb, var(--tinta) 13%, transparent); stroke-width: 1; }
+.dia-mapa .calle.chica { stroke: color-mix(in srgb, var(--tinta) 8%, transparent); stroke-width: .7; }
+.dia-mapa .parque { fill: color-mix(in srgb, #3f9a5b 18%, transparent); }
+.dia-mapa .tren { fill: none; stroke-width: 1.6; stroke-dasharray: 5 4; opacity: .35; vector-effect: non-scaling-stroke; }
+.dia-mapa .ruta { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.dia-mapa .ruta.transporte { stroke-width: 4.5; stroke-dasharray: 2000; stroke-dashoffset: 2000; animation: trazar 1.4s cubic-bezier(.3,.6,.2,1) forwards; }
+.dia-mapa .ruta.caminar { stroke: var(--tinta); stroke-width: 2.2; stroke-dasharray: .1 5; opacity: .8; }
+.dia-mapa .lugar circle { fill: var(--acento); stroke: #fff; }
+.dia-mapa .lugar.casa circle { fill: var(--fondo); stroke: var(--tinta); }
+.dia-mapa .lugar .num { fill: #fff; font-weight: 800; text-anchor: middle; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+.dia-mapa .lugar .nombre { fill: var(--tinta); font-weight: 700; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; paint-order: stroke; stroke: var(--fondo); }
+.dia-mapa-caja figcaption { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 14px; font-size: 13px; color: var(--suave); border-top: 1px solid var(--linea); }
+.dia-mapa-caja figcaption .ruta { font-size: 12px; min-width: 0; }
+.pie-osm { margin-left: auto; font-size: 11px; }
+@keyframes trazar { to { stroke-dashoffset: 0; } }
+@keyframes entra { from { opacity: 0; transform: translateY(8px); } }
+
+.traza .calendario a { border-width: 1.5px; background: color-mix(in srgb, var(--tarjeta) 70%, transparent); transition: border-color .15s, transform .15s; }
+.traza .calendario a:hover { border-color: var(--acento); transform: translateX(2px); }
+.traza .linea-tiempo::before { background: linear-gradient(var(--acento), var(--linea) 30%); opacity: .6; }
+.traza .evento .titulo { font-size: 17px; }
+.traza .evento.parada .punto { box-shadow: 0 0 0 4px color-mix(in srgb, var(--acento) 25%, transparent); }
+.traza .planb p:last-child { margin-bottom: 0; }
+.traza .sin-datos { border-style: dashed; background: transparent; }
+.sin-datos-botones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sin-datos-botones .boton { margin-top: 0; font-size: 15px; }
+.traza .fuentes { margin-top: 22px; font-size: 13px; }
+.traza .resultado > .res-grid .boton.secundario:last-child { margin-top: 18px; }
+@media (min-width: 900px) and (min-height: 980px) { .res-lado { position: sticky; top: 18px; } }
+@media (max-width: 420px) { .sin-datos-botones { grid-template-columns: 1fr; } .reloj-num { font-size: 44px; } }
+@media (prefers-reduced-motion: reduce) {
+  .resultado, .traza-burbuja, .traza .agente { transition: none; animation: none !important; }
+  .dia-mapa .ruta.transporte { animation: none; stroke-dashoffset: 0; }
+}

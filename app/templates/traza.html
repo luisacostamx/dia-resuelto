@@ -1,61 +1,92 @@
 <!doctype html>
 <html lang="es">
 <head>
+<script>(function(){var d=document.documentElement,app=matchMedia("(display-mode: standalone)").matches||navigator.standalone;d.classList.add(app?"modo-app":"pagina-noche")})()</script>
 {% include "_cabeza.html" %}
 <title>Armando tu día · Día resuelto</title>
 </head>
-<body>
-<main class="pagina">
+<body class="traza">
+<main class="pagina-traza">
   <a class="marca" href="/"><img src="/static/iconos/icono.svg" alt="">Día resuelto</a>
 
-  <section id="trabajo">
-    <h1 id="titulo">Los agentes están armando tu día</h1>
-    <p class="mensaje-original" id="original" hidden></p>
+  <section class="trabajo" id="trabajo">
+    <p class="antetitulo" id="antetitulo">9 agentes de IA trabajando</p>
+    <h1 class="traza-titulo" id="titulo">Tus agentes están <span>armando tu día.</span></h1>
+    <div class="burbuja traza-burbuja" id="original-caja" hidden>
+      <span class="burbuja-de">Tú</span>
+      <p id="original"></p>
+    </div>
+
+    <div class="reloj" aria-hidden="true">
+      <div class="reloj-num"><span id="segundos">0.0</span><small>s</small></div>
+      <div class="fases">
+        <div class="fases-barra"><i id="avance"></i></div>
+        <div class="fases-marcas" id="fases">
+          <span>Entender</span><span>Ubicar</span><span>Planear</span><span>Verificar</span><span>Listo</span>
+        </div>
+      </div>
+    </div>
+
     <ol class="agentes" id="agentes" aria-live="polite"></ol>
+    <button type="button" class="ver-agentes" id="ver-agentes" aria-expanded="false" aria-controls="agentes" hidden>Ver qué hizo cada agente</button>
     <p class="error" id="error" role="alert" hidden></p>
   </section>
 
   <section class="resultado" id="resultado" hidden>
-    <div class="tarjeta hero">
-      <div class="etiqueta">Sal de casa a las</div>
-      <div class="hora" id="sale"></div>
-      <a class="boton ir-ya" id="ir-primera" target="_blank" rel="noopener">📍 Ir a mi primera parada</a>
-      <p class="ir-detalle" id="ir-detalle"></p>
-      <div class="datos" id="datos"></div>
-      <ul class="avisos" id="avisos"></ul>
+    <div class="res-grid">
+      <div class="res-lado">
+        <div class="tarjeta hero">
+          <div class="etiqueta">Sal de casa a las</div>
+          <div class="hora" id="sale"></div>
+          <a class="boton ir-ya" id="ir-primera" target="_blank" rel="noopener">📍 Ir a mi primera parada</a>
+          <p class="ir-detalle" id="ir-detalle"></p>
+          <div class="datos" id="datos"></div>
+          <ul class="avisos" id="avisos"></ul>
+        </div>
+        <figure class="dia-mapa-caja" id="mapa-caja" hidden>
+          <svg class="dia-mapa" id="mapa-dia" role="img" aria-label="Mapa de tu día"></svg>
+          <figcaption id="mapa-pie"></figcaption>
+        </figure>
+        <button type="button" class="boton secundario chico" id="compartir">📤 Compartir mi día</button>
+      </div>
+
+      <div class="res-cuerpo">
+        <p class="antetitulo">Que tu calendario te avise</p>
+        <h2>📅 Una alarma por salida</h2>
+        <p class="sub">Toca cada salida y luego «Guardar». El aviso llega a tiempo y trae el link a la parada en Google Maps.</p>
+        <ul class="calendario" id="calendario"></ul>
+
+        <p class="antetitulo">Paso a paso</p>
+        <h2>Tu día, tramo por tramo</h2>
+        <p class="sub">Cada parada y cada lugar se abre en Google Maps con un toque.</p>
+        <div class="tarjeta"><ol class="linea-tiempo" id="linea"></ol></div>
+
+        <div id="llevar-caja" hidden>
+          <h2>🎒 Qué llevar</h2>
+          <div class="tarjeta"><ul class="llevar" id="llevar"></ul></div>
+        </div>
+
+        <div id="planb-caja" hidden>
+          <h2>🔀 Si algo se mueve</h2>
+          <div class="tarjeta planb" id="planb"></div>
+        </div>
+
+        <div class="tarjeta sin-datos">
+          <h2>📴 ¿Mañana sin datos?</h2>
+          <p class="sub">Guarda tu día por si te quedas sin internet: el PDF trae el mapa de cada tramo y un QR por parada, y el .ics pone todas tus salidas en el calendario del celular.</p>
+          <div class="sin-datos-botones">
+            <a class="boton secundario chico" id="pdf" download="mi-dia.pdf">📄 Guardar en PDF</a>
+            <a class="boton secundario chico" id="ics" download="mi-dia.ics">📅 Calendario (.ics)</a>
+          </div>
+        </div>
+
+        <p class="fuentes" id="fuentes"></p>
+        <a class="boton secundario" href="/">Planear otro día</a>
+      </div>
     </div>
-    <button type="button" class="boton secundario chico" id="compartir">📤 Compartir mi día</button>
-
-    <h2>📅 Que tu calendario te avise</h2>
-    <p class="sub" style="font-size:16px">Toca cada salida y luego «Guardar». El aviso llega a tiempo y trae el link a la parada en Google Maps.</p>
-    <ul class="calendario" id="calendario"></ul>
-
-    <h2>Tu día, paso a paso</h2>
-    <p class="sub" style="font-size:16px">Cada parada y cada lugar se abre en Google Maps con un toque.</p>
-    <div class="tarjeta"><ol class="linea-tiempo" id="linea"></ol></div>
-
-    <div id="llevar-caja" hidden>
-      <h2>🎒 Qué llevar</h2>
-      <div class="tarjeta"><ul class="llevar" id="llevar"></ul></div>
-    </div>
-
-    <div id="planb-caja" hidden>
-      <h2>Si algo se mueve</h2>
-      <div class="tarjeta" id="planb"></div>
-    </div>
-
-    <div class="tarjeta sin-datos">
-      <h2>📴 ¿Mañana sin datos?</h2>
-      <p class="sub">Guarda tu día por si te quedas sin internet: el PDF trae el mapa de cada tramo y un QR por parada, y el .ics pone todas tus salidas en el calendario del celular.</p>
-      <a class="boton secundario chico" id="pdf" download="mi-dia.pdf">📄 Guardar mi día en PDF</a>
-      <a class="boton secundario chico" id="ics" download="mi-dia.ics">📅 Todo al calendario del celular (.ics)</a>
-    </div>
-
-    <p class="fuentes" id="fuentes"></p>
-    <a class="boton secundario" href="/">Planear otro día</a>
   </section>
 </main>
 <script>window.PLAN_ID = {{ id|tojson }};</script>
-<script src="/static/traza.js?v=20261211c"></script>
+<script src="/static/traza.js?v=20261211d"></script>
 </body>
 </html>

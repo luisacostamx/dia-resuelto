@@ -91,3 +91,11 @@ def test_resultado_en_linea():
     assert "travelmode=transit" in js and "navigator.share" in js
     portada = c.get("/").text
     assert "Tu día en el celular" in portada and "¿Mañana sin datos?" in portada
+
+
+def test_traza_con_estilo_de_portada():
+    """La pantalla de agentes y resultado va de noche como la portada y trae el mapa del día."""
+    pagina = c.get("/traza/demo").text
+    assert "pagina-noche" in pagina and 'id="mapa-dia"' in pagina and 'id="ver-agentes"' in pagina
+    js = c.get("/static/traza.js").text
+    assert "viaje.json" in js and "decodificar" in js
