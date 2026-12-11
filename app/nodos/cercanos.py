@@ -2,11 +2,33 @@
 
 import math
 import os
+import re
 
 from app import config
 from app.herramientas import google_places
 from app.herramientas.nominatim import buscar
 from app.plan import Lugar
+
+_REFERENCIAS = re.compile(
+    r"\b(?:cerca\s+de(?:l)?|junto\s+a(?:l)?|frente\s+a(?:l)?|por|sobre|en|de)\s+"
+    r"((?:av(?:enida)?\.?|calz(?:ada)?\.?|calle)\s+.+)$|"
+    r"\b(?:cerca\s+de(?:l)?|junto\s+a(?:l)?|frente\s+a(?:l)?|por|sobre)\s+(.+)$",
+    re.IGNORECASE,
+)
+_BUSQUEDAS = {
+    "súper": ("supermercado",),
+    "super": ("supermercado",),
+    "supermercado": ("supermercado",),
+    "cajero": ("cajero automático",),
+    "tortillas": ("tortillería",),
+    "tortillería": ("tortillería",),
+    "paquetería": ("paquetería", "DHL", "Estafeta", "FedEx", "Correos de México"),
+    "banco": ("banco",),
+    "farmacia": ("farmacia",),
+    "papelería": ("papelería",),
+    "oxxo": ("tienda de conveniencia",),
+    "tienda": ("tienda de conveniencia",),
+}
 
 
 def _distancia(a: tuple[float, float], b: tuple[float, float]) -> float:
@@ -44,6 +66,32 @@ def _ancla(pendiente, pendientes, lugares):
     return lugares.get("origen")
 
 
+def _extraer_referencia(texto: str) -> str | None:
+    """Extrae la ubicación explícita que aparece después del tipo de lugar."""
+    coincidencia = _REFERENCIAS.search(texto.strip())
+    if not coincidencia:
+        return None
+    referencia = next((grupo for grupo in coincidencia.groups() if grupo), "")
+    referencia = re.split(r"[,;]", referencia, maxsplit=1)[0].strip(" .")
+    return referencia or None
+
+
+def _buscar_referencia(texto: str, centro: tuple[float, float]) -> list[dict]:
+    """Geocodifica una referencia para usarla como ancla del genérico."""
+    if os.getenv("GOOGLE_MAPS_API_KEY"):
+        return google_places.buscar(texto, cerca_de=centro)
+    return buscar(texto, bounded=True)
+
+
+def _consultas_nominatim(texto: str) -> tuple[str, ...]:
+    """Devuelve consultas breves que Nominatim reconoce en español."""
+    limpio = texto.casefold()
+    for palabra, consultas in _BUSQUEDAS.items():
+        if re.search(rf"\b{re.escape(palabra)}\b", limpio):
+            return consultas
+    return (texto,)
+
+
 def nodo(estado) -> dict:
     """Encuentra una opción cercana para cada pendiente genérico."""
     if config.modo_demo():
@@ -57,9 +105,23 @@ def nodo(estado) -> dict:
         if not _valor(pendiente, "generico", False):
             continue
         ident = _valor(pendiente, "id")
-        ancla = _ancla(pendiente, pendientes, lugares)
         texto = _valor(pendiente, "lugar_texto", "")
         nombre_generico = _valor(pendiente, "nombre_lugar", texto)
+        ancla = _ancla(pendiente, pendientes, lugares)
+        referencia = _extraer_referencia(texto)
+        centro_base = (ancla.lat, ancla.lon) if ancla else config.CENTRO_ZMG
+        if referencia:
+            referencias = _buscar_referencia(referencia, centro_base)
+            if referencias:
+                ref = referencias[0]
+                ancla = Lugar(
+                    nombre=str(ref.get("nombre", referencia)),
+                    direccion=str(ref.get("direccion", "")),
+                    lat=float(ref["lat"]),
+                    lon=float(ref["lon"]),
+                    fuente="google" if os.getenv("GOOGLE_MAPS_API_KEY") else "nominatim",
+                    horario=None,
+                )
         if ancla is None:
             notas.append(f"Busqué {nombre_generico} cerca de tu ruta")
             continue
@@ -68,8 +130,12 @@ def nodo(estado) -> dict:
             resultados = google_places.buscar(texto, cerca_de=centro)
         else:
             lat, lon = centro
-            caja = (lon - 0.02, lat + 0.02, lon + 0.02, lat - 0.02)
-            resultados = buscar(texto, viewbox=caja, bounded=True)
+            caja = (lon - 0.015, lat + 0.015, lon + 0.015, lat - 0.015)
+            resultados = []
+            for consulta in _consultas_nominatim(texto):
+                resultados = buscar(consulta, viewbox=caja, bounded=True)
+                if resultados:
+                    break
         if not resultados:
             notas.append(f"Busqué {nombre_generico} cerca de {ancla.nombre}")
             continue

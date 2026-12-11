@@ -74,4 +74,35 @@ def test_falla_si_textos_visibles_exponen_ids():
         "notas": [],
         "plan_b": [],
     }
-    assert "un texto para la persona contiene un id interno" in revisar(caso, interpretacion, plan)
+    assert "texto con id interno: Haz t2 luego" in revisar(caso, interpretacion, plan)
+
+
+def test_falla_de_lugar_indica_los_nombres():
+    caso = {
+        "n_pendientes": 0,
+        "fijas": {},
+        "orden_relativo": [],
+        "regresa": False,
+        "con_limite": [],
+        "genericos": [],
+        "no_encontrados_max": 0,
+    }
+    interpretacion = {"pendientes": [], "regresa_a_origen": False, "supuestos": []}
+    plan = {
+        "tareas": [],
+        "orden": [],
+        "verificacion": {
+            "problemas": [
+                {
+                    "tipo": "lugar_no_encontrado",
+                    "detalle": "No se ubicó el lugar de Comprar pan: Panadería Lupita",
+                }
+            ]
+        },
+        "avisos": [],
+        "supuestos": [],
+        "notas": [],
+        "plan_b": [],
+    }
+    fallas = revisar(caso, interpretacion, plan)
+    assert any("Panadería Lupita" in falla for falla in fallas)

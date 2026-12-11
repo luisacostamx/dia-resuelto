@@ -155,6 +155,43 @@ def test_ubicar_prueba_direccion_de_parentesis_sin_numero(monkeypatch):
     assert consultas[3] == "Chimalhuacán, Ciudad del Sol, Zapopan"
 
 
+def test_ubicar_persona_en_zona_usa_ubicacion_aproximada(monkeypatch):
+    monkeypatch.setenv("MODO_DEMO", "0")
+    monkeypatch.delenv("GOOGLE_MAPS_API_KEY", raising=False)
+    consultas = []
+
+    def buscar(texto):
+        consultas.append(texto)
+        if texto == "Chapalita":
+            return [
+                {
+                    "nombre": "Chapalita",
+                    "direccion": "Chapalita, Guadalajara, Jalisco",
+                    "lat": 20.66,
+                    "lon": -103.4,
+                }
+            ]
+        return []
+
+    monkeypatch.setattr(ubicar, "buscar", buscar)
+    salida = ubicar.nodo(
+        {
+            "id": "t1",
+            "texto": "casa de mi hermana en Chapalita",
+            "nombre": "casa de mi hermana",
+            "categoria": "casa",
+        }
+    )
+    lugar = salida["lugares"]["t1"]
+    assert consultas[-1] == "Chapalita"
+    assert lugar.nombre == "casa de mi hermana"
+    assert lugar.fuente == "nominatim"
+    assert lugar.lat == 20.66
+    assert salida["supuestos"][0] == (
+        "Ubicación aproximada: usé la colonia «Chapalita»; dime la dirección exacta"
+    )
+
+
 def test_nominatim_cache_y_limite(tmp_path, monkeypatch):
     from app.herramientas import nominatim
 
