@@ -195,7 +195,7 @@ function pintar() {
     $("#cuenta-hora").textContent = hora12(prox.sale);
     $("#cuenta-falta").textContent = falta(min);
     $("#cuenta-como").replaceChildren(chip(prox) || "🚶 ", ` Hacia ${prox.hacia}. `, comoTexto(prox));
-    deska.setTitle?.(`Mi día · sales ${hora12(prox.sale)}`).catch(() => {});
+    deska.setTitle?.(`Sales ${hora12(prox.sale)}`).catch(() => {});
   } else {
     const primera = dia.salidas[0];
     tarjeta.classList.add("pasado");
