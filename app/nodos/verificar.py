@@ -6,6 +6,52 @@ from app.config import modo_demo
 from app.plan import Problema, Verificacion, cargar_plan_demo
 
 
+def _nota(estado, problemas, tareas) -> str:
+    """Explica a la persona el resultado más relevante de la revisión."""
+    no_encontrado = next(
+        (p for p in problemas if p.tipo == "lugar_no_encontrado"), None
+    )
+    if no_encontrado:
+        lugar = next(
+            (
+                tarea.lugar.nombre
+                for tarea in tareas.values()
+                if tarea.lugar.fuente == "supuesto"
+            ),
+            estado.get("lugares", {}).get("origen").nombre
+            if estado.get("lugares", {}).get("origen")
+            else "el origen",
+        )
+        return f"Me falta la dirección de {lugar}"
+    tarde = next((p for p in problemas if p.tipo == "llega_tarde"), None)
+    if tarde:
+        return f"Ojo: {tarde.detalle}, lo regreso al Planificador"
+    fija = next((t for t in tareas.values() if t.tipo == "fija" and t.hora_fija), None)
+    if fija:
+        llegada = next(
+            (
+                elemento.llegada
+                for elemento in estado.get("itinerario", [])
+                if elemento.tipo == "parada" and elemento.tarea_id == fija.id
+            ),
+            None,
+        )
+        minutos = 0
+        if llegada:
+            minutos = max(
+                0,
+                int(
+                    (
+                        datetime.fromisoformat(fija.hora_fija)
+                        - datetime.fromisoformat(llegada)
+                    ).total_seconds()
+                    // 60
+                ),
+            )
+        return f"Todo cuadra: llegas {minutos} min antes a tu cita en {fija.lugar.nombre}"
+    return "Todo cuadra con tus vueltas"
+
+
 def _fecha(s):
     return datetime.fromisoformat(s)
 
@@ -14,9 +60,11 @@ def nodo(estado) -> dict:
     """Comprueba citas fijas, horario de apertura y secuencia temporal."""
     plan = cargar_plan_demo()
     if modo_demo():
+        tareas_demo = {t.id: t for t in plan.tareas}
         return {
             "verificacion": plan.verificacion,
             "intentos": estado.get("intentos", 0) + 1,
+            "notas": [_nota(estado, plan.verificacion.problemas, tareas_demo)],
         }
     tareas = {t.id: t for t in estado.get("tareas", plan.tareas)}
     problemas = []
@@ -70,4 +118,8 @@ def nodo(estado) -> dict:
             )
         ultimo = fin
     verificacion = Verificacion(ok=not problemas, problemas=problemas)
-    return {"verificacion": verificacion, "intentos": estado.get("intentos", 0) + 1}
+    return {
+        "verificacion": verificacion,
+        "intentos": estado.get("intentos", 0) + 1,
+        "notas": [_nota(estado, problemas, tareas)],
+    }

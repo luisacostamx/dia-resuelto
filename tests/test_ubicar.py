@@ -23,6 +23,7 @@ def test_ubicar_resultado(tmp_path, monkeypatch):
     from app.herramientas import nominatim
 
     monkeypatch.setenv("MODO_DEMO", "0")
+    monkeypatch.delenv("GOOGLE_MAPS_API_KEY", raising=False)
     monkeypatch.setattr(nominatim, "_CACHE", tmp_path / "cache.json")
     monkeypatch.setattr(nominatim, "_ULTIMA_PETICION", 0.0)
     cliente = httpx.Client(transport=httpx.MockTransport(_respuesta))
@@ -32,11 +33,12 @@ def test_ubicar_resultado(tmp_path, monkeypatch):
     lugar = salida["lugares"]["t1"]
     assert lugar.fuente == "nominatim"
     assert lugar.horario.abre == "07:00"
-    assert "Tomé «el Hospital Civil»" in salida["supuestos"][0]
+    assert "Encontré el Hospital Civil en" in salida["supuestos"][0]
 
 
 def test_ubicar_sin_resultado_usa_centro(monkeypatch):
     monkeypatch.setenv("MODO_DEMO", "0")
+    monkeypatch.delenv("GOOGLE_MAPS_API_KEY", raising=False)
     monkeypatch.setattr(ubicar, "buscar", lambda texto: [])
     salida = ubicar.nodo({"id": "t1", "texto": "mi sitio", "categoria": "otro"})
     lugar = salida["lugares"]["t1"]
@@ -45,8 +47,89 @@ def test_ubicar_sin_resultado_usa_centro(monkeypatch):
     assert lugar.nombre == "mi sitio"
 
 
+def test_ubicar_generico_no_consulta(monkeypatch):
+    monkeypatch.setenv("MODO_DEMO", "0")
+    monkeypatch.setattr(ubicar, "buscar", lambda texto: (_ for _ in ()).throw(AssertionError()))
+    salida = ubicar.nodo(
+        {
+            "id": "t1",
+            "texto": "una farmacia",
+            "nombre": "una farmacia",
+            "categoria": "salud",
+            "generico": True,
+        }
+    )
+    assert salida["lugares"] == {}
+    assert salida["notas"] == ["Buscaré «una farmacia» cerca de tu ruta"]
+
+
+def test_ubicar_google_conserva_nombre_y_horario_real(monkeypatch):
+    monkeypatch.setenv("MODO_DEMO", "0")
+    monkeypatch.setenv("GOOGLE_MAPS_API_KEY", "llave-falsa")
+    monkeypatch.setattr(
+        ubicar.google_places,
+        "buscar",
+        lambda texto: [
+            {
+                "nombre": "Nombre de Google",
+                "direccion": "C. Volcán Jorullo, El Colli",
+                "lat": 20.65,
+                "lon": -103.4,
+                "horarios": [
+                    {
+                        "open": {"day": 0, "hour": 9, "minute": 0},
+                        "close": {"day": 0, "hour": 17, "minute": 0},
+                    }
+                ],
+            }
+        ],
+    )
+    monkeypatch.setattr(
+        ubicar,
+        "buscar",
+        lambda texto: (_ for _ in ()).throw(AssertionError("No debe usar Nominatim")),
+    )
+    salida = ubicar.nodo(
+        {
+            "id": "t1",
+            "texto": "CEDI Patria",
+            "nombre": "CEDI Patria",
+            "categoria": "tienda",
+            "fecha": "2026-12-13",
+        }
+    )
+    lugar = salida["lugares"]["t1"]
+    assert lugar.nombre == "CEDI Patria"
+    assert lugar.fuente == "google"
+    assert lugar.horario.abre == "09:00"
+    assert not any("estimado" in s for s in salida["supuestos"])
+
+
+def test_ubicar_google_sin_resultado_recurre_a_nominatim(monkeypatch):
+    monkeypatch.setenv("MODO_DEMO", "0")
+    monkeypatch.setenv("GOOGLE_MAPS_API_KEY", "llave-falsa")
+    monkeypatch.setattr(ubicar.google_places, "buscar", lambda texto: [])
+    monkeypatch.setattr(
+        ubicar,
+        "buscar",
+        lambda texto: [
+            {"nombre": "Sitio", "direccion": "Av. X", "lat": 20.6, "lon": -103.4}
+        ],
+    )
+    salida = ubicar.nodo(
+        {
+            "id": "t1",
+            "texto": "Mi lugar",
+            "nombre": "Mi lugar",
+            "categoria": "otro",
+        }
+    )
+    assert salida["lugares"]["t1"].fuente == "nominatim"
+
+
 def test_ubicar_prueba_direccion_de_parentesis_sin_numero(monkeypatch):
     monkeypatch.setenv("MODO_DEMO", "0")
+    monkeypatch.delenv("GOOGLE_MAPS_API_KEY", raising=False)
     consultas = []
 
     def buscar(texto):

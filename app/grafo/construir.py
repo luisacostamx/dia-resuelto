@@ -4,14 +4,23 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import RetryPolicy, Send
 
 from app.grafo.estado import Estado
-from app.nodos import armar, clima, interpretar, matriz, planificar, rutear, ubicar, verificar
+from app.nodos import (
+    armar,
+    cercanos,
+    clima,
+    interpretar,
+    matriz,
+    planificar,
+    rutear,
+    ubicar,
+    verificar,
+)
 
 
 def _repartir(estado: Estado):
     """Un `ubicar` por cada pendiente y otro para el origen, más `clima`, todos en paralelo.
 
-    Lo que recibe `ubicar`: {"id", "texto", "nombre", "categoria", "generico"}; el origen
-    va con nombre = texto y generico = False.
+    Lo que recibe `ubicar`: id, texto, nombre, categoria, generico y fecha.
     Lo que recibe `clima`: {"fecha": "YYYY-MM-DD"}.
     """
     envios = [
@@ -23,6 +32,7 @@ def _repartir(estado: Estado):
                 "categoria": "casa",
                 "nombre": estado.get("origen_texto", ""),
                 "generico": False,
+                "fecha": estado.get("fecha", ""),
             },
         )
     ]
@@ -35,6 +45,7 @@ def _repartir(estado: Estado):
                 "nombre": p.nombre_lugar,
                 "categoria": p.categoria,
                 "generico": p.generico,
+                "fecha": estado.get("fecha", ""),
             },
         )
         for p in estado.get("pendientes", [])
@@ -61,6 +72,7 @@ def construir_grafo():
         ("interpretar", interpretar.nodo),
         ("ubicar", ubicar.nodo),
         ("clima", clima.nodo),
+        ("cercanos", cercanos.nodo),
         ("matriz", matriz.nodo),
         ("planificar", planificar.nodo),
         ("rutear", rutear.nodo),
@@ -71,12 +83,13 @@ def construir_grafo():
             nombre,
             nodo,
             retry_policy=retry
-            if nombre in {"interpretar", "ubicar", "clima", "matriz", "rutear"}
+            if nombre in {"interpretar", "ubicar", "clima", "cercanos", "matriz", "rutear"}
             else None,
         )
     builder.add_edge(START, "interpretar")
     builder.add_conditional_edges("interpretar", _repartir, ["ubicar", "clima"])
-    builder.add_edge(["ubicar", "clima"], "matriz")
+    builder.add_edge(["ubicar", "clima"], "cercanos")
+    builder.add_edge("cercanos", "matriz")
     builder.add_edge("matriz", "planificar")
     builder.add_edge("planificar", "rutear")
     builder.add_edge("rutear", "verificar")

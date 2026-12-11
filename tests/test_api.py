@@ -13,6 +13,8 @@ def test_api(tmp_path, monkeypatch):
         from app.salida.pdf import generar_pdf
 
         p = cargar_plan_demo()
+        if al_evento:
+            al_evento("ubicar", "ok", 0.01, nota="Encontré UNIAT")
         d = tmp_path / "out"
         d.mkdir(exist_ok=True)
         (d / "plan.json").write_text(p.model_dump_json())
@@ -32,6 +34,7 @@ def test_api(tmp_path, monkeypatch):
             break
         time.sleep(0.01)
     assert data["estado"] == "listo"
+    assert data["eventos"][0]["nota"] == "Encontré UNIAT"
     for n in ("plan.json", "dia.pdf", "dia.ics"):
         assert c.get(f"/api/planes/{id_}/{n}").status_code == 200
     assert c.post("/api/planear", json={"mensaje": " "}).status_code == 422

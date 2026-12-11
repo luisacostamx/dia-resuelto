@@ -43,10 +43,19 @@ def _corta_direccion(texto: str) -> str:
     return ", ".join(partes[:3])
 
 
-def buscar(texto: str, client: httpx.Client | None = None) -> list[dict]:
+def buscar(
+    texto: str,
+    client: httpx.Client | None = None,
+    viewbox: tuple[float, float, float, float] | None = None,
+    bounded: bool = True,
+) -> list[dict]:
     """Busca un lugar en Jalisco y devuelve resultados con campos uniformes."""
     global _ULTIMA_PETICION
-    clave = _normalizar(texto)
+    clave = json.dumps(
+        [_normalizar(texto), viewbox, bounded],
+        ensure_ascii=False,
+        sort_keys=True,
+    )
     with _LOCK:
         cache = _leer_cache()
         if clave in cache:
@@ -58,7 +67,7 @@ def buscar(texto: str, client: httpx.Client | None = None) -> list[dict]:
         propio = client is None
         http = client or httpx.Client(timeout=15.0)
         try:
-            oeste, norte, este, sur = CAJA_ZMG
+            oeste, norte, este, sur = viewbox or CAJA_ZMG
             respuesta = http.get(
                 _URL,
                 params={
@@ -66,7 +75,7 @@ def buscar(texto: str, client: httpx.Client | None = None) -> list[dict]:
                     "format": "jsonv2",
                     "limit": 5,
                     "viewbox": f"{oeste},{norte},{este},{sur}",
-                    "bounded": 1,
+                    "bounded": int(bounded),
                     "addressdetails": 1,
                 },
                 headers={
