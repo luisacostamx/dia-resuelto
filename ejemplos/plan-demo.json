@@ -82,7 +82,8 @@
           "sale": "2026-12-11T09:05:00-06:00",
           "llega": "2026-12-11T09:12:00-06:00",
           "distancia_m": 550,
-          "geometria": ""
+          "geometria": "",
+          "letrero": null
         },
         {
           "modo": "macro",
@@ -95,18 +96,21 @@
             "nombre": "(parada ejemplo)",
             "lat": 20.65,
             "lon": -103.41,
-            "parada_id": "X"
+            "parada_id": "X",
+            "codigo": "ZAP-01"
           },
           "baja_en": {
             "nombre": "(parada ejemplo)",
             "lat": 20.66,
             "lon": -103.38,
-            "parada_id": "Y"
+            "parada_id": "Y",
+            "codigo": "ZAP-02"
           },
           "sale": "2026-12-11T09:12:00-06:00",
           "llega": "2026-12-11T09:40:00-06:00",
           "distancia_m": 7800,
-          "geometria": ""
+          "geometria": "",
+          "letrero": "Mi Macro Periférico rumbo a Zapopan"
         }
       ]
     },

@@ -48,10 +48,12 @@ class ParadaTransporte(Modelo):
     lat: float
     lon: float
     parada_id: str
+    codigo: str | None = None
 
 
 class Paso(Modelo):
     modo: Literal["caminar", "camion", "macro", "tren", "electrico"]
+    letrero: str | None = None
     ruta: Ruta | None
     sube_en: ParadaTransporte | None
     baja_en: ParadaTransporte | None

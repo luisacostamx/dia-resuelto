@@ -72,7 +72,17 @@ def estado(id_: str):
     with lock:
         if id_ not in trabajos:
             raise HTTPException(404, "No encontrado")
-        return {k: trabajos[id_][k] for k in ("estado", "eventos", "archivos")}
+        resultado = {k: trabajos[id_][k] for k in ("estado", "eventos", "archivos")}
+        if resultado["estado"] == "error":
+            resultado["error"] = _error_legible(trabajos[id_].get("error", ""))
+        return resultado
+
+
+def _error_legible(error: str) -> str:
+    """Convierte errores técnicos comunes en un mensaje que pueda entender la persona."""
+    if "El servicio de IA gratuito llegó a su límite" in error:
+        return "El servicio de IA está ocupado; intenta de nuevo más tarde."
+    return "No pudimos preparar tu día. Intenta de nuevo más tarde."
 
 
 @app.get("/api/planes/{id_}/{archivo}")

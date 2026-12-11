@@ -19,8 +19,10 @@ query Ruta($from: InputCoordinates!, $to: InputCoordinates!, $date: String!,
       startTime endTime duration walkDistance
       legs {
         mode startTime endTime distance
-        from { name lat lon stop { gtfsId } }
-        to { name lat lon stop { gtfsId } }
+        from { name lat lon stop { gtfsId code } }
+        to { name lat lon stop { gtfsId code } }
+        headsign
+        trip { tripHeadsign }
         route { shortName longName color agency { gtfsId } }
         legGeometry { points }
       }
@@ -66,6 +68,7 @@ def _parada(datos: dict) -> ParadaTransporte:
         lat=datos.get("lat") or 0.0,
         lon=datos.get("lon") or 0.0,
         parada_id=((datos.get("stop") or {}).get("gtfsId") or ""),
+        codigo=(datos.get("stop") or {}).get("code") or None,
     )
 
 
@@ -89,6 +92,8 @@ def _convertir(pasos: list[dict]) -> tuple[list[Paso], int]:
         resultado.append(
             Paso(
                 modo=modo,
+                letrero=(original.get("headsign") or
+                         (original.get("trip") or {}).get("tripHeadsign") or None),
                 ruta=ruta,
                 sube_en=_parada(original.get("from") or {}) if vehicular else None,
                 baja_en=_parada(original.get("to") or {}) if vehicular else None,

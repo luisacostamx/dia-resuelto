@@ -4,6 +4,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import RetryPolicy, Send
 
 from app.grafo.estado import Estado
+from app.llm import LimiteLLM
 from app.nodos import (
     armar,
     cercanos,
@@ -67,7 +68,7 @@ def _siguiente(estado: Estado) -> str:
 
 def construir_grafo():
     builder = StateGraph(Estado)
-    retry = RetryPolicy(max_attempts=3)
+    retry = RetryPolicy(max_attempts=3, retry_on=lambda error: not isinstance(error, LimiteLLM))
     for nombre, nodo in [
         ("interpretar", interpretar.nodo),
         ("ubicar", ubicar.nodo),

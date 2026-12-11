@@ -25,9 +25,17 @@ def _leg(modo, inicio, fin, agencia=None, route=None):
         "startTime": _ms(inicio),
         "endTime": _ms(fin),
         "distance": 1200,
-        "from": {"name": "A", "lat": 20.65, "lon": -103.4, "stop": {"gtfsId": "f:A"}},
-        "to": {"name": "B", "lat": 20.67, "lon": -103.35, "stop": {"gtfsId": "f:B"}},
+        "from": {
+            "name": "A", "lat": 20.65, "lon": -103.4,
+            "stop": {"gtfsId": "f:A", "code": "A01"},
+        },
+        "to": {
+            "name": "B", "lat": 20.67, "lon": -103.35,
+            "stop": {"gtfsId": "f:B", "code": "B02"},
+        },
         "route": ruta,
+        "headsign": "Centro",
+        "trip": {"tripHeadsign": "Centro alterno"},
         "legGeometry": {"points": "encoded"},
     }
 
@@ -73,6 +81,9 @@ def test_convierte_pasos_costos_colores_y_horas(monkeypatch):
     )
     assert [p.modo for p in tramo.pasos] == ["caminar", "macro", "camion", "caminar"]
     assert tramo.pasos[1].ruta.color == "#E4002B"
+    assert tramo.pasos[1].letrero == "Centro"
+    assert tramo.pasos[1].sube_en.codigo == "A01"
+    assert tramo.pasos[1].baja_en.codigo == "B02"
     assert tramo.pasos[2].ruta.corta == "C123-V1"
     assert tramo.pasos[2].ruta.nombre == "C123-V1"
     assert tramo.costo_mxn == 19.0

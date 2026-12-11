@@ -70,8 +70,9 @@ Plan
   - `pasos`: lista de Paso
 - **Paso**:
   - `modo`: `"caminar"`, `"camion"`, `"macro"`, `"tren"` o `"electrico"`
+  - `letrero`: letrero del vehículo, por ejemplo `"Mi Macro Periférico"`, o `null`
   - `ruta`: `{corta, nombre, color}`, o `null` si es caminar
-  - `sube_en`, `baja_en`: `{nombre, lat, lon, parada_id}`, o `null` si es caminar
+  - `sube_en`, `baja_en`: `{nombre, lat, lon, parada_id, codigo}`, o `null` si es caminar
   - `sale`, `llega`
   - `distancia_m`
   - `geometria`: polilínea codificada (tal como la da OTP), para dibujar el mapa
