@@ -87,7 +87,6 @@ def nodo(estado: dict) -> dict:
                 hora_limite=None,
                 categoria="otro",
                 que_llevar=t.que_llevar,
-                despues_de=None,
             )
             for t in plan.tareas
         ]
