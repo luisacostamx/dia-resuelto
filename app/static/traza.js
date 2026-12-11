@@ -164,8 +164,15 @@ function textoPaso(p) {
   const min = Math.round(minutosEntre(p.sale, p.llega));
   if (p.modo === "caminar") return `🚶 Camina ${min} min (${Math.round(p.distancia_m)} m)`;
   const ruta = p.ruta?.corta || p.ruta?.nombre || "";
-  return `${MODOS[p.modo] || "🚌"} ${hora(p.sale)} toma ${ruta} en ${p.sube_en?.nombre || "la parada"} y baja en ${p.baja_en?.nombre || "tu parada"} (${min} min)`;
+  const letrero = p.letrero ? ` (el que dice «${p.letrero}»)` : "";
+  const mapa = tieneCoordenadas(p.sube_en) ? `\n   📍 Parada: ${mapaParada(p.sube_en)}` : "";
+  return `${MODOS[p.modo] || "🚌"} ${hora(p.sale)} toma ${ruta}${letrero} en ${p.sube_en?.nombre || "la parada"} y baja en ${p.baja_en?.nombre || "tu parada"} (${min} min)${mapa}`;
 }
+
+// Google Maps con la ruta caminando desde donde estés hasta el punto exacto de la parada.
+const mapaParada = (parada) =>
+  `https://www.google.com/maps/dir/?api=1&destination=${parada.lat},${parada.lon}&travelmode=walking`;
+const tieneCoordenadas = (parada) => parada && Number.isFinite(parada.lat) && Number.isFinite(parada.lon) && (parada.lat || parada.lon);
 
 function pintarPaso(p) {
   const min = Math.round(minutosEntre(p.sale, p.llega));
@@ -173,10 +180,19 @@ function pintarPaso(p) {
     return el("li", { className: "paso" }, `🚶 Camina ${min} min`, el("span", { className: "sub" }, `· ${Math.round(p.distancia_m)} m`));
   }
   const color = p.ruta?.color || "#555";
-  return el("li", { className: "paso" },
-    MODOS[p.modo] || "🚌",
-    el("span", { className: "ruta", style: `background:${color}` }, p.ruta?.corta || "?"),
-    el("span", {}, `${hora(p.sale)} · sube en `, el("b", {}, p.sube_en?.nombre || "la parada"), " · baja en ", el("b", {}, p.baja_en?.nombre || "tu parada")));
+  const sube = p.sube_en || {};
+  // `letrero` y `codigo` llegan cuando el motor los mande (headsign y código de parada de OTP).
+  const letrero = p.letrero ? el("div", { className: "letrero" }, "Súbete al que dice: ", el("b", {}, p.letrero)) : null;
+  const codigo = sube.codigo ? el("span", { className: "sub" }, ` · parada ${sube.codigo}`) : null;
+  return el("li", { className: "paso transporte" },
+    el("div", { className: "paso-linea" },
+      MODOS[p.modo] || "🚌",
+      el("span", { className: "ruta", style: `background:${color}` }, p.ruta?.corta || "?"),
+      el("span", {}, `${hora(p.sale)} · sube en `, el("b", {}, sube.nombre || "la parada"), codigo, " · baja en ", el("b", {}, p.baja_en?.nombre || "tu parada"))),
+    letrero,
+    tieneCoordenadas(sube)
+      ? el("a", { className: "ir-parada", href: mapaParada(sube), target: "_blank", rel: "noopener" }, "📍 Cómo llegar a la parada")
+      : null);
 }
 
 function pintarResultado(plan, archivos) {
