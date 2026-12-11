@@ -75,9 +75,7 @@ def revisar(caso: dict, interpretacion: dict, plan: dict) -> list[str]:
             for problema in problemas
             if _texto(problema).get("tipo") == "lugar_no_encontrado"
         ]
-        fallas.append(
-            f"lugares no encontrados: {no_encontrados} ({'; '.join(nombres)})"
-        )
+        fallas.append(f"lugares no encontrados: {no_encontrados} ({'; '.join(nombres)})")
 
     textos_persona = list(plan.get("avisos", [])) + list(plan.get("supuestos", []))
     textos_persona += list(plan.get("notas", [])) + list(interpretacion.get("supuestos", []))
@@ -92,9 +90,7 @@ def revisar(caso: dict, interpretacion: dict, plan: dict) -> list[str]:
         if re.search(r"\bt\d+\b", str(texto))  # minúscula: «T18» es una ruta real
     ]
     if textos_con_id:
-        fallas.append(
-            "texto con id interno: " + " | ".join(textos_con_id)
-        )
+        fallas.append("texto con id interno: " + " | ".join(textos_con_id))
     return fallas
 
 

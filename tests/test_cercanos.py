@@ -1,5 +1,7 @@
 """Pruebas del nodo para pendientes de tipo genérico."""
 
+import pytest
+
 from app.grafo.tipos import Pendiente
 from app.nodos import cercanos
 from app.plan import Lugar
@@ -72,10 +74,8 @@ def test_referencia_explicita_se_usa_como_ancla(monkeypatch):
     def buscar(texto, **kwargs):
         consultas.append((texto, kwargs))
         if texto == "Parque Rojo":
-            return [{"nombre": "Parque Rojo", "direccion": "Centro", "lat": 20.67,
-                     "lon": -103.35}]
-        return [{"nombre": "Farmacia", "direccion": "Cerca", "lat": 20.671,
-                 "lon": -103.35}]
+            return [{"nombre": "Parque Rojo", "direccion": "Centro", "lat": 20.67, "lon": -103.35}]
+        return [{"nombre": "Farmacia", "direccion": "Cerca", "lat": 20.671, "lon": -103.35}]
 
     monkeypatch.setattr(cercanos, "buscar", buscar)
     salida = cercanos.nodo(
@@ -83,7 +83,7 @@ def test_referencia_explicita_se_usa_como_ancla(monkeypatch):
     )
     assert consultas[0][0] == "Parque Rojo"
     assert consultas[1][0] == "farmacia"
-    assert consultas[1][1]["viewbox"] == (-103.365, 20.685, -103.335, 20.655)
+    assert consultas[1][1]["viewbox"] == pytest.approx((-103.365, 20.685, -103.335, 20.655))
     assert salida["lugares"]["t1"].nombre == "Farmacia"
 
 
@@ -97,8 +97,7 @@ def test_supermercado_usa_sinonimo_y_caja_acotada(monkeypatch):
 
     def buscar(texto, **kwargs):
         consultas.append((texto, kwargs))
-        return [{"nombre": "Súper", "direccion": "Av. México", "lat": 20.65,
-                 "lon": -103.4}]
+        return [{"nombre": "Súper", "direccion": "Av. México", "lat": 20.65, "lon": -103.4}]
 
     monkeypatch.setattr(cercanos, "buscar", buscar)
     cercanos.nodo(
@@ -106,7 +105,7 @@ def test_supermercado_usa_sinonimo_y_caja_acotada(monkeypatch):
     )
     assert consultas[0][0] == "Av. México"
     assert consultas[1][0] == "supermercado"
-    assert consultas[1][1]["viewbox"] == (-103.415, 20.665, -103.385, 20.635)
+    assert consultas[1][1]["viewbox"] == pytest.approx((-103.415, 20.665, -103.385, 20.635))
 
 
 def test_paqueteria_prueba_marcas_hasta_encontrar(monkeypatch):
@@ -120,14 +119,15 @@ def test_paqueteria_prueba_marcas_hasta_encontrar(monkeypatch):
     def buscar(texto, **kwargs):
         consultas.append(texto)
         if texto == "FedEx":
-            return [{"nombre": "FedEx", "direccion": "Guadalajara", "lat": 20.65,
-                     "lon": -103.4}]
+            return [{"nombre": "FedEx", "direccion": "Guadalajara", "lat": 20.65, "lon": -103.4}]
         return []
 
     monkeypatch.setattr(cercanos, "buscar", buscar)
     salida = cercanos.nodo(
-        {"pendientes": [_pendiente("una paquetería", "una paquetería")],
-         "lugares": {"origen": ancla}}
+        {
+            "pendientes": [_pendiente("una paquetería", "una paquetería")],
+            "lugares": {"origen": ancla},
+        }
     )
     assert consultas == ["paquetería", "DHL", "Estafeta", "FedEx"]
     assert salida["lugares"]["t1"].nombre == "FedEx"
