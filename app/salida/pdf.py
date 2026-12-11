@@ -1,6 +1,8 @@
 """PDF del día: hoja de resumen con línea de tiempo y una ficha por tramo con mapa y QR.
 
-Todo se dibuja localmente (sin descargar mapas ni fuentes), así que no falla sin internet.
+En el celular, cada parada, tramo y lugar es un enlace que se toca y abre Google Maps.
+Impreso o sin internet sigue sirviendo: todo se dibuja localmente (sin descargar mapas ni
+fuentes) y los QR llevan a la parada.
 """
 
 import math
@@ -10,6 +12,7 @@ from pathlib import Path
 from urllib.parse import quote
 from xml.sax.saxutils import escape
 
+from reportlab.graphics import renderPDF
 from reportlab.graphics.barcode.qr import QrCodeWidget
 from reportlab.graphics.shapes import Drawing
 from reportlab.lib import colors
@@ -169,6 +172,27 @@ def mapa_parada(parada) -> str:
     )
 
 
+def mapa_tramo(de, a) -> str:
+    """Google Maps en transporte público de un lugar a otro."""
+    return (
+        "https://www.google.com/maps/dir/?api=1&travelmode=transit"
+        f"&origin={quote(f'{de.lat},{de.lon}')}&destination={quote(f'{a.lat},{a.lon}')}"
+    )
+
+
+def mapa_lugar(lugar) -> str:
+    return "https://www.google.com/maps/search/?api=1&query=" + quote(f"{lugar.lat},{lugar.lon}")
+
+
+def tiene_coordenadas(x) -> bool:
+    return bool(x) and getattr(x, "lat", None) is not None and getattr(x, "lon", None) is not None
+
+
+def enlace(url: str, texto: str) -> str:
+    """Enlace que se toca en el PDF (naranja y subrayado)."""
+    return f'<a href="{e(url)}" color="#E4572E"><u>{texto}</u></a>'
+
+
 def decodificar_polilinea(texto: str, precision: int = 5) -> list[tuple[float, float]]:
     """Polilínea codificada de Google/OTP → lista de (lat, lon)."""
     puntos, i, lat, lon, factor = [], 0, 0, 0, 10**precision
@@ -226,9 +250,9 @@ class Punto(Flowable):
 class Mapa(Flowable):
     """Mapa esquemático del tramo (geometría de OTP): a pie punteado, transporte en su color."""
 
-    def __init__(self, pasos, ancho, alto):
+    def __init__(self, pasos, ancho, alto, url=None):
         super().__init__()
-        self.pasos, self.ancho, self.alto = pasos, ancho, alto
+        self.pasos, self.ancho, self.alto, self.url = pasos, ancho, alto, url
 
     def wrap(self, *_):
         return self.ancho, self.alto
@@ -248,6 +272,8 @@ class Mapa(Flowable):
         c.setFillColor(FONDO)
         c.setStrokeColor(LINEA)
         c.roundRect(0, 0, w, h, 8, stroke=1, fill=1)
+        if self.url:
+            c.linkURL(self.url, (0, 0, w, h), relative=1)
         trazos = self._trazos()
         if not trazos:
             c.setFillColor(SUAVE)
@@ -299,6 +325,22 @@ class Mapa(Flowable):
         c.circle(*xy(trazos[0][1][0]), 4.5, stroke=1, fill=1)
         c.setFillColor(NARANJA)
         c.circle(*xy(trazos[-1][1][-1]), 5.5, stroke=1, fill=1)
+
+
+class QrTocable(Flowable):
+    """QR que también se toca: escaneado si está impreso, tocado si lo ves en el celular."""
+
+    def __init__(self, url: str, lado: float):
+        super().__init__()
+        self.url, self.lado = url, lado
+        self.dibujo = codigo_qr(url, lado)
+
+    def wrap(self, *_):
+        return self.lado, self.lado
+
+    def draw(self):
+        renderPDF.draw(self.dibujo, self.canv, 0, 0)
+        self.canv.linkURL(self.url, (0, 0, self.lado, self.lado), relative=1)
 
 
 def codigo_qr(url: str, lado: float) -> Drawing:
@@ -448,9 +490,12 @@ def _linea_tiempo(plan, ancho):
         else:
             t = tareas.get(i.tarea_id)
             extra = f" · llegas {i.margen_min} min antes" if i.margen_min > 0 else ""
+            nombre = e(i.lugar.nombre)
+            if tiene_coordenadas(i.lugar):
+                nombre = enlace(mapa_lugar(i.lugar), nombre)
             texto = (
                 f"<b>{e(t.descripcion if t else i.lugar.nombre)}</b><br/>"
-                f'<font size="9" color="#5D6168">{e(i.lugar.nombre)} · '
+                f'<font size="9" color="#5D6168">{nombre} · '
                 f"hasta las {hora(i.salida)}{extra}</font>"
             )
             filas.append(
@@ -484,8 +529,9 @@ def _linea_tiempo(plan, ancho):
     return [Paragraph("Tu día", s["h2"]), t]
 
 
-def _ficha(numero, tramo, ancho):
+def _ficha(numero, tramo, ancho, de=None, a=None):
     s = _estilos()
+    url_tramo = mapa_tramo(de, a) if tiene_coordenadas(de) and tiene_coordenadas(a) else None
     ancho_mapa = ancho * 0.38
     ancho_pasos = ancho - ancho_mapa - 10
     filas = []
@@ -493,11 +539,16 @@ def _ficha(numero, tramo, ancho):
         minutos = round(minutos_entre(p.sale, p.llega))
         if p.modo == "caminar":
             siguiente = tramo.pasos[i + 1] if i + 1 < len(tramo.pasos) else None
-            destino = (
-                f"a la parada <b>{e(siguiente.sube_en.nombre)}</b>"
-                if siguiente and siguiente.sube_en
-                else f"a <b>{e(tramo.hasta)}</b>"
-            )
+            if siguiente and tiene_coordenadas(siguiente.sube_en):
+                destino = "a la parada " + enlace(
+                    mapa_parada(siguiente.sube_en), f"<b>{e(siguiente.sube_en.nombre)}</b>"
+                )
+            elif siguiente and siguiente.sube_en:
+                destino = f"a la parada <b>{e(siguiente.sube_en.nombre)}</b>"
+            elif tiene_coordenadas(a):
+                destino = "a " + enlace(mapa_lugar(a), f"<b>{e(tramo.hasta)}</b>")
+            else:
+                destino = f"a <b>{e(tramo.hasta)}</b>"
             texto = f"<b>A pie</b> {minutos} min ({round(p.distancia_m)} m) {destino}"
             filas.append([Paragraph(texto, s["normal"]), ""])
             continue
@@ -515,13 +566,16 @@ def _ficha(numero, tramo, ancho):
             f"<b>{e(p.baja_en.nombre if p.baja_en else 'tu parada')}</b> "
             f'<font color="#5D6168">({minutos} min)</font>'
         )
+        if tiene_coordenadas(p.sube_en):
+            ir = enlace(mapa_parada(p.sube_en), "Cómo llegar a la parada en Google Maps ›")
+            partes.append(ir)
         texto = Paragraph("<br/>".join(partes), _estilo("paso", leading=15))
         qr = ""
-        if p.sube_en:
+        if tiene_coordenadas(p.sube_en):
             qr = [
-                codigo_qr(mapa_parada(p.sube_en), 21 * mm),
+                QrTocable(mapa_parada(p.sube_en), 21 * mm),
                 Paragraph(
-                    "Escanéame: te lleva a la parada",
+                    "Tócalo o escanéalo: te lleva a la parada",
                     _estilo("q", fontSize=6.5, leading=8, textColor=SUAVE, alignment=1),
                 ),
             ]
@@ -550,11 +604,12 @@ def _ficha(numero, tramo, ancho):
         f"<b>{hora(tramo.sale)} – {hora(tramo.llega)}</b><br/>"
         f'<font size="15"><b>{e(tramo.desde)} a {e(tramo.hasta)}</b></font><br/>'
         f'<font color="#5D6168">{duracion(tramo.duracion_min)} · '
-        f"{pesos(tramo.costo_mxn)}{transbordos}</font>",
+        f"{pesos(tramo.costo_mxn)}{transbordos}</font>"
+        + (f"<br/>{enlace(url_tramo, 'Ver este tramo en Google Maps ›')}" if url_tramo else ""),
         _estilo("enc", leading=19),
     )
     cuerpo = _tabla(
-        [[pasos, Mapa(tramo.pasos, ancho_mapa, alto_mapa)]],
+        [[pasos, Mapa(tramo.pasos, ancho_mapa, alto_mapa, url_tramo)]],
         [ancho_pasos + 10, ancho_mapa],
         [
             ("VALIGN", (0, 0), (-1, -1), "TOP"),
@@ -642,7 +697,22 @@ def generar_pdf(plan, ruta):
     historia += _linea_tiempo(plan, ancho)
     tramos = [i for i in plan.itinerario if i.tipo == "tramo"]
     if tramos:
-        historia += [CondPageBreak(120 * mm), Paragraph("Paso a paso", _estilos()["h2"])]
-        historia += [_ficha(n, t, ancho) for n, t in enumerate(tramos, 1)]
+        historia += [
+            CondPageBreak(120 * mm),
+            Paragraph("Paso a paso", _estilos()["h2"]),
+            Paragraph(
+                "En el celular, toca lo naranja, el mapa o el QR: se abre Google Maps. "
+                "Impreso, escanea el QR.",
+                _estilos()["chico"],
+            ),
+            Spacer(1, 8),
+        ]
+        # De dónde a dónde va cada tramo, para abrirlo en Google Maps.
+        destinos = [i.lugar for i in plan.itinerario if i.tipo == "parada"]
+        aqui = plan.origen
+        for n, t in enumerate(tramos, 1):
+            hacia = destinos.pop(0) if destinos else (plan.regreso or plan.origen)
+            historia.append(_ficha(n, t, ancho, aqui, hacia))
+            aqui = hacia
     historia += _cierre(plan, ancho)
     doc.build(historia)

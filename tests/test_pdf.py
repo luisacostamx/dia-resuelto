@@ -47,3 +47,13 @@ def test_pdf_con_plan_minimo_y_problemas(tmp_path):
     salida = tmp_path / "dia.pdf"
     generar_pdf(plan, salida)
     assert salida.stat().st_size > 1000
+
+
+def test_pdf_con_enlaces_tocables(tmp_path):
+    """Cada parada, tramo y lugar del PDF es un enlace que abre Google Maps."""
+    plan = Plan.model_validate(json.loads(DEMO_REAL.read_text(encoding="utf-8")))
+    salida = tmp_path / "dia.pdf"
+    generar_pdf(plan, salida)
+    datos = salida.read_bytes()
+    assert datos.count(b"/URI (https://www.google.com/maps/") >= 10
+    assert b"travelmode=transit" in datos and b"travelmode=walking" in datos
