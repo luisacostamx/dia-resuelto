@@ -1,0 +1,45 @@
+"""La web para celular: páginas, instalación como app y modo demo."""
+
+import json
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+from app.main import app
+from app.plan import Plan
+
+STATIC = Path(__file__).resolve().parents[1] / "app" / "static"
+c = TestClient(app)
+
+
+def test_paginas():
+    inicio = c.get("/")
+    assert inicio.status_code == 200
+    assert "¿Qué tienes que hacer mañana?" in inicio.text
+    assert 'rel="manifest"' in inicio.text
+    assert c.get("/traza/demo").status_code == 200
+    for ruta in ("/static/estilos.css", "/static/inicio.js", "/static/traza.js"):
+        assert c.get(ruta).status_code == 200
+
+
+def test_instalable():
+    m = c.get("/manifest.webmanifest")
+    assert m.status_code == 200
+    assert m.headers["content-type"].startswith("application/manifest+json")
+    datos = m.json()
+    assert datos["display"] == "standalone"
+    assert datos["share_target"]["params"]["text"] == "text"
+    for icono in datos["icons"]:
+        assert c.get(icono["src"]).status_code == 200
+    assert c.get("/sw.js").status_code == 200
+    assert c.get("/static/iconos/apple-touch-icon.png").status_code == 200
+
+
+def test_demo_valida_contra_el_contrato():
+    plan = Plan.model_validate(json.loads((STATIC / "demo" / "plan.json").read_text("utf-8")))
+    assert any(i.tipo == "tramo" for i in plan.itinerario)
+    eventos = json.loads((STATIC / "demo" / "eventos.json").read_text("utf-8"))
+    nodos = {e["nodo"] for e in eventos}
+    assert {"interpretar", "ubicar", "clima", "planificar", "rutear", "verificar", "armar"} <= nodos
+    for archivo in ("dia.pdf", "dia.ics"):
+        assert (STATIC / "demo" / archivo).stat().st_size > 0

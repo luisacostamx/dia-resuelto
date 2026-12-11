@@ -1,0 +1,473 @@
+{
+  "version": 1,
+  "fecha": "2026-12-11",
+  "mensaje_original": "Mañana salgo de Ciudad del Sol en Zapopan a las 8:30, sin carro. Tengo cita en el Hospital Civil Fray Antonio Alcalde a las 10, luego quiero recoger mis lentes en Plaza del Sol y comprar fruta en el Mercado de San Juan de Dios.",
+  "origen": {
+    "nombre": "Ciudad del Sol",
+    "direccion": "Ciudad del Sol, Zapopan, Región Centro",
+    "lat": 20.6520341,
+    "lon": -103.4073985,
+    "fuente": "nominatim",
+    "horario": null
+  },
+  "regreso": {
+    "nombre": "Ciudad del Sol",
+    "direccion": "Ciudad del Sol, Zapopan, Región Centro",
+    "lat": 20.6520341,
+    "lon": -103.4073985,
+    "fuente": "nominatim",
+    "horario": null
+  },
+  "tareas": [
+    {
+      "id": "t1",
+      "descripcion": "Cita en el Hospital Civil Fray Antonio Alcalde",
+      "tipo": "fija",
+      "hora_fija": "2026-12-11T10:00:00-06:00",
+      "duracion_min": 60,
+      "lugar": {
+        "nombre": "Hospital Civil Fray Antonio Alcalde",
+        "direccion": "Hospital Civil Fray Antonio Alcalde, Calle Humboldt, Centro Barranquitas",
+        "lat": 20.6876921,
+        "lon": -103.3435402,
+        "fuente": "nominatim",
+        "horario": {
+          "abre": "07:00",
+          "cierra": "20:00"
+        }
+      },
+      "que_llevar": [
+        "identificación oficial",
+        "comprobante de cita"
+      ]
+    },
+    {
+      "id": "t2",
+      "descripcion": "Recoger lentes",
+      "tipo": "flexible",
+      "hora_fija": null,
+      "duracion_min": 20,
+      "lugar": {
+        "nombre": "Plaza del Sol",
+        "direccion": "Plaza del Sol, 2375, Lateral de López Mateos Sur",
+        "lat": 20.650179,
+        "lon": -103.4017852,
+        "fuente": "nominatim",
+        "horario": {
+          "abre": "10:00",
+          "cierra": "21:00"
+        }
+      },
+      "que_llevar": [
+        "ticket o comprobante"
+      ]
+    },
+    {
+      "id": "t3",
+      "descripcion": "Comprar fruta",
+      "tipo": "flexible",
+      "hora_fija": null,
+      "duracion_min": 30,
+      "lugar": {
+        "nombre": "Mercado Libertad (San Juan de Dios)",
+        "direccion": "Mercado Libertad (San Juan de Dios), Avenida Francisco Javier Mina, San Juan de Dios",
+        "lat": 20.6754758,
+        "lon": -103.3400184,
+        "fuente": "nominatim",
+        "horario": {
+          "abre": "07:00",
+          "cierra": "15:00"
+        }
+      },
+      "que_llevar": [
+        "dinero en efectivo",
+        "bolsa reutilizable"
+      ]
+    }
+  ],
+  "itinerario": [
+    {
+      "tipo": "tramo",
+      "desde": "Ciudad del Sol",
+      "hasta": "Hospital Civil Fray Antonio Alcalde",
+      "sale": "2026-12-11T09:04:39-06:00",
+      "llega": "2026-12-11T09:48:51-06:00",
+      "duracion_min": 44,
+      "costo_mxn": 19.0,
+      "transbordos": 1,
+      "pasos": [
+        {
+          "modo": "caminar",
+          "ruta": null,
+          "sube_en": null,
+          "baja_en": null,
+          "sale": "2026-12-11T09:04:39-06:00",
+          "llega": "2026-12-11T09:13:37-06:00",
+          "distancia_m": 622.94,
+          "geometria": "mq`}BfwcvRIeEO_IBQOGwA{@vAuCbBmDFKSMFMFMFKVNVNDI"
+        },
+        {
+          "modo": "camion",
+          "ruta": {
+            "corta": "C123-V1",
+            "nombre": "C123-V1",
+            "color": "#05820f"
+          },
+          "sube_en": {
+            "nombre": "Plaza del Sol",
+            "lat": 20.6512778,
+            "lon": -103.4025315,
+            "parada_id": "1:S00003049"
+          },
+          "baja_en": {
+            "nombre": "Pedro Loza",
+            "lat": 20.678756,
+            "lon": -103.3484383,
+            "parada_id": "1:S00003077"
+          },
+          "sale": "2026-12-11T09:13:37-06:00",
+          "llega": "2026-12-11T09:34:05-06:00",
+          "distancia_m": 7462.0,
+          "geometria": "qm`}B`ybvR_EaCgAo@iHaE}NmI}FeDkBeAkC}AWUyFaDgIwE}EyC{EkC{CcB{CiBFc@Gy@Sa@QQ[Ok@Iw@PUPe@OsBmAwIcFaVmNyCgB_@a@Am@M_@QUYK_@A]D[Ro@SsAu@oEkCkEeC}FgD_B_ACe@Ya@SIFwIXySDyEDuGTuL@qAD}IDMEo@d@yMGs@De@GKN_@TwK?c@`@}L?ACmNCsKCmKAuECwJC{KA[AoDE_EEoG??EoC"
+        },
+        {
+          "modo": "camion",
+          "ruta": {
+            "corta": "C21",
+            "nombre": "C21",
+            "color": "#4C8D2B"
+          },
+          "sube_en": {
+            "nombre": "Pedro Loza",
+            "lat": 20.678756,
+            "lon": -103.3484383,
+            "parada_id": "1:S00003077"
+          },
+          "baja_en": {
+            "nombre": "Calle Belén",
+            "lat": 20.68509,
+            "lon": -103.34541,
+            "parada_id": "1:mxc_C107_STP_64"
+          },
+          "sale": "2026-12-11T09:37:00-06:00",
+          "llega": "2026-12-11T09:41:21-06:00",
+          "distancia_m": 1038.0,
+          "geometria": "oye}BvfxuREaDKyNmLZ_JT}CHiHT"
+        },
+        {
+          "modo": "caminar",
+          "ruta": null,
+          "sube_en": null,
+          "baja_en": null,
+          "sale": "2026-12-11T09:41:21-06:00",
+          "llega": "2026-12-11T09:48:51-06:00",
+          "distancia_m": 593.12,
+          "geometria": "y`g}BxswuR?AeADM?G@M?UoJ?OI}C?IO@cABeADgCHQ?JnC"
+        }
+      ]
+    },
+    {
+      "tipo": "parada",
+      "tarea_id": "t1",
+      "llegada": "2026-12-11T09:48:51-06:00",
+      "salida": "2026-12-11T10:48:51-06:00",
+      "margen_min": 11,
+      "lugar": {
+        "nombre": "Hospital Civil Fray Antonio Alcalde",
+        "direccion": "Hospital Civil Fray Antonio Alcalde, Calle Humboldt, Centro Barranquitas",
+        "lat": 20.6876921,
+        "lon": -103.3435402,
+        "fuente": "nominatim",
+        "horario": {
+          "abre": "07:00",
+          "cierra": "20:00"
+        }
+      }
+    },
+    {
+      "tipo": "tramo",
+      "desde": "Hospital Civil Fray Antonio Alcalde",
+      "hasta": "Mercado Libertad (San Juan de Dios)",
+      "sale": "2026-12-11T10:49:00-06:00",
+      "llega": "2026-12-11T11:12:02-06:00",
+      "duracion_min": 23,
+      "costo_mxn": 0.0,
+      "transbordos": 0,
+      "pasos": [
+        {
+          "modo": "caminar",
+          "ruta": null,
+          "sube_en": null,
+          "baja_en": null,
+          "sale": "2026-12-11T10:49:00-06:00",
+          "llega": "2026-12-11T11:12:02-06:00",
+          "distancia_m": 1758.11,
+          "geometria": "kng}B|gwuRKoCP?fCIdAEbACNAB?D?JArAE~AEzBGD?~AGvBKtEKAq@?IAUrBEv@AlGIFA|ACFWPEHAdDW?[AsCjCT?W?QLDFBAS?I?ErCjAHB?Hd@RhAd@FBt@e@CND@XQFHTOACEBD[^SF@HBF@RuAJu@"
+        }
+      ]
+    },
+    {
+      "tipo": "parada",
+      "tarea_id": "t3",
+      "llegada": "2026-12-11T11:12:02-06:00",
+      "salida": "2026-12-11T11:42:02-06:00",
+      "margen_min": 0,
+      "lugar": {
+        "nombre": "Mercado Libertad (San Juan de Dios)",
+        "direccion": "Mercado Libertad (San Juan de Dios), Avenida Francisco Javier Mina, San Juan de Dios",
+        "lat": 20.6754758,
+        "lon": -103.3400184,
+        "fuente": "nominatim",
+        "horario": {
+          "abre": "07:00",
+          "cierra": "15:00"
+        }
+      }
+    },
+    {
+      "tipo": "tramo",
+      "desde": "Mercado Libertad (San Juan de Dios)",
+      "hasta": "Plaza del Sol",
+      "sale": "2026-12-11T11:44:23-06:00",
+      "llega": "2026-12-11T12:23:28-06:00",
+      "duracion_min": 39,
+      "costo_mxn": 9.5,
+      "transbordos": 0,
+      "pasos": [
+        {
+          "modo": "caminar",
+          "ruta": null,
+          "sube_en": null,
+          "baja_en": null,
+          "sale": "2026-12-11T11:44:23-06:00",
+          "llega": "2026-12-11T11:51:59-06:00",
+          "distancia_m": 545.62,
+          "geometria": "gbe}BxrvuRKt@StAGAICGA_@REZDC@BUNGIYPEABOu@d@GCiAe@e@S?IICsCkA?D?HECMEm@WaBs@?MAi@AWO@"
+        },
+        {
+          "modo": "camion",
+          "ruta": {
+            "corta": "C123-V1",
+            "nombre": "C123-V1",
+            "color": "#05820f"
+          },
+          "sube_en": {
+            "nombre": "Independencia",
+            "lat": 20.6783954,
+            "lon": -103.3397441,
+            "parada_id": "1:S00003153"
+          },
+          "baja_en": {
+            "nombre": "Moctezuma",
+            "lat": 20.6506909,
+            "lon": -103.4032702,
+            "parada_id": "1:S00003185"
+          },
+          "sale": "2026-12-11T11:51:59-06:00",
+          "llega": "2026-12-11T12:15:54-06:00",
+          "distancia_m": 8709.0,
+          "geometria": "uve}BlpvuRLtIXdP@`@{B?cEAD`CTdMLnHJlG@j@BdD@pEDpH?`A@fE@tK@jK@bK@nO@zM?tFBfEHlAAlBCfEDbEFjAGNDz@EjGGzIQzKAXc@rc@CnBWHQPKXAXHXJRf@PR?^Q~BpApDnBpHtEJFxEhCp@n@Hp@TZXNb@Db@Ij@FbDlBnF`DrBvA`IjENHdN`Il@\\Ef@Bf@Nb@d@d@ZJl@@ZGf@]hCxAfB`AdLvGdRtKhMnHvNjIhQdKzFdD"
+        },
+        {
+          "modo": "caminar",
+          "ruta": null,
+          "sube_en": null,
+          "baja_en": null,
+          "sale": "2026-12-11T12:15:54-06:00",
+          "llega": "2026-12-11T12:23:28-06:00",
+          "distancia_m": 581.49,
+          "geometria": "yi`}Bn}bvR??XPFMDKJOPHFMFKt@f@hEbC@?B?@?@APGDBRJFEHOBI@IAKCICM?IBYBS@KGWUi@o@sAu@_Bg@gAG@EAICGGKKEEAA"
+        }
+      ]
+    },
+    {
+      "tipo": "parada",
+      "tarea_id": "t2",
+      "llegada": "2026-12-11T12:23:28-06:00",
+      "salida": "2026-12-11T12:43:28-06:00",
+      "margen_min": 0,
+      "lugar": {
+        "nombre": "Plaza del Sol",
+        "direccion": "Plaza del Sol, 2375, Lateral de López Mateos Sur",
+        "lat": 20.650179,
+        "lon": -103.4017852,
+        "fuente": "nominatim",
+        "horario": {
+          "abre": "10:00",
+          "cierra": "21:00"
+        }
+      }
+    },
+    {
+      "tipo": "tramo",
+      "desde": "Plaza del Sol",
+      "hasta": "Ciudad del Sol",
+      "sale": "2026-12-11T12:44:00-06:00",
+      "llega": "2026-12-11T12:57:45-06:00",
+      "duracion_min": 14,
+      "costo_mxn": 0.0,
+      "transbordos": 0,
+      "pasos": [
+        {
+          "modo": "caminar",
+          "ruta": null,
+          "sube_en": null,
+          "baja_en": null,
+          "sale": "2026-12-11T12:44:00-06:00",
+          "llega": "2026-12-11T12:57:45-06:00",
+          "distancia_m": 1085.15,
+          "geometria": "uc`}BhrbvR@@DDJJFFHBD@FAf@fAt@~An@rATh@FVAJCRCX?HBLBH@JAHCHINGDSKECQFA@A?C?A?iEcCu@g@GJGLIREHGLGHW\\]v@Qn@I`@ENCNCT?BEj@Cr@AZ@XJbEU@oDJHdE"
+        }
+      ]
+    }
+  ],
+  "clima": [
+    {
+      "hora": "2026-12-11T07:00:00-06:00",
+      "temp_c": 11.5,
+      "prob_lluvia": 0,
+      "codigo": 0
+    },
+    {
+      "hora": "2026-12-11T08:00:00-06:00",
+      "temp_c": 11.6,
+      "prob_lluvia": 0,
+      "codigo": 0
+    },
+    {
+      "hora": "2026-12-11T09:00:00-06:00",
+      "temp_c": 12.9,
+      "prob_lluvia": 0,
+      "codigo": 0
+    },
+    {
+      "hora": "2026-12-11T10:00:00-06:00",
+      "temp_c": 14.8,
+      "prob_lluvia": 0,
+      "codigo": 0
+    },
+    {
+      "hora": "2026-12-11T11:00:00-06:00",
+      "temp_c": 16.9,
+      "prob_lluvia": 0,
+      "codigo": 1
+    },
+    {
+      "hora": "2026-12-11T12:00:00-06:00",
+      "temp_c": 18.8,
+      "prob_lluvia": 0,
+      "codigo": 2
+    },
+    {
+      "hora": "2026-12-11T13:00:00-06:00",
+      "temp_c": 20.6,
+      "prob_lluvia": 0,
+      "codigo": 1
+    },
+    {
+      "hora": "2026-12-11T14:00:00-06:00",
+      "temp_c": 22.1,
+      "prob_lluvia": 0,
+      "codigo": 1
+    },
+    {
+      "hora": "2026-12-11T15:00:00-06:00",
+      "temp_c": 23.3,
+      "prob_lluvia": 0,
+      "codigo": 0
+    },
+    {
+      "hora": "2026-12-11T16:00:00-06:00",
+      "temp_c": 23.7,
+      "prob_lluvia": 0,
+      "codigo": 0
+    },
+    {
+      "hora": "2026-12-11T17:00:00-06:00",
+      "temp_c": 23.6,
+      "prob_lluvia": 0,
+      "codigo": 0
+    },
+    {
+      "hora": "2026-12-11T18:00:00-06:00",
+      "temp_c": 22.4,
+      "prob_lluvia": 0,
+      "codigo": 1
+    },
+    {
+      "hora": "2026-12-11T19:00:00-06:00",
+      "temp_c": 21.1,
+      "prob_lluvia": 0,
+      "codigo": 0
+    },
+    {
+      "hora": "2026-12-11T20:00:00-06:00",
+      "temp_c": 20.2,
+      "prob_lluvia": 0,
+      "codigo": 1
+    },
+    {
+      "hora": "2026-12-11T21:00:00-06:00",
+      "temp_c": 19.7,
+      "prob_lluvia": 0,
+      "codigo": 1
+    }
+  ],
+  "avisos": [],
+  "resumen": {
+    "sale_de_casa": "2026-12-11T09:04:39-06:00",
+    "termina": "2026-12-11T12:57:45-06:00",
+    "minutos_transporte": 47,
+    "minutos_caminando": 65,
+    "costo_total_mxn": 28.5,
+    "transbordos": 1
+  },
+  "verificacion": {
+    "ok": true,
+    "problemas": []
+  },
+  "plan_b": [
+    {
+      "si": "La cita en el Hospital Civil Fray Antonio Alcalde (t1, 10:00) se retrasa 30-60 minutos.",
+      "entonces": "Mantén el orden t1 → t3 → t2, pero al salir ve directo al Mercado Libertad (cierra 15:00) con efectivo y bolsa, y deja la recogida de lentes para el final."
+    },
+    {
+      "si": "El retraso en la cita hace que salgas del hospital después de las 14:15.",
+      "entonces": "Pospón la compra de fruta en Mercado Libertad para otro día y ve directo a Plaza del Sol a recoger los lentes (abierto hasta 21:00) con tu comprobante."
+    }
+  ],
+  "supuestos": [
+    "La fecha es mañana (2026-12-11) según lo indicado por la persona.",
+    "La hora de salida es 08:30 como se indicó.",
+    "El viaje se realizará en transporte público porque la persona indicó que no llevará carro.",
+    "Se regresa al origen al terminar los pendientes.",
+    "La duración estimada de la cita en el hospital es de 60 minutos por categoría salud.",
+    "La duración estimada para recoger lentes es de 20 minutos por categoría tienda.",
+    "La duración estimada para comprar fruta es de 30 minutos por categoría mercado.",
+    "Los pendientes sin hora fija se pueden acomodar en el orden más conveniente.",
+    "Tomé «Ciudad del Sol en Zapopan» como «Ciudad del Sol, Ciudad del Sol, Zapopan, Región Centro»",
+    "Tomé «Hospital Civil Fray Antonio Alcalde» como «Hospital Civil Fray Antonio Alcalde, Hospital Civil Fray Antonio Alcalde, Calle Humboldt, Centro Barranquitas»",
+    "Horario de «Hospital Civil Fray Antonio Alcalde» estimado por tipo de lugar",
+    "Tomé «Plaza del Sol» como «Plaza del Sol, Plaza del Sol, 2375, Lateral de López Mateos Sur»",
+    "Horario de «Plaza del Sol» estimado por tipo de lugar",
+    "Tomé «Mercado de San Juan de Dios» como «Mercado Libertad (San Juan de Dios), Mercado Libertad (San Juan de Dios), Avenida Francisco Javier Mina, San Juan de Dios»",
+    "Horario de «Mercado Libertad (San Juan de Dios)» estimado por tipo de lugar"
+  ],
+  "fuentes": [
+    {
+      "dato": "rutas y horarios",
+      "fuente": "GTFS SETRAN vía Mobility Database",
+      "corte": "2026-12-04"
+    },
+    {
+      "dato": "clima",
+      "fuente": "Open-Meteo",
+      "corte": "pronóstico del día"
+    },
+    {
+      "dato": "ubicaciones",
+      "fuente": "OpenStreetMap / Nominatim",
+      "corte": "consulta del día"
+    }
+  ]
+}

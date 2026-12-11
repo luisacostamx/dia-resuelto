@@ -7,6 +7,7 @@ from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
 
@@ -14,6 +15,8 @@ from app.ejecutar import planear
 
 app = FastAPI(title="Día resuelto")
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
+STATIC = Path(__file__).parent / "static"
+app.mount("/static", StaticFiles(directory=STATIC), name="static")
 trabajos = {}
 lock = Lock()
 pool = ThreadPoolExecutor()
@@ -79,6 +82,20 @@ def archivo(id_: str, archivo: str):
 @app.get("/traza/{id_}", response_class=HTMLResponse)
 def traza(request: Request, id_: str):
     return templates.TemplateResponse(request=request, name="traza.html", context={"id": id_})
+
+
+@app.get("/manifest.webmanifest")
+def manifest():
+    """Hace la web instalable; incluye el «Compartir» de Android (share_target)."""
+    return FileResponse(STATIC / "manifest.webmanifest", media_type="application/manifest+json")
+
+
+@app.get("/sw.js")
+def service_worker():
+    """El service worker va en la raíz para que cubra toda la app."""
+    return FileResponse(
+        STATIC / "sw.js", media_type="text/javascript", headers={"Cache-Control": "no-cache"}
+    )
 
 
 @app.get("/health")

@@ -1,1 +1,29 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><title>Día resuelto</title><h1>Día resuelto</h1><form id="f"><label>¿Qué necesitas hacer? <textarea id="m" required></textarea></label><button>Planear mi día</button></form><p id="r"></p><script>document.querySelector("#f").addEventListener("submit",async e=>{e.preventDefault();const r=await fetch("/api/planear",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mensaje:document.querySelector("#m").value})});const d=await r.json();document.querySelector("#r").textContent=r.ok?`Plan en curso: ${d.id}`:d.detail; if(r.ok)location.href=`/traza/${d.id}`})</script></html>
+<!doctype html>
+<html lang="es">
+<head>
+{% include "_cabeza.html" %}
+<title>Día resuelto</title>
+</head>
+<body>
+<main class="pagina">
+  <a class="marca" href="/"><img src="/static/iconos/icono.svg" alt="">Día resuelto</a>
+
+  <h1>¿Qué tienes que hacer mañana?</h1>
+  <p class="sub">Escríbelo como se lo dirías a alguien. Te armamos el día en camión, Mi Macro y Tren, con horarios, clima y qué llevar.</p>
+
+  <form id="forma">
+    <p class="aviso-compartido" id="compartido" hidden>📩 Recibimos tu mensaje. Revísalo y toca «Resolver mi día».</p>
+    <label for="mensaje" class="sub" style="display:block;margin-bottom:6px">Tus vueltas</label>
+    <textarea id="mensaje" name="mensaje" required
+      placeholder="Ej.: Mañana salgo de Ciudad del Sol a las 8:30. Cita en el Hospital Civil a las 10, recoger lentes en Plaza del Sol y comprar fruta en San Juan de Dios."></textarea>
+    <button type="button" class="enlace" id="ejemplo" style="margin-top:8px">Usar un ejemplo</button>
+    <button class="boton" id="enviar">Resolver mi día</button>
+    <p class="error" id="error" role="alert" hidden></p>
+  </form>
+
+  <p class="pie">Guadalajara · Sin carro · Rutas oficiales de SETRAN<br>
+    <a class="enlace" href="/traza/demo">Ver cómo funciona</a></p>
+</main>
+<script src="/static/inicio.js"></script>
+</body>
+</html>

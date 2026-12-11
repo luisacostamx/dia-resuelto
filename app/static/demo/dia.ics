@@ -1,0 +1,67 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Dia resuelto//MX
+BEGIN:VEVENT
+SUMMARY:Sal: Ciudad del Sol → Hospital Civil Fray Antonio Alcalde
+DTSTART;TZID=America/Mexico_City:20261211T090439
+DTEND;TZID=America/Mexico_City:20261211T094851
+UID:dia-resuelto-0@local
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Salida en 10 minutos
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Hospital Civil Fray Antonio Alcalde · t1
+DTSTART;TZID=America/Mexico_City:20261211T094851
+DTEND;TZID=America/Mexico_City:20261211T104851
+UID:dia-resuelto-1@local
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Sal: Hospital Civil Fray Antonio Alcalde → Mercado Libertad (San
+  Juan de Dios)
+DTSTART;TZID=America/Mexico_City:20261211T104900
+DTEND;TZID=America/Mexico_City:20261211T111202
+UID:dia-resuelto-2@local
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Salida en 10 minutos
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Mercado Libertad (San Juan de Dios) · t3
+DTSTART;TZID=America/Mexico_City:20261211T111202
+DTEND;TZID=America/Mexico_City:20261211T114202
+UID:dia-resuelto-3@local
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Sal: Mercado Libertad (San Juan de Dios) → Plaza del Sol
+DTSTART;TZID=America/Mexico_City:20261211T114423
+DTEND;TZID=America/Mexico_City:20261211T122328
+UID:dia-resuelto-4@local
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Salida en 10 minutos
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Plaza del Sol · t2
+DTSTART;TZID=America/Mexico_City:20261211T122328
+DTEND;TZID=America/Mexico_City:20261211T124328
+UID:dia-resuelto-5@local
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Sal: Plaza del Sol → Ciudad del Sol
+DTSTART;TZID=America/Mexico_City:20261211T124400
+DTEND;TZID=America/Mexico_City:20261211T125745
+UID:dia-resuelto-6@local
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Salida en 10 minutos
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+END:VCALENDAR
