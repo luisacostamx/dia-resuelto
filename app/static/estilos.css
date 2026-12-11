@@ -450,3 +450,58 @@ html.modo-app .chat .error { color: var(--error); }
   .heroe-acciones .boton { padding: 0 16px; font-size: 16px; }
   .heroe-texto { padding-top: 3vh; }
 }
+
+/* =================== Portada en claro (solo si eliges ☀︎; sin elegir, la historia va en noche) =================== */
+:root[data-tema="claro"] .noche,
+:root[data-tema="claro"] .herramienta {
+  --fondo: #f6f2ea; --tarjeta: #ffffff; --tinta: #1d1f22; --suave: #5d6168; --linea: #e4ddd1;
+  --acento: #e4572e; background: #f6f2ea; color: #1d1f22; color-scheme: light;
+}
+:root[data-tema="claro"] .recorrido { --noche: #f6f2ea; --noche-2: #ffffff; --tinta-noche: #1d1f22; --suave-noche: #5d6168; }
+/* mapas */
+:root[data-tema="claro"] .mapa .calle.grande, :root[data-tema="claro"] .heroe-mapa .calle.grande { stroke: #cdc4b4; }
+:root[data-tema="claro"] .mapa .calle.media, :root[data-tema="claro"] .heroe-mapa .calle.media { stroke: #ddd5c7; }
+:root[data-tema="claro"] .mapa .calle.chica { stroke: #e9e2d6; }
+:root[data-tema="claro"] .mapa .parque, :root[data-tema="claro"] .heroe-mapa .parque { fill: #dce8d2; }
+:root[data-tema="claro"] .mapa .tren, :root[data-tema="claro"] .heroe-mapa .tren { opacity: .45; }
+:root[data-tema="claro"] .mapa .ruta.caminar, :root[data-tema="claro"] .heroe-mapa .ruta.caminar { stroke: #1d1f22; }
+:root[data-tema="claro"] .mapa .fantasma { stroke: #000; }
+:root[data-tema="claro"] .mapa .lugar circle, :root[data-tema="claro"] .heroe-casa { fill: #f6f2ea; stroke: #1d1f22; }
+:root[data-tema="claro"] .mapa .lugar text { fill: #1d1f22; stroke: #f6f2ea; }
+:root[data-tema="claro"] .mapa .lugar text.orden { fill: #fff; stroke: none; }
+:root[data-tema="claro"] .mapa .lugar.activo circle, :root[data-tema="claro"] .heroe-casa.activo { fill: #e4572e; stroke: #fff; }
+:root[data-tema="claro"] .mapa .lugar.numerado circle { fill: #e4572e; stroke: #fff; }
+:root[data-tema="claro"] .mapa .lugar.casa.numerado circle { fill: #f6f2ea; stroke: #1d1f22; }
+:root[data-tema="claro"] .mapa .lugar.error circle { fill: #d64545 !important; stroke: #fff; }
+:root[data-tema="claro"] .mapa .linea-matriz { stroke: #3b6fd8; }
+:root[data-tema="claro"] .mapa .conector.v1 .linea-orden { stroke: #1d1f22; }
+:root[data-tema="claro"] .mapa .ruta.camion, :root[data-tema="claro"] .heroe-mapa .ruta.camion { filter: none; }
+/* HUD y tarjetas de la historia */
+:root[data-tema="claro"] .hud-hora { text-shadow: 0 2px 24px rgb(246 242 234 / .9); }
+:root[data-tema="claro"] .hud-modo { background: rgb(255 255 255 / .85); border-color: #e4ddd1; }
+:root[data-tema="claro"] .hud-dia-barra { background: #e4ddd1; }
+:root[data-tema="claro"] .mapa-creditos { color: #8a8f96; }
+:root[data-tema="claro"] .escena > .vidrio { background: rgb(255 255 255 / .84); border-color: #e4ddd1; box-shadow: 0 10px 40px rgb(0 0 0 / .08); }
+:root[data-tema="claro"] .vidrio > p:not(.escena-hora):not(.antetitulo) { color: #3d4046; }
+:root[data-tema="claro"] .cierre { color: #1d1f22 !important; }
+:root[data-tema="claro"] .cifras div { background: #f6f2ea; border-color: #e4ddd1; }
+:root[data-tema="claro"] .mensaje-cita { color: #4a4e55 !important; }
+:root[data-tema="claro"] .tareas-chips li, :root[data-tema="claro"] .heroe-resultado { background: #fff; box-shadow: 0 6px 24px rgb(0 0 0 / .1); }
+:root[data-tema="claro"] .sello, :root[data-tema="claro"] .entregables figure { background: #fff; border-color: #e4ddd1; }
+:root[data-tema="claro"] .aviso { background: #fff; }
+/* héroe y problema */
+:root[data-tema="claro"] .heroe::after {
+  background: linear-gradient(180deg, rgb(246 242 234 / .95) 0%, rgb(246 242 234 / .6) 48%, rgb(246 242 234 / 0) 70%, rgb(246 242 234 / .75) 100%); }
+:root[data-tema="claro"] .heroe .marca { color: #1d1f22; }
+:root[data-tema="claro"] .heroe-sub, :root[data-tema="claro"] .problema-puente { color: #4a4e55; }
+:root[data-tema="claro"] .boton.secundario { color: #1d1f22; border-color: #cdc4b4; }
+:root[data-tema="claro"] .boton.secundario:hover { border-color: #1d1f22; }
+:root[data-tema="claro"] .heroe-scroll { border-color: #a3a7ad; }
+:root[data-tema="claro"] .heroe-scroll span { background: #1d1f22; }
+:root[data-tema="claro"] .problema .cita { background: #fff; color: #3d4046; }
+:root[data-tema="claro"] .problema .cita footer, :root[data-tema="claro"] .problema .cita a { color: #5d6168; }
+:root[data-tema="claro"] .chat .error { color: var(--error); }
+@media (min-width: 900px) {
+  :root[data-tema="claro"] .heroe::after {
+    background: linear-gradient(90deg, rgb(246 242 234 / .96) 0%, rgb(246 242 234 / .75) 40%, rgb(246 242 234 / 0) 65%), linear-gradient(0deg, rgb(246 242 234 / .85), transparent 30%); }
+}

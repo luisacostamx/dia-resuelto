@@ -5,7 +5,9 @@
   const marcas = [...document.querySelectorAll(".marca")];
   if (!marcas.length) return;
   const sistemaOscuro = matchMedia("(prefers-color-scheme: dark)");
-  const oscuro = () => (raiz.dataset.tema ? raiz.dataset.tema === "oscuro" : sistemaOscuro.matches);
+  // Sin elegir: la portada va de noche (el botón ofrece claro); la app instalada sigue al sistema.
+  const base = () => (raiz.classList.contains("modo-app") ? sistemaOscuro.matches : true);
+  const oscuro = () => (raiz.dataset.tema ? raiz.dataset.tema === "oscuro" : base());
   const meta = document.querySelector("meta[name=theme-color]");
 
   const botones = marcas.map((marca) => {
