@@ -35,6 +35,16 @@ def _variantes(texto: str) -> list[str]:
     return variantes
 
 
+def _extraer_zona(texto: str) -> str | None:
+    """Extrae la colonia o zona indicada al final del nombre personal."""
+    coincidencias = list(re.finditer(r"\ben\s+([^,;]+)|\bde la colonia\s+([^,;]+)", texto, re.I))
+    if not coincidencias:
+        return None
+    coincidencia = coincidencias[-1]
+    zona = (coincidencia.group(1) or coincidencia.group(2) or "").strip(" .")
+    return zona or None
+
+
 def nodo(envio) -> dict:
     """Geocodifica un lugar concreto o deja un genérico para cercanos."""
     plan = cargar_plan_demo()
@@ -93,6 +103,17 @@ def nodo(envio) -> dict:
                 fuente = "nominatim"
                 break
 
+    zona_aproximada = None
+    if not resultados:
+        zona_aproximada = _extraer_zona(texto)
+        if zona_aproximada:
+            if os.getenv("GOOGLE_MAPS_API_KEY"):
+                resultados = google_places.buscar(zona_aproximada)
+                fuente = "google" if resultados else ""
+            if not resultados:
+                resultados = buscar(zona_aproximada)
+                fuente = "nominatim" if resultados else ""
+
     supuestos = []
     if resultados:
         resultado = resultados[0]
@@ -105,7 +126,13 @@ def nodo(envio) -> dict:
             fuente=fuente,
             horario=None,
         )
-        supuestos.append(f"Encontré {nombre} en {direccion}")
+        if zona_aproximada:
+            supuestos.append(
+                f"Ubicación aproximada: usé la colonia «{zona_aproximada}»; "
+                "dime la dirección exacta"
+            )
+        else:
+            supuestos.append(f"Encontré {nombre} en {direccion}")
     else:
         lat, lon = config.CENTRO_ZMG
         lugar = Lugar(

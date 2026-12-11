@@ -70,7 +70,14 @@ def revisar(caso: dict, interpretacion: dict, plan: dict) -> list[str]:
         1 for problema in problemas if _texto(problema).get("tipo") == "lugar_no_encontrado"
     )
     if no_encontrados > caso["no_encontrados_max"]:
-        fallas.append(f"lugares no encontrados: {no_encontrados}")
+        nombres = [
+            str(_texto(problema).get("detalle", ""))
+            for problema in problemas
+            if _texto(problema).get("tipo") == "lugar_no_encontrado"
+        ]
+        fallas.append(
+            f"lugares no encontrados: {no_encontrados} ({'; '.join(nombres)})"
+        )
 
     textos_persona = list(plan.get("avisos", [])) + list(plan.get("supuestos", []))
     textos_persona += list(plan.get("notas", [])) + list(interpretacion.get("supuestos", []))
@@ -79,8 +86,15 @@ def revisar(caso: dict, interpretacion: dict, plan: dict) -> list[str]:
         for item in plan.get("plan_b", [])
         for campo in (_texto(item).get("si", ""), _texto(item).get("entonces", ""))
     ]
-    if any(re.search(r"\bt\d+\b", str(texto), re.IGNORECASE) for texto in textos_persona):
-        fallas.append("un texto para la persona contiene un id interno")
+    textos_con_id = [
+        str(texto)
+        for texto in textos_persona
+        if re.search(r"\bt\d+\b", str(texto), re.IGNORECASE)
+    ]
+    if textos_con_id:
+        fallas.append(
+            "texto con id interno: " + " | ".join(textos_con_id)
+        )
     return fallas
 
 
