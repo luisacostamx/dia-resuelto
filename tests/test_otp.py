@@ -26,11 +26,15 @@ def _leg(modo, inicio, fin, agencia=None, route=None):
         "endTime": _ms(fin),
         "distance": 1200,
         "from": {
-            "name": "A", "lat": 20.65, "lon": -103.4,
+            "name": "A",
+            "lat": 20.65,
+            "lon": -103.4,
             "stop": {"gtfsId": "f:A", "code": "A01"},
         },
         "to": {
-            "name": "B", "lat": 20.67, "lon": -103.35,
+            "name": "B",
+            "lat": 20.67,
+            "lon": -103.35,
             "stop": {"gtfsId": "f:B", "code": "B02"},
         },
         "route": ruta,

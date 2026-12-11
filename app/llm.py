@@ -34,8 +34,16 @@ def _opencode(prompt: str) -> str:
     with tempfile.TemporaryDirectory() as directorio:
         proc = subprocess.Popen(
             [
-                "opencode", "run", "-m", os.getenv("OPENCODE_MODEL", "opencode/big-pickle"),
-                "--format", "json", "--print-logs", "--log-level", "WARN", prompt,
+                "opencode",
+                "run",
+                "-m",
+                os.getenv("OPENCODE_MODEL", "opencode/big-pickle"),
+                "--format",
+                "json",
+                "--print-logs",
+                "--log-level",
+                "WARN",
+                prompt,
             ],
             cwd=directorio,
             stdout=subprocess.PIPE,
@@ -54,8 +62,7 @@ def _opencode(prompt: str) -> str:
             for linea in proc.stderr:
                 stderr.append(linea)
                 if any(
-                    indicador.casefold() in linea.casefold()
-                    for indicador in _INDICADORES_LIMITE
+                    indicador.casefold() in linea.casefold() for indicador in _INDICADORES_LIMITE
                 ):
                     limite.set()
                     proc.kill()
@@ -121,9 +128,17 @@ def _claude_cli(system: str, usuario: str, modelo_salida: type[BaseModel]) -> st
     """Llama Claude CLI con el esquema de salida solicitado."""
     resultado = subprocess.run(
         [
-            "claude", "-p", "--output-format", "json", "--json-schema",
-            json.dumps(modelo_salida.model_json_schema()), "--system-prompt", system,
-            "--tools", "", usuario,
+            "claude",
+            "-p",
+            "--output-format",
+            "json",
+            "--json-schema",
+            json.dumps(modelo_salida.model_json_schema()),
+            "--system-prompt",
+            system,
+            "--tools",
+            "",
+            usuario,
         ],
         capture_output=True,
         text=True,
@@ -148,8 +163,9 @@ def _prompt_opencode(system: str, usuario: str, modelo_salida: type[BaseModel]) 
     )
 
 
-def _llamar_backend(backend: str, system: str, usuario: str,
-                    modelo_salida: type[BaseModel], prompt: str) -> str:
+def _llamar_backend(
+    backend: str, system: str, usuario: str, modelo_salida: type[BaseModel], prompt: str
+) -> str:
     """Invoca el backend indicado."""
     if backend == "opencode":
         return _opencode(prompt)
@@ -172,8 +188,13 @@ def llamar_estructurado(system: str, usuario: str, modelo_salida: type[BaseModel
             try:
                 texto = _llamar_backend(motor, system, usuario, modelo_salida, prompt)
                 break
-            except (LimiteLLM, httpx.TimeoutException, httpx.NetworkError,
-                    httpx.HTTPStatusError, subprocess.TimeoutExpired) as error:
+            except (
+                LimiteLLM,
+                httpx.TimeoutException,
+                httpx.NetworkError,
+                httpx.HTTPStatusError,
+                subprocess.TimeoutExpired,
+            ) as error:
                 if indice == len(motores) - 1:
                     raise error
         try:

@@ -92,8 +92,11 @@ def _convertir(pasos: list[dict]) -> tuple[list[Paso], int]:
         resultado.append(
             Paso(
                 modo=modo,
-                letrero=(original.get("headsign") or
-                         (original.get("trip") or {}).get("tripHeadsign") or None),
+                letrero=(
+                    original.get("headsign")
+                    or (original.get("trip") or {}).get("tripHeadsign")
+                    or None
+                ),
                 ruta=ruta,
                 sube_en=_parada(original.get("from") or {}) if vehicular else None,
                 baja_en=_parada(original.get("to") or {}) if vehicular else None,

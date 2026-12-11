@@ -15,6 +15,7 @@ def test_error_opencode(monkeypatch):
         a: int
 
     monkeypatch.setenv("LLM_BACKEND", "opencode")
+
     def error(_prompt):
         raise RuntimeError("boom")
 
