@@ -16,7 +16,14 @@ def _repartir(estado: Estado):
     """
     envios = [
         Send(
-            "ubicar", {"id": "origen", "texto": estado.get("origen_texto", ""), "categoria": "casa", "nombre": estado.get("origen_texto", ""), "generico": False}
+            "ubicar",
+            {
+                "id": "origen",
+                "texto": estado.get("origen_texto", ""),
+                "categoria": "casa",
+                "nombre": estado.get("origen_texto", ""),
+                "generico": False,
+            },
         )
     ]
     envios += [
