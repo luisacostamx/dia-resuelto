@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "id": "mi-dia",
+  "name": "Mi día",
+  "version": "0.1.0",
+  "description": "Tu día en transporte público de Guadalajara: cuenta regresiva a tu siguiente salida, rutas y qué llevar.",
+  "author": "Día resuelto",
+  "icon": "icon.svg",
+  "color": "#E4572E",
+  "category": "productivity",
+  "permissions": ["agent"],
+  "sdk": 8,
+  "agent": {
+    "summary": "Guarda planes de Día resuelto y dice a qué hora salir, qué camión tomar y dónde subirse.",
+    "actions": [
+      {
+        "name": "guardar_plan",
+        "description": "Guarda un día planeado (de Día resuelto) para mostrar la cuenta regresiva. Manda cada salida en orden con su hora HH:MM, destino, ruta y parada donde subir.",
+        "kind": "write",
+        "input": {
+          "type": "object",
+          "properties": {
+            "fecha": {"type": "string", "maxLength": 10, "description": "AAAA-MM-DD"},
+            "titulo": {"type": "string", "maxLength": 120},
+            "salidas": {
+              "type": "array",
+              "maxItems": 12,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "hora": {"type": "string", "maxLength": 5, "description": "HH:MM, 24 horas"},
+                  "hacia": {"type": "string", "maxLength": 120},
+                  "ruta": {"type": "string", "maxLength": 40},
+                  "color": {"type": "string", "maxLength": 7},
+                  "sube_en": {"type": "string", "maxLength": 120},
+                  "baja_en": {"type": "string", "maxLength": 120},
+                  "llega": {"type": "string", "maxLength": 5}
+                },
+                "required": ["hora", "hacia"],
+                "additionalProperties": false
+              }
+            },
+            "avisos": {"type": "array", "maxItems": 10, "items": {"type": "string", "maxLength": 300}},
+            "que_llevar": {"type": "array", "maxItems": 20, "items": {"type": "string", "maxLength": 80}}
+          },
+          "required": ["fecha", "salidas"],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "listar_planes",
+        "description": "Lista los días guardados en Mi día, del más reciente al más viejo.",
+        "kind": "read",
+        "input": {
+          "type": "object",
+          "properties": {"limite": {"type": "integer", "minimum": 1, "maximum": 20}},
+          "additionalProperties": false
+        },
+        "output": {
+          "type": "object",
+          "properties": {
+            "planes": {
+              "type": "array",
+              "maxItems": 20,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {"type": "string", "maxLength": 64},
+                  "fecha": {"type": "string", "maxLength": 10},
+                  "titulo": {"type": "string", "maxLength": 120},
+                  "primera_salida": {"type": "string", "maxLength": 5}
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "name": "ver_plan",
+        "description": "Muestra un día guardado: salidas con ruta y parada, avisos y qué llevar. Sin id, muestra el más reciente.",
+        "kind": "read",
+        "input": {
+          "type": "object",
+          "properties": {"id": {"type": "string", "maxLength": 64}},
+          "additionalProperties": false
+        },
+        "output": {
+          "type": "object",
+          "properties": {
+            "encontrado": {"type": "boolean"},
+            "id": {"type": "string", "maxLength": 64},
+            "fecha": {"type": "string", "maxLength": 10},
+            "titulo": {"type": "string", "maxLength": 120},
+            "salidas": {
+              "type": "array",
+              "maxItems": 12,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "hora": {"type": "string", "maxLength": 5},
+                  "hacia": {"type": "string", "maxLength": 120},
+                  "ruta": {"type": "string", "maxLength": 40},
+                  "sube_en": {"type": "string", "maxLength": 120}
+                }
+              }
+            },
+            "avisos": {"type": "array", "maxItems": 10, "items": {"type": "string", "maxLength": 300}},
+            "que_llevar": {"type": "array", "maxItems": 20, "items": {"type": "string", "maxLength": 80}}
+          }
+        }
+      },
+      {
+        "name": "siguiente_salida",
+        "description": "Dice cuándo es la siguiente salida de la persona: a qué hora, cuánto falta, qué ruta tomar y dónde subirse.",
+        "kind": "read",
+        "input": {"type": "object", "properties": {}, "additionalProperties": false},
+        "output": {
+          "type": "object",
+          "properties": {
+            "hay_salida": {"type": "boolean"},
+            "fecha": {"type": "string", "maxLength": 10},
+            "hora": {"type": "string", "maxLength": 5},
+            "minutos_faltan": {"type": "integer", "minimum": -100000, "maximum": 100000},
+            "hacia": {"type": "string", "maxLength": 120},
+            "ruta": {"type": "string", "maxLength": 40},
+            "sube_en": {"type": "string", "maxLength": 120},
+            "mensaje": {"type": "string", "maxLength": 400}
+          }
+        }
+      }
+    ]
+  },
+  "contributes": {
+    "panel": {
+      "entry": "index.html",
+      "scope": "workspace",
+      "size": {"width": 420, "height": 680}
+    }
+  }
+}

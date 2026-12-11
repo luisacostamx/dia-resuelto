@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Mi día</title>
+  <script src="/__deska/sdk.js"></script>
+  <link rel="stylesheet" href="app.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main id="app">
+    <header class="cabeza">
+      <img src="icon.svg" alt="" class="logo">
+      <div class="titulos">
+        <h1>Mi día</h1>
+        <select id="elegir" aria-label="Día guardado" hidden></select>
+      </div>
+    </header>
+
+    <section id="vacio" class="vacio" hidden>
+      <p class="grande">Aún no tienes días guardados.</p>
+      <p>Arrastra aquí el <b>plan.json</b> de Día resuelto, o pídele a un agente:</p>
+      <p class="pide">«Guarda mi día en Mi día»</p>
+      <div class="botones">
+        <label class="boton">Abrir plan.json<input type="file" id="archivo" accept=".json,application/json" hidden></label>
+        <button class="boton secundario" id="ejemplo" type="button">Ver un ejemplo</button>
+      </div>
+    </section>
+
+    <section id="dia" hidden>
+      <article class="cuenta" id="cuenta">
+        <div class="etiqueta" id="cuenta-etiqueta">Tu siguiente salida</div>
+        <div class="hora" id="cuenta-hora"></div>
+        <div class="falta" id="cuenta-falta"></div>
+        <div class="como" id="cuenta-como"></div>
+      </article>
+
+      <ul class="avisos" id="avisos"></ul>
+
+      <h2>El día</h2>
+      <ol class="lista" id="lista"></ol>
+
+      <div id="llevar-caja" hidden>
+        <h2>Qué llevar</h2>
+        <ul class="llevar" id="llevar"></ul>
+      </div>
+
+      <footer class="pie">
+        <label class="enlace">Agregar otro día<input type="file" id="archivo2" accept=".json,application/json" hidden></label>
+        <button class="enlace peligro" id="borrar" type="button">Borrar este día</button>
+      </footer>
+    </section>
+
+    <p class="error" id="error" role="alert" hidden></p>
+    <div class="soltar" id="soltar" hidden>Suelta tu plan.json aquí</div>
+  </main>
+</body>
+</html>
