@@ -13,7 +13,7 @@ const AGENTES = [
   { nodo: "planificar", icono: "🧠", nombre: "Planificador", rol: "Decide el mejor orden para tu día" },
   { nodo: "rutear", icono: "🚌", nombre: "Ruteador", rol: "Busca camiones, Mi Macro y Tren reales (SETRAN)" },
   { nodo: "verificar", icono: "✅", nombre: "Verificador", rol: "Revisa que llegues a tiempo y que todo esté abierto" },
-  { nodo: "armar", icono: "📄", nombre: "Armador", rol: "Hace tu PDF y tu calendario" },
+  { nodo: "armar", icono: "📲", nombre: "Armador", rol: "Arma tu día en el celular, tu calendario y tu PDF" },
 ];
 const MODOS = { caminar: "🚶", camion: "🚌", macro: "🚍", tren: "🚆", electrico: "🚎" };
 
@@ -88,7 +88,7 @@ function nota(ev, vez) {
       return tipos.length ? `Ojo: ${legible[tipos[0]] || tipos[0]}. Lo regreso al Planificador` : "Revisé el plan";
     }
     case "armar":
-      return "Listo tu PDF y tu calendario";
+      return "Listo: cada parada en Google Maps, tu calendario y tu PDF";
   }
   return "";
 }
@@ -179,6 +179,9 @@ function textoPaso(p) {
 // Google Maps con la ruta caminando desde donde estés hasta el punto exacto de la parada.
 const mapaParada = (parada) =>
   `https://www.google.com/maps/dir/?api=1&destination=${parada.lat},${parada.lon}&travelmode=walking`;
+const mapaTramo = (de, a) =>
+  `https://www.google.com/maps/dir/?api=1&origin=${de.lat},${de.lon}&destination=${a.lat},${a.lon}&travelmode=transit`;
+const mapaLugar = (l) => `https://www.google.com/maps/search/?api=1&query=${l.lat},${l.lon}`;
 const tieneCoordenadas = (parada) => parada && Number.isFinite(parada.lat) && Number.isFinite(parada.lon) && (parada.lat || parada.lon);
 
 function pintarPaso(p) {
@@ -217,6 +220,8 @@ function pintarResultado(plan, archivos) {
   }
   $("#avisos").replaceChildren(...avisos.map((a) => el("li", {}, a)));
 
+  pintarPrimeraParada(plan);
+  prepararCompartir(plan);
   $("#pdf").href = archivos["dia.pdf"];
   $("#ics").href = archivos["dia.ics"];
 
@@ -234,21 +239,32 @@ function pintarResultado(plan, archivos) {
   linea.replaceChildren(el("li", { className: "evento" },
     el("div", { className: "t" }, hora(r.sale_de_casa).replace(/ .*/, "")), el("div", { className: "punto" }),
     el("div", {}, el("div", { className: "titulo" }, `Sales de ${plan.origen?.nombre || "casa"}`))));
+  let aqui = plan.origen;
+  const destinos = plan.itinerario.filter((x) => x.tipo === "parada").map((x) => x.lugar);
   for (const i of plan.itinerario) {
     if (i.tipo === "tramo") {
+      const hacia = destinos.shift() || plan.regreso || plan.origen;
+      const verTramo = tieneCoordenadas(aqui) && tieneCoordenadas(hacia)
+        ? el("a", { className: "ver-mapa", href: mapaTramo(aqui, hacia), target: "_blank", rel: "noopener" }, "🗺️ Ver este tramo en Google Maps")
+        : null;
+      aqui = hacia;
       linea.append(el("li", { className: "evento" },
         el("div", { className: "t" }, hora(i.sale).replace(/ .*/, "")), el("div", { className: "punto" }),
         el("div", {},
           el("div", { className: "titulo" }, `Hacia ${i.hasta}`),
           el("div", { className: "detalle" }, `${duracion(i.duracion_min)} · ${pesos(i.costo_mxn)}${i.transbordos ? ` · ${i.transbordos} transbordo${i.transbordos > 1 ? "s" : ""}` : ""}`),
-          el("ul", { className: "pasos" }, ...i.pasos.map(pintarPaso)))));
+          el("ul", { className: "pasos" }, ...i.pasos.map(pintarPaso)),
+          verTramo)));
     } else {
       const t = tareas[i.tarea_id];
       linea.append(el("li", { className: "evento parada" },
         el("div", { className: "t" }, hora(i.llegada).replace(/ .*/, "")), el("div", { className: "punto" }),
         el("div", {},
           el("div", { className: "titulo" }, t?.descripcion || i.lugar.nombre),
-          el("div", { className: "detalle" }, `${i.lugar.nombre} · hasta las ${hora(i.salida)}${i.margen_min > 0 ? ` · llegas ${i.margen_min} min antes` : ""}`))));
+          el("div", { className: "detalle" }, `${i.lugar.nombre} · hasta las ${hora(i.salida)}${i.margen_min > 0 ? ` · llegas ${i.margen_min} min antes` : ""}`),
+          tieneCoordenadas(i.lugar)
+            ? el("a", { className: "ver-mapa", href: mapaLugar(i.lugar), target: "_blank", rel: "noopener" }, "📍 Abrir en Google Maps")
+            : null)));
     }
   }
 
@@ -272,6 +288,50 @@ function pintarResultado(plan, archivos) {
   $("#titulo").textContent = "¡Listo! Tu día está resuelto";
   $("#resultado").hidden = false;
   setTimeout(() => $("#resultado").scrollIntoView({ behavior: "smooth", block: "start" }), 600);
+}
+
+// El botón grande: Google Maps te lleva caminando a la primera parada donde te subes.
+function pintarPrimeraParada(plan) {
+  const boton = $("#ir-primera");
+  const detalle = $("#ir-detalle");
+  const tramos = plan.itinerario.filter((i) => i.tipo === "tramo");
+  for (const t of tramos) {
+    const i = t.pasos.findIndex((p) => p.modo !== "caminar");
+    if (i < 0) continue;
+    const p = t.pasos[i];
+    if (!tieneCoordenadas(p.sube_en)) break;
+    const camina = t.pasos.slice(0, i).reduce((m, x) => m + minutosEntre(x.sale, x.llega), 0);
+    boton.href = mapaParada(p.sube_en);
+    boton.textContent = `📍 Ir a la parada ${p.sube_en.nombre}`;
+    detalle.textContent = `${camina ? `Caminas ${Math.round(camina)} min y ` : ""}tomas la ${p.ruta?.corta || "ruta"} a las ${hora(p.sale)}`;
+    return;
+  }
+  const primero = plan.itinerario.find((i) => i.tipo === "parada");
+  if (primero && tieneCoordenadas(primero.lugar)) {
+    boton.href = mapaLugar(primero.lugar);
+    boton.textContent = `📍 Ir a ${primero.lugar.nombre}`;
+    detalle.textContent = "";
+  } else {
+    boton.hidden = true;
+  }
+}
+
+// Compartir el día: el menú del celular (WhatsApp, Telegram…) o WhatsApp directo en la computadora.
+function prepararCompartir(plan) {
+  const lineas = [`Mi día resuelto 🚌`, `Salgo de casa a las ${hora(plan.resumen.sale_de_casa)}.`];
+  for (const t of plan.itinerario.filter((i) => i.tipo === "tramo")) {
+    const p = t.pasos.find((x) => x.modo !== "caminar");
+    lineas.push(`• ${hora(t.sale)} ${p ? `${MODOS[p.modo] || "🚌"} ${p.ruta?.corta || ""}` : "🚶"} → ${t.hasta}`);
+  }
+  const url = location.href;
+  const texto = `${lineas.join("\n")}\n\nMi plan con cada parada en Google Maps:`;
+  $("#compartir").onclick = async () => {
+    if (navigator.share) {
+      try { await navigator.share({ title: "Mi día resuelto", text: texto, url }); } catch {}
+      return;
+    }
+    open(`https://wa.me/?text=${encodeURIComponent(`${texto} ${url}`)}`, "_blank", "noopener");
+  };
 }
 
 function mostrarError(texto) {

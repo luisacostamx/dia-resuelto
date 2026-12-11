@@ -79,3 +79,15 @@ def test_recorrido_y_tema():
     assert c.get("/static/portada/qr-app.svg").status_code == 200
     for js in ("recorrido.js", "tema.js", "portada.js"):
         assert c.get(f"/static/{js}").status_code == 200
+
+
+def test_resultado_en_linea():
+    """El resultado lleva primero a Google Maps y a compartir; el PDF es el respaldo."""
+    pagina = c.get("/traza/demo").text
+    assert 'id="ir-primera"' in pagina and 'id="compartir"' in pagina
+    assert pagina.index('id="ir-primera"') < pagina.index('id="pdf"')
+    assert "¿Mañana sin datos?" in pagina
+    js = c.get("/static/traza.js").text
+    assert "travelmode=transit" in js and "navigator.share" in js
+    portada = c.get("/").text
+    assert "Tu día en el celular" in portada and "¿Mañana sin datos?" in portada

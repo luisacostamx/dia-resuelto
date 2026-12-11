@@ -70,7 +70,12 @@
       <div class="sello no" id="sello-no"><span>✗</span>Plaza del Sol abre a las 10</div>
       <div class="sello si" id="sello-si"><span>✓</span>Todo cuadra</div>
       <div class="entregables" id="entregables">
-        <figure><img src="/static/portada/pdf-resumen.jpg" alt="" loading="lazy"><figcaption>PDF</figcaption></figure>
+        <figure class="mini-cel"><div class="cel">
+          <p class="cel-etiqueta">Sal de casa a las</p><p class="cel-hora">9:04 a. m.</p>
+          <span class="cel-boton">📍 Ir a la parada</span>
+          <div class="cel-tramo"><b>9:13</b> C123-V1 <span class="cel-link">Maps</span></div>
+          <div class="cel-tramo"><b>10:00</b> Cita <span class="cel-link">Maps</span></div>
+        </div><figcaption>Tu celular</figcaption></figure>
         <figure class="mini-cal"><div><b>9:04</b> 🚌 C123-V1 → Hospital Civil</div><div class="ok"><b>10:00</b> Cita en el Hospital Civil</div><div><b>10:49</b> 🚶 A pie → Mercado</div><figcaption>Calendario</figcaption></figure>
         <figure><img src="/static/portada/deska.jpg" alt="" loading="lazy"><figcaption>Deska</figcaption></figure>
       </div>
@@ -93,9 +98,9 @@
     <article class="escena"><div class="vidrio"><p class="escena-hora">La noche anterior</p><h3>✍️ Le escribes como a alguien</h3><p>Sin formularios. La IA entiende tus 3 vueltas, cuál tiene hora fija y qué vas a necesitar llevar.</p></div></article>
     <article class="escena"><div class="vidrio"><p class="escena-hora">En segundos</p><h3>📍 Ubica tus lugares y propone un orden</h3><p>Encuentra cada lugar, revisa el clima de mañana y mide los tiempos en camión, Mi Macro y Tren Ligero con los horarios oficiales de SETRAN.</p></div></article>
     <article class="escena"><div class="vidrio"><p class="escena-hora">Antes de dártelo</p><h3>🛑 Lo revisa… y lo corrige solo</h3><p>«Plaza del Sol abre a las 10 y llegarías antes.» Un agente verificador regresa el plan, se reacomoda con los lentes al final y ahora sí cuadra: llegas 11 min antes a tu cita.</p></div></article>
-    <article class="escena"><div class="vidrio"><p class="escena-hora">29.7 segundos después</p><h3>📦 Tu día, listo</h3><p>Un PDF con mapa y QR por tramo, tus salidas en el calendario y la cuenta regresiva en Deska. Ya puedes dormir.</p></div></article>
+    <article class="escena"><div class="vidrio"><p class="escena-hora">29.7 segundos después</p><h3>📲 Tu día, listo en tu celular</h3><p>Cada parada a un toque en Google Maps, tus salidas en el calendario y la cuenta regresiva en Deska. Y si mañana no vas a tener datos, también te lo llevas en PDF.</p></div></article>
 
-    <article class="escena"><div class="vidrio"><p class="escena-hora">9:04 → 9:13 a. m.</p><h3>🚶 Sales de casa</h3><p>Deska ya te avisó. El QR de tu PDF te lleva caminando 622 metros hasta la parada exacta.</p></div></article>
+    <article class="escena"><div class="vidrio"><p class="escena-hora">9:04 → 9:13 a. m.</p><h3>🚶 Sales de casa</h3><p>Deska ya te avisó. Tocas «Ir a la parada» y Google Maps te lleva caminando 622 metros hasta el punto exacto.</p></div></article>
     <article class="escena"><div class="vidrio"><p class="escena-hora">9:13 → 9:48</p><h3><span class="chip-ruta" style="--c:#05820f">C123-V1</span> y <span class="chip-ruta" style="--c:#4C8D2B">C21</span></h3><p>Tu calendario te dijo en qué parada subir. Un solo transbordo y llegas al Hospital Civil con 11 minutos de margen.</p></div></article>
     <article class="escena"><div class="vidrio"><p class="escena-hora">10:49 → 11:12</p><h3>🚶 Del hospital al mercado, a pie</h3><p>1.8 km por el Centro: para este tramo no hace falta camión. Media hora para la fruta en San Juan de Dios.</p></div></article>
     <article class="escena"><div class="vidrio"><p class="escena-hora">11:44 → 12:43</p><h3>👓 De regreso, por tus lentes</h3><p>C123-V1 hasta Plaza del Sol, ya abierta. Justo lo que corrigió el verificador.</p></div></article>
@@ -113,8 +118,17 @@
     <h2 id="t-objetos">Tres formas de no perderte mañana</h2>
     <div class="objetos">
       <figure class="objeto">
-        <div class="marco"><img src="/static/portada/pdf-resumen.jpg" alt="Primera página del PDF: sal de casa a las 9:04, resumen del día y línea de tiempo" width="510" height="660" loading="lazy"></div>
-        <figcaption><strong>Tu día en PDF</strong>Resumen, mapa de cada tramo y un QR que te lleva caminando a la parada exacta.</figcaption>
+        <div class="marco celular" role="img" aria-label="Tu día en el celular: sal de casa a las 9:04, botón Ir a la parada Plaza del Sol, cada tramo con enlace a Google Maps y botón para compartir">
+          <p class="cel-etiqueta">Sal de casa a las</p>
+          <p class="cel-hora">9:04 a. m.</p>
+          <span class="cel-boton">📍 Ir a la parada Plaza del Sol</span>
+          <p class="cel-detalle">Caminas 9 min y tomas la C123-V1 a las 9:13 a. m.</p>
+          <div class="cel-tramo"><b>9:13</b><span class="chip-ruta" style="--c:#05820f">C123-V1</span> → Hospital Civil<span class="cel-link">🗺️ Ver en Maps</span></div>
+          <div class="cel-tramo"><b>10:00</b>Cita · Hospital Civil<span class="cel-link">📍 Abrir</span></div>
+          <div class="cel-tramo"><b>10:49</b>🚶 Al Mercado Libertad<span class="cel-link">🗺️ Ver en Maps</span></div>
+          <span class="cel-compartir">📤 Compartir mi día</span>
+        </div>
+        <figcaption><strong>Tu día en el celular</strong>Un botón te lleva a tu parada en Google Maps, cada tramo y cada lugar se abren con un toque, y lo compartes por WhatsApp.</figcaption>
       </figure>
       <figure class="objeto">
         <div class="marco calendario" role="img" aria-label="Eventos en el calendario: 9:04 C123-V1 al Hospital Civil, 10:00 cita, 10:49 a pie al Mercado Libertad, 11:12 comprar fruta, 11:44 C123-V1 a Plaza del Sol">
@@ -125,12 +139,16 @@
           <div class="cal-evento cal-cita"><span>11:12</span>Comprar fruta<small>Mercado Libertad</small></div>
           <div class="cal-evento"><span>11:44</span>🚌 C123-V1 → Plaza del Sol</div>
         </div>
-        <figcaption><strong>En tu calendario</strong>Un evento por salida en Google Calendar o en .ics, con la parada y la alarma para salir.</figcaption>
+        <figcaption><strong>En tu calendario</strong>Un evento por salida en Google Calendar: te avisa a tiempo y el aviso trae el link a la parada en Maps.</figcaption>
       </figure>
       <figure class="objeto">
         <div class="marco"><img src="/static/portada/deska.jpg" alt="Panel Mi día en Deska con la cuenta regresiva: sales 9:04 a. m., en 13 h 27 min" width="604" height="980" loading="lazy"></div>
         <figcaption><strong>Cuenta regresiva en Deska</strong>El panel Mi día te dice cuánto falta para salir, y cualquier agente puede leerlo o guardarle un plan.</figcaption>
       </figure>
+    </div>
+    <div class="sin-datos-portada">
+      <img src="/static/portada/pdf-resumen.jpg" alt="Primera página del PDF del día" width="510" height="660" loading="lazy">
+      <p><strong>📴 ¿Mañana sin datos?</strong> Guarda tu día en PDF: resumen, mapa de cada tramo y un QR por parada. Funciona impreso o sin internet.</p>
     </div>
   </section>
 
@@ -206,8 +224,8 @@
 
 <a class="cta-fija solo-portada" id="cta-fija" href="#herramienta">Resolver mi día</a>
 
-<script src="/static/inicio.js?v=20261211b"></script>
-<script src="/static/portada.js?v=20261211b" defer></script>
-<script src="/static/recorrido.js?v=20261211b" defer></script>
+<script src="/static/inicio.js?v=20261211c"></script>
+<script src="/static/portada.js?v=20261211c" defer></script>
+<script src="/static/recorrido.js?v=20261211c" defer></script>
 </body>
 </html>

@@ -162,7 +162,7 @@
     { seg: [28.6, 29.7], modo: "📦 Listo" },
   ];
   const DIA = [
-    { t: [544.65, 553.62], tramos: [0], modo: "🚶 A pie", aviso: "<b>🔔 Deska · Mi día</b>Sales 9:04 a. m. · en 13 h 27 min" },
+    { t: [544.65, 553.62], tramos: [0], modo: "🚶 A pie", aviso: "<b>📍 Google Maps · caminando</b>A la parada Plaza del Sol · 9 min" },
     { t: [553.62, 588.85], tramos: [1, 2, 3], modo: "🚌 C123-V1 · C21", aviso: "<b>📅 Calendario · 9:04</b>🚌 C123-V1 → Hospital Civil · Sube en Plaza del Sol" },
     { t: [649.0, 672.03], tramos: [4], modo: "🚶 A pie" },
     { t: [704.38, 743.47], tramos: [5, 6, 7], modo: "🚌 C123-V1" },

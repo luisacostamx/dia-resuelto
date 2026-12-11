@@ -19,18 +19,19 @@
     <div class="tarjeta hero">
       <div class="etiqueta">Sal de casa a las</div>
       <div class="hora" id="sale"></div>
+      <a class="boton ir-ya" id="ir-primera" target="_blank" rel="noopener">📍 Ir a mi primera parada</a>
+      <p class="ir-detalle" id="ir-detalle"></p>
       <div class="datos" id="datos"></div>
       <ul class="avisos" id="avisos"></ul>
     </div>
+    <button type="button" class="boton secundario chico" id="compartir">📤 Compartir mi día</button>
 
-    <a class="boton" id="pdf" download="mi-dia.pdf">📄 Descargar mi día en PDF</a>
-
-    <h2>📅 Agregar a Google Calendar</h2>
-    <p class="sub" style="font-size:16px">Toca cada salida y luego «Guardar». Así te avisa a tiempo.</p>
+    <h2>📅 Que tu calendario te avise</h2>
+    <p class="sub" style="font-size:16px">Toca cada salida y luego «Guardar». El aviso llega a tiempo y trae el link a la parada en Google Maps.</p>
     <ul class="calendario" id="calendario"></ul>
-    <a class="boton secundario chico" id="ics" download="mi-dia.ics">Todo el día al calendario del celular (.ics)</a>
 
-    <h2>Tu día</h2>
+    <h2>Tu día, paso a paso</h2>
+    <p class="sub" style="font-size:16px">Cada parada y cada lugar se abre en Google Maps con un toque.</p>
     <div class="tarjeta"><ol class="linea-tiempo" id="linea"></ol></div>
 
     <div id="llevar-caja" hidden>
@@ -43,11 +44,18 @@
       <div class="tarjeta" id="planb"></div>
     </div>
 
+    <div class="tarjeta sin-datos">
+      <h2>📴 ¿Mañana sin datos?</h2>
+      <p class="sub">Guarda tu día por si te quedas sin internet: el PDF trae el mapa de cada tramo y un QR por parada, y el .ics pone todas tus salidas en el calendario del celular.</p>
+      <a class="boton secundario chico" id="pdf" download="mi-dia.pdf">📄 Guardar mi día en PDF</a>
+      <a class="boton secundario chico" id="ics" download="mi-dia.ics">📅 Todo al calendario del celular (.ics)</a>
+    </div>
+
     <p class="fuentes" id="fuentes"></p>
     <a class="boton secundario" href="/">Planear otro día</a>
   </section>
 </main>
 <script>window.PLAN_ID = {{ id|tojson }};</script>
-<script src="/static/traza.js"></script>
+<script src="/static/traza.js?v=20261211c"></script>
 </body>
 </html>
