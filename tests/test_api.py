@@ -6,7 +6,10 @@ from app.main import app
 def test_api(tmp_path, monkeypatch):
     import app.main as m
 
-    def fake(mensaje, al_evento=None):
+    recibido = {}
+
+    def fake(mensaje, al_evento=None, origen=None):
+        recibido["origen"] = origen
 
         from app.plan import cargar_plan_demo
         from app.salida.ics import generar_ics
@@ -24,7 +27,7 @@ def test_api(tmp_path, monkeypatch):
 
     monkeypatch.setattr(m, "planear", fake)
     c = TestClient(app)
-    r = c.post("/api/planear", json={"mensaje": "hola"})
+    r = c.post("/api/planear", json={"mensaje": "hola", "origen": "Av. Patria 1000"})
     id_ = r.json()["id"]
     import time
 
@@ -34,6 +37,7 @@ def test_api(tmp_path, monkeypatch):
             break
         time.sleep(0.01)
     assert data["estado"] == "listo"
+    assert recibido["origen"] == "Av. Patria 1000"
     assert data["eventos"][0]["nota"] == "Encontré UNIAT"
     for n in ("plan.json", "dia.pdf", "dia.ics"):
         assert c.get(f"/api/planes/{id_}/{n}").status_code == 200
