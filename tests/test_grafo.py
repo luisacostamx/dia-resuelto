@@ -17,6 +17,7 @@ def test_grafo_completo_demo():
     )
     names = [n for u in updates for n in u]
     assert names.count("ubicar") == len(p.tareas) + 1  # + origen
+    assert "cercanos" in names
     assert "armar" in names
     plan_armado = next(u["armar"]["plan"] for u in updates if "armar" in u)
     assert isinstance(plan_armado, Plan)

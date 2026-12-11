@@ -29,10 +29,15 @@ class Solicitud(BaseModel):
 def _ejecutar(id_, mensaje):
     try:
 
-        def evento(n, r, d):
+        def evento(n, r, d, nota=""):
             with lock:
                 trabajos[id_]["eventos"].append(
-                    {"nodo": n, "resumen": r, "duracion_s": round(d, 3)}
+                    {
+                        "nodo": n,
+                        "resumen": r,
+                        "duracion_s": round(d, 3),
+                        "nota": nota,
+                    }
                 )
 
         _, carpeta = planear(mensaje, evento)

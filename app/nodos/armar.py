@@ -5,9 +5,11 @@ from datetime import datetime
 from app.plan import (
     Fuente,
     Plan,
+    PlanB,
     Resumen,
     Verificacion,
 )
+from app.textos import humanizar
 
 
 def _valor(objeto, nombre, predeterminado=None):
@@ -87,8 +89,17 @@ def nodo(estado: dict) -> dict:
         verificacion = Verificacion.model_validate(verificacion)
     supuestos = []
     for supuesto in estado.get("supuestos", []):
-        if supuesto not in supuestos:
-            supuestos.append(supuesto)
+        texto = humanizar(supuesto, tareas)
+        if texto not in supuestos:
+            supuestos.append(texto)
+    avisos = [humanizar(aviso, tareas) for aviso in estado.get("avisos", [])]
+    plan_b = [
+        PlanB(
+            si=humanizar(_valor(item, "si", ""), tareas),
+            entonces=humanizar(_valor(item, "entonces", ""), tareas),
+        )
+        for item in estado.get("plan_b", [])
+    ]
     fuentes = [
         Fuente(
             dato="rutas y horarios",
@@ -111,11 +122,11 @@ def nodo(estado: dict) -> dict:
         tareas=tareas,
         itinerario=itinerario,
         clima=estado["clima"],
-        avisos=estado["avisos"],
+        avisos=avisos,
         resumen=_resumen(itinerario),
         verificacion=verificacion,
-        plan_b=estado["plan_b"],
+        plan_b=plan_b,
         supuestos=supuestos,
         fuentes=fuentes,
     )
-    return {"plan": plan}
+    return {"plan": plan, "notas": ["Listo: tu PDF y tu calendario"]}

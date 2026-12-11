@@ -24,3 +24,4 @@ def test_verificar_marca_lugar_supuesto(monkeypatch):
     salida = nodo({"tareas": [tarea], "itinerario": [], "intentos": 0})
     assert salida["verificacion"].ok is False
     assert salida["verificacion"].problemas[0].tipo == "lugar_no_encontrado"
+    assert salida["notas"] == ["Me falta la dirección de UNIAT"]

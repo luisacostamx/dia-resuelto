@@ -68,7 +68,8 @@ def _minuto_siguiente(momento: datetime) -> datetime:
 def nodo(estado) -> dict:
     """Calcula el itinerario real alternando tramos y paradas."""
     if modo_demo():
-        return {"itinerario": cargar_plan_demo().itinerario, "supuestos": []}
+        itinerario = cargar_plan_demo().itinerario
+        return {"itinerario": itinerario, "supuestos": [], "notas": [_nota(itinerario)]}
 
     zona = ZoneInfo(ZONA_HORARIA)
     reloj = datetime.fromisoformat(f"{estado['fecha']}T{estado['hora_salida']}:00").replace(
@@ -132,4 +133,28 @@ def nodo(estado) -> dict:
     if estado.get("regresa_a_origen"):
         regreso = _tramo(actual, lugares["origen"], reloj, supuestos)
         itinerario.append(regreso)
-    return {"itinerario": itinerario, "supuestos": supuestos}
+    return {
+        "itinerario": itinerario,
+        "supuestos": supuestos,
+        "notas": [_nota(itinerario)],
+    }
+
+
+def _nota(itinerario) -> str:
+    """Resume la primera salida y las rutas de transporte usadas."""
+    primer_tramo = next(
+        (elemento for elemento in itinerario if elemento.tipo == "tramo"), None
+    )
+    if primer_tramo is None:
+        return "No se encontró una salida para el itinerario"
+    rutas = []
+    for elemento in itinerario:
+        if elemento.tipo != "tramo":
+            continue
+        for paso in elemento.pasos:
+            if paso.ruta and paso.ruta.nombre not in rutas:
+                rutas.append(paso.ruta.nombre)
+    hora = datetime.fromisoformat(primer_tramo.sale).strftime("%H:%M")
+    if rutas:
+        return f"Sales a las {hora}: " + " y luego ".join(rutas)
+    return f"Sales a las {hora}"

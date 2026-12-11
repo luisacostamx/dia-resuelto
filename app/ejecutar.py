@@ -1,5 +1,6 @@
 """Ejecución y persistencia de artefactos del plan."""
 
+import inspect
 import time
 import uuid
 from pathlib import Path
@@ -25,7 +26,21 @@ def planear(mensaje: str, al_evento=None) -> tuple[Plan, Path]:
             if nodo == "armar" and isinstance(salida, dict):
                 plan_final = salida.get("plan")
             if al_evento:
-                al_evento(nodo, str(salida)[:180], ahora - inicio)
+                nota = " ".join(salida.get("notas", [])) if isinstance(salida, dict) else ""
+                try:
+                    parametros = inspect.signature(al_evento).parameters.values()
+                    acepta_nota = any(
+                        parametro.name == "nota"
+                        or parametro.kind == inspect.Parameter.VAR_KEYWORD
+                        for parametro in parametros
+                    )
+                except (TypeError, ValueError):
+                    acepta_nota = False
+                argumentos = (nodo, str(salida)[:180], ahora - inicio)
+                if acepta_nota:
+                    al_evento(*argumentos, nota=nota)
+                else:
+                    al_evento(*argumentos)
         inicio = ahora
     plan = plan_final or p.model_copy(update={"mensaje_original": mensaje})
     carpeta = ROOT / "salidas" / uuid.uuid4().hex[:12]
