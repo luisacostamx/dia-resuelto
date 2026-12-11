@@ -22,25 +22,15 @@ def _nota(estado, problemas, tareas) -> str:
         return f"Ojo: {tarde.detalle}, lo regreso al Planificador"
     fija = next((t for t in tareas.values() if t.tipo == "fija" and t.hora_fija), None)
     if fija:
-        llegada = next(
+        # La parada de una cita empieza a la hora de la cita; el margen real lo trae margen_min.
+        minutos = next(
             (
-                elemento.llegada
+                elemento.margen_min
                 for elemento in estado.get("itinerario", [])
                 if elemento.tipo == "parada" and elemento.tarea_id == fija.id
             ),
-            None,
+            0,
         )
-        minutos = 0
-        if llegada:
-            minutos = max(
-                0,
-                int(
-                    (
-                        datetime.fromisoformat(fija.hora_fija) - datetime.fromisoformat(llegada)
-                    ).total_seconds()
-                    // 60
-                ),
-            )
         return f"Todo cuadra: llegas {minutos} min antes a tu cita en {fija.lugar.nombre}"
     return "Todo cuadra con tus vueltas"
 

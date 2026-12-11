@@ -9,8 +9,8 @@ from pydantic import BaseModel, ConfigDict
 
 from app import config
 from app.llm import llamar_estructurado
-from app.textos import humanizar
 from app.plan import PlanB, Tarea, cargar_plan_demo
+from app.textos import humanizar
 
 
 class RespuestaPlanB(BaseModel):
@@ -212,6 +212,13 @@ def nodo(estado: dict) -> dict:
         hora_salida = _hora_inicio(orden, tareas, matriz, zona_hora, fecha)
         factible, costo, retraso, llegadas = _evaluar(orden, tareas, matriz, hora_salida)
         candidatos.append((factible, costo, retraso, orden, llegadas, hora_salida))
+    sin_alternativa = False
+    if not candidatos and orden_anterior:
+        # Las condiciones (citas, «después de») solo permiten el orden anterior: se conserva.
+        sin_alternativa = True
+        hora_salida = _hora_inicio(orden_anterior, tareas, matriz, zona_hora, fecha)
+        factible, costo, retraso, llegadas = _evaluar(orden_anterior, tareas, matriz, hora_salida)
+        candidatos.append((factible, costo, retraso, orden_anterior, llegadas, hora_salida))
     if not candidatos:
         hora_salida = _hora_inicio([], tareas, matriz, zona_hora, fecha)
         candidatos.append((True, 0, 0, [], {}, hora_salida))
@@ -311,5 +318,7 @@ def nodo(estado: dict) -> dict:
     notas = [f"Orden: {nombres_orden}"] if orden else []
     if orden_anterior and orden != orden_anterior:
         notas.append("Probé otro orden porque el anterior presentó un problema.")
+    if sin_alternativa:
+        notas.append("No hay otro orden que respete tus citas y lo que va después de qué.")
     supuestos = [humanizar(texto, list(tareas.values())) for texto in supuestos]
     return {"orden": orden, "plan_b": plan_b, "supuestos": supuestos, "notas": notas}

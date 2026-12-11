@@ -5,10 +5,10 @@ from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 from app import config
-from app.textos import humanizar
 from app.grafo.tipos import Interpretacion, Pendiente
 from app.llm import llamar_estructurado
 from app.plan import cargar_plan_demo
+from app.textos import humanizar
 
 SYSTEM = """Interpreta vueltas para mañana en la ZMG. Devuelve JSON según el esquema.
 Usa fecha indicada o mañana; hora_salida=null si no se dijo. Regresa al origen solo
@@ -360,7 +360,9 @@ def nodo(estado: dict) -> dict:
     datos = interpretacion.model_dump(exclude={"pendientes"})
     # Los supuestos los escribe la IA y a veces cita ids («después de t1»): se humanizan aquí,
     # en el origen, para que ni las notas ni la pantalla los muestren.
-    datos["supuestos"] = [humanizar(texto, interpretacion.pendientes) for texto in datos["supuestos"]]
+    datos["supuestos"] = [
+        humanizar(texto, interpretacion.pendientes) for texto in datos["supuestos"]
+    ]
     datos["notas"] = [
         f"Entendí {len(interpretacion.pendientes)} vueltas: "
         + ", ".join(
