@@ -27,16 +27,31 @@ def test_coincide_numero():
 
 
 def _envio(texto, ident="t1"):
-    return {"id": ident, "texto": texto, "nombre": texto, "categoria": "salud",
-            "generico": False, "fecha": "2026-12-11"}
+    return {
+        "id": ident,
+        "texto": texto,
+        "nombre": texto,
+        "categoria": "salud",
+        "generico": False,
+        "fecha": "2026-12-11",
+    }
 
 
 def test_ubicar_descarta_otro_numero(monkeypatch):
     monkeypatch.delenv("GOOGLE_MAPS_API_KEY", raising=False)
     monkeypatch.setenv("MODO_DEMO", "0")
-    monkeypatch.setattr(ubicar, "buscar", lambda consulta, **_: [
-        {"nombre": "Clinica 34 del IMSS", "direccion": "Av. Legazpi", "lat": 20.6, "lon": -103.3}
-    ])
+    monkeypatch.setattr(
+        ubicar,
+        "buscar",
+        lambda consulta, **_: [
+            {
+                "nombre": "Clinica 34 del IMSS",
+                "direccion": "Av. Legazpi",
+                "lat": 20.6,
+                "lon": -103.3,
+            }
+        ],
+    )
     salida = ubicar.nodo(_envio("clínica 46 del IMSS"))
     assert salida["lugares"]["t1"].fuente == "supuesto"
     assert "necesito su dirección" in salida["supuestos"][0]
@@ -55,8 +70,14 @@ def test_origen_casa_no_se_busca(monkeypatch):
 
 
 def test_repartir_usa_origen_guardado():
-    envios = _repartir({"origen_texto": "mi casa", "origen_guardado": "Av. Patria 1000, Zapopan",
-                        "pendientes": [], "fecha": "2026-12-11"})
+    envios = _repartir(
+        {
+            "origen_texto": "mi casa",
+            "origen_guardado": "Av. Patria 1000, Zapopan",
+            "pendientes": [],
+            "fecha": "2026-12-11",
+        }
+    )
     origen = next(e for e in envios if e.node == "ubicar" and e.arg["id"] == "origen")
     assert origen.arg["texto"] == "Av. Patria 1000, Zapopan"
     assert origen.arg["nombre"] == "mi casa"

@@ -4,7 +4,6 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import RetryPolicy, Send
 
 from app.grafo.estado import Estado
-from app.textos import es_casa
 from app.llm import LimiteLLM
 from app.nodos import (
     armar,
@@ -17,6 +16,7 @@ from app.nodos import (
     ubicar,
     verificar,
 )
+from app.textos import es_casa
 
 
 def _repartir(estado: Estado):

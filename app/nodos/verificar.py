@@ -3,8 +3,8 @@
 from datetime import datetime, timedelta
 
 from app.config import modo_demo
-from app.textos import es_casa
 from app.plan import Problema, Verificacion, cargar_plan_demo
+from app.textos import es_casa
 
 
 def _nota(estado, problemas, tareas) -> str:
