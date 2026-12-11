@@ -24,3 +24,11 @@ Funciona sin internet: todo se guarda en el panel.
 | `siguiente_salida` | lectura | A qué hora salir, cuánto falta, qué ruta y dónde subirse |
 
 Ejemplo: «¿A qué hora salgo mañana?» → el agente llama `mi_dia__siguiente_salida`.
+
+## Capturas
+
+Probado en Deska 2.10.0 (Mac).
+
+| El panel con la cuenta regresiva | Un agente (Claude Code) guarda el día con `guardar_plan` y lo lee con `siguiente_salida` |
+|---|---|
+| ![Mi día: cuenta regresiva a la siguiente salida](screenshots/01-cuenta-regresiva.jpg) | ![Claude Code usando las acciones de Mi día](screenshots/02-agente-guarda-plan.jpg) |
