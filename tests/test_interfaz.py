@@ -74,7 +74,7 @@ def test_recorrido_y_tema():
     assert {t["modo"] for t in viaje["tramos"]} == {"caminar", "camion"}
     assert all(t["d"].startswith("M") for t in viaje["tramos"])
     assert "OpenStreetMap" in viaje["creditos"]
-    assert "Verificador" in pagina and "Armador" in pagina
+    assert "verificador" in pagina and "Tu día, listo" in pagina
     assert viaje["mensaje"].startswith("Mañana")
     assert c.get("/static/portada/qr-app.svg").status_code == 200
     for js in ("recorrido.js", "tema.js", "portada.js"):

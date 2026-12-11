@@ -156,33 +156,21 @@
   // ---------- escenas ----------
   // Agentes (0–10): segundos reales de la corrida de la demo. Día (11–20): minutos del día.
   const AGENTES = [
-    { seg: [0, 0], modo: "✍️ Tu mensaje" },
-    { seg: [0, 4.1], modo: "🧠 Intérprete" },
-    { seg: [4.1, 4.7], modo: "☀️ Clima" },
-    { seg: [4.7, 10.2], modo: "📍 Ubicador" },
-    { seg: [10.2, 10.3], modo: "🔎 Buscador" },
-    { seg: [10.3, 12.6], modo: "🧮 Matriz" },
-    { seg: [12.6, 21.2], modo: "🗺️ Planificador" },
-    { seg: [21.2, 21.6], modo: "🛑 Verificador" },
-    { seg: [21.6, 28.3], modo: "🔁 Vuelta 2" },
-    { seg: [28.3, 28.6], modo: "✅ Verificador" },
-    { seg: [28.6, 29.7], modo: "📦 Armador" },
+    { seg: [0, 4.1], modo: "✍️ Tu mensaje" },
+    { seg: [4.1, 21.2], modo: "📍 Ubicar y planear" },
+    { seg: [21.2, 28.6], modo: "🛑 Verificador" },
+    { seg: [28.6, 29.7], modo: "📦 Listo" },
   ];
   const DIA = [
-    { t: [544.65, 544.65], tramos: [], lugar: 0, modo: "🏠 En casa", aviso: "<b>🔔 Deska · Mi día</b>Sales 9:04 a. m. · en 13 h 27 min" },
-    { t: [544.65, 553.62], tramos: [0], modo: "🚶 A pie", aviso: "<b>📄 Tu PDF · QR del tramo</b>Cómo llegar caminando a la parada Plaza del Sol" },
-    { t: [553.62, 574.08], tramos: [1], modo: "🚌 C123-V1", aviso: "<b>📅 Calendario · 9:04</b>🚌 C123-V1 → Hospital Civil · Sube en Plaza del Sol" },
-    { t: [577.0, 588.85], tramos: [2, 3], modo: "🚌 C21" },
-    { t: [588.85, 648.85], tramos: [], lugar: 1, modo: "🏥 En tu cita" },
+    { t: [544.65, 553.62], tramos: [0], modo: "🚶 A pie", aviso: "<b>🔔 Deska · Mi día</b>Sales 9:04 a. m. · en 13 h 27 min" },
+    { t: [553.62, 588.85], tramos: [1, 2, 3], modo: "🚌 C123-V1 · C21", aviso: "<b>📅 Calendario · 9:04</b>🚌 C123-V1 → Hospital Civil · Sube en Plaza del Sol" },
     { t: [649.0, 672.03], tramos: [4], modo: "🚶 A pie" },
-    { t: [672.03, 702.03], tramos: [], lugar: 3, modo: "🛒 En el mercado" },
     { t: [704.38, 743.47], tramos: [5, 6, 7], modo: "🚌 C123-V1" },
-    { t: [743.47, 763.47], tramos: [], lugar: 2, modo: "👓 Plaza del Sol" },
     { t: [764.0, 777.75], tramos: [8], modo: "🏠 De vuelta", final: true },
   ];
   const NA = AGENTES.length;
   const INICIO = 544.65, FIN = 777.75, TOTAL_S = 29.7;
-  const VISITA = { 0: 0, 4: 1, 6: 3, 8: 2 };
+  const VISITA = { 0: 0, 2: 1, 3: 3, 4: 2 };
 
   // ---------- cámara ----------
   const todo = holgura(cajaDe(tramos.map((t) => t.linea)), 1.15, 200);
@@ -190,8 +178,7 @@
   const pins = holgura({ x: Math.min(...L.map((p) => p[0])), y: Math.min(...L.map((p) => p[1])), w: 0, h: 0 }, 1, 0);
   pins.w = Math.max(...L.map((p) => p[0])) - pins.x; pins.h = Math.max(...L.map((p) => p[1])) - pins.y;
   const lugaresFoco = holgura(pins, 1.3, 220);
-  const focosAgentes = [ciudad, ciudad, ciudad, lugaresFoco, lugaresFoco, lugaresFoco, lugaresFoco,
-    alrededor(L[2], 170), lugaresFoco, lugaresFoco, lugaresFoco];
+  const focosAgentes = [ciudad, lugaresFoco, lugaresFoco, lugaresFoco];
   const focosDia = DIA.map((e) =>
     e.final ? todo
       : e.tramos.length ? holgura(cajaDe(e.tramos.map((i) => tramos[i].linea)), 1.35, 220)
@@ -250,40 +237,42 @@
     svg.setAttribute("viewBox", mezclar(vista(svg, anterior, z), vista(svg, actual, z), reducido ? 1 : suave(limitar(p / 0.55))).join(" "));
 
     // ---- agentes ----
-    mostrar(burbuja, ventana(-0.3, 2.7));
-    burbujaTexto.textContent = MENSAJE.slice(0, Math.round(MENSAJE.length * limitar(g / 0.7)));
-    burbujaTexto.classList.toggle("escribiendo", g > 0 && g < 0.7);
-    chips.forEach((c, i) => mostrar(c, ventana(1 + i * 0.15, 2.7)));
-    clima.style.opacity = limitar((g - 2) / 0.3).toFixed(3);
+    // 0 mensaje · 1 lugares, tiempos y primer orden · 2 el Verificador lo regresa y se corrige · 3 entrega
+    mostrar(burbuja, ventana(-0.3, 0.95));
+    burbujaTexto.textContent = MENSAJE.slice(0, Math.round(MENSAJE.length * limitar(g / 0.45)));
+    burbujaTexto.classList.toggle("escribiendo", g > 0 && g < 0.45);
+    chips.forEach((c, i) => mostrar(c, ventana(0.4 + i * 0.12, 0.95)));
+    clima.style.opacity = limitar((g - 1) / 0.3).toFixed(3);
     lugares.forEach(({ g: gr }, i) => {
-      gr.style.opacity = (j >= NA ? 1 : limitar((g - 3 - i * 0.18) / 0.18)).toFixed(3);
+      gr.style.opacity = (j >= NA ? 1 : limitar((g - 1 - i * 0.08) / 0.12)).toFixed(3);
     });
     radar.forEach((r) => {
-      const k = limitar(g - 4);
-      r.setAttribute("r", (8 + 70 * k).toFixed(1));
-      r.style.opacity = (ventana(4, 4.9) * (1 - k * 0.7)).toFixed(3);
+      const k = limitar((g - 1.15) / 0.35);
+      r.setAttribute("r", (8 + 60 * k).toFixed(1));
+      r.style.opacity = (ventana(1.1, 1.5) * (1 - k * 0.7)).toFixed(3);
     });
     const revelar = (lista, desde, dur) => lista.forEach(({ p: pa, largo }, i) => {
-      const k = limitar((g - desde - i * (dur / lista.length) * 0.6) / (dur / lista.length + 0.1));
+      const k = limitar((g - desde - i * (dur / lista.length) * 0.6) / (dur / lista.length + 0.05));
       pa.style.strokeDashoffset = (largo * (1 - k)).toFixed(1);
     });
-    revelar(matriz, 5, 0.6);
-    gMatriz.style.opacity = (1 - limitar((g - 6) / 0.4)).toFixed(3);
-    revelar(v1, 6, 0.6);
-    gV1.style.opacity = ventana(6, 8).toFixed(3);
-    gV1.classList.toggle("error", g >= 7 && g < 8);
-    revelar(v2, 8, 0.5);
-    gV2.style.opacity = ventana(8, 10.7).toFixed(3);
-    gFantasma.style.opacity = (g < NA ? 0.35 * limitar((g - 8.4) / 0.4) : 0.07).toFixed(3);
-    lugares[2].g.classList.toggle("error", g >= 7 && g < 8);
+    revelar(matriz, 1.3, 0.25);
+    gMatriz.style.opacity = (1 - limitar((g - 1.55) / 0.15)).toFixed(3);
+    revelar(v1, 1.55, 0.3);
+    gV1.style.opacity = ventana(1.55, 2.4).toFixed(3);
+    const error = g >= 2 && g < 2.45;
+    gV1.classList.toggle("error", error);
+    lugares[2].g.classList.toggle("error", error);
+    revelar(v2, 2.45, 0.25);
+    gV2.style.opacity = ventana(2.45, 3.7).toFixed(3);
+    gFantasma.style.opacity = (g < NA ? 0.35 * limitar((g - 2.6) / 0.3) : 0.07).toFixed(3);
     lugares.forEach(({ num }, i) => {
-      const n = g >= 6 && g < 8 ? ORDEN_V1[i] : g >= 8 && g < NA ? ORDEN_V2[i] : null;
+      const n = g >= 1.55 && g < 2.45 ? ORDEN_V1[i] : g >= 2.45 && g < NA ? ORDEN_V2[i] : null;
       num.textContent = n || "";
     });
-    lugares.forEach(({ g: gr }) => gr.classList.toggle("numerado", g >= 6 && g < NA));
-    mostrar(selloNo, ventana(7, 8), 20);
-    mostrar(selloSi, ventana(9, 10), 20);
-    mostrar(entregables, ventana(10, 11), 30);
+    lugares.forEach(({ g: gr }) => gr.classList.toggle("numerado", g >= 1.55 && g < NA));
+    mostrar(selloNo, ventana(2, 2.42), 20);
+    mostrar(selloSi, ventana(2.62, 3), 20);
+    mostrar(entregables, ventana(3, 4), 30);
 
     // ---- día ----
     const jd = j - NA;
@@ -300,7 +289,7 @@
         if (k === jd && d > 0) punta = t.linea.getPointAtLength(d);
       }
     });
-    const avisoHtml = jd >= 0 && jd < 3 ? DIA[jd].aviso : "";
+    const avisoHtml = jd >= 0 && DIA[jd].aviso ? DIA[jd].aviso : "";
     if (avisoHtml && avisoHtml !== avisoActual) { aviso.innerHTML = avisoHtml; avisoActual = avisoHtml; }
     mostrar(aviso, avisoHtml ? limitar(pd / 0.3) : 0, -10);
 
