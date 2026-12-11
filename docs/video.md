@@ -1,0 +1,74 @@
+# Video de 2 minutos: guion
+
+Estructura recomendada por el hackatón: **0:00 quién y qué problema · 0:10 flujo de corrido en la URL pública · 1:10 los agentes por dentro · 1:35 un número medido y contra qué · 1:50 URL y repo en pantalla.**
+
+Grabación: sábado 9:00. Pantalla de iPhone (o Chrome en modo móvil) + Mac. Voz en off, sin cortes en el flujo principal.
+Pendientes antes de grabar: `{URL}` pública de Miguel, nombre final, y el número del bloque 1:35 (ver abajo).
+
+---
+
+## 0:00 – 0:10 · Para quién y qué problema (1 frase)
+
+**Pantalla:** el WhatsApp/nota con los pendientes de mañana; luego la pantalla de inicio de Día resuelto.
+
+> «Si mañana tienes que ir al hospital, al mercado y a recoger tus lentes sin carro, armar el día en camión en Guadalajara es un rompecabezas: Día resuelto te lo resuelve con un mensaje.»
+
+## 0:10 – 1:10 · El flujo principal, de corrido, en la URL pública
+
+Una sola toma continua, sin cortar (si algo falla se repite completa).
+
+| Tiempo | Pantalla | Voz |
+|---|---|---|
+| 0:10 | Compartir el mensaje desde Notas/WhatsApp → «Día resuelto» (share target), o pegarlo | «Escribo lo que tengo que hacer, como se lo diría a alguien.» |
+| 0:18 | Botón **Resolver mi día** → página de los agentes trabajando | «Ocho agentes se reparten el trabajo.» |
+| 0:30 | Resultado: **Sal de casa a las 9:04**, 47 min en camión, $28.50, 1 transbordo | «Me dice a qué hora salir, cuánto camino, cuánto gasto.» |
+| 0:40 | «Tu día»: C123-V1 en Plaza del Sol… y tocar **📍 Cómo llegar a la parada** (abre Google Maps caminando) | «Y no solo la calle: me lleva a la parada exacta.» |
+| 0:52 | Botón **Agregar a Google Calendar** (una salida) → evento lleno | «Cada salida va a mi calendario.» |
+| 0:58 | Abrir el **PDF**: resumen, mapa del tramo, QR de la parada | «Y el plan completo en PDF, con mapa y QR por parada, para imprimirlo o mandarlo.» |
+| 1:05 | Deska: panel **Mi día** con «Sales 9:04 a. m., en 13 h» | «En Deska, el panel me cuenta cuánto falta para salir.» |
+
+Mensaje de la demo (el de `ejemplos`/demo, ajustar si cambia):
+
+```
+Mañana salgo de Ciudad del Sol en Zapopan a las 8:30, sin carro. Tengo cita en el Hospital Civil Fray Antonio Alcalde a las 10, luego quiero recoger mis lentes en Plaza del Sol y comprar fruta en el Mercado de San Juan de Dios.
+```
+
+## 1:10 – 1:35 · Qué hacen los agentes por dentro
+
+**Pantalla:** `/traza/{id}` con las 8 tarjetas; acercamiento a «verificar ✗ → planificar vuelta 2 → verificar ✓». Corte rápido al diagrama de `docs/arquitectura.md`.
+
+> «Un agente entiende el mensaje, otro ubica cada lugar, otro consulta el clima. Con OpenTripPlanner y las rutas reales de SETRAN se arma la matriz de tiempos, se planifica el orden y se rutea cada tramo. Un verificador revisa horarios y citas; si algo no cuadra, regresa al planificador para una segunda vuelta. Al final, uno arma el PDF, el calendario y el panel. Y cualquier agente en Deska puede guardar y leer tu día con las acciones del panel.»
+
+## 1:35 – 1:50 · Un número que medimos y contra qué
+
+**Pantalla:** dos columnas grandes, número contra número.
+
+> «Planear este mismo día a mano con Google Maps nos tomó **{X} minutos** y **{N} búsquedas**; con Día resuelto, **{Y} segundos**.»
+
+Cómo medirlo (viernes, 15 min, cronómetro):
+1. Una persona que no conozca el proyecto planea el día del mensaje de la demo con Google Maps / Moovit hasta tener horas de salida para las 3 paradas. Anotar minutos y número de búsquedas.
+2. Correr el mismo mensaje en la URL pública 3 veces; anotar el tiempo de «Resolver» a «Sal de casa a las…» (promedio).
+3. Extra si da tiempo: cuántas veces el verificador corrigió un plan en N corridas (ej. «en 10 días de prueba, el verificador corrigió 3»).
+
+Solo poner números que de verdad midamos.
+
+## 1:50 – 2:00 · La URL y el repo en pantalla
+
+**Pantalla fija** (5–10 s, letras grandes, fondo naranja #E4572E):
+
+```
+Día resuelto
+{URL pública}
+github.com/{usuario}/dia-resuelto
+```
+
+> «Pruébalo en {URL}. El código está en GitHub.»
+
+---
+
+### Checklist de grabación
+- [ ] URL pública funcionando y el mensaje de la demo probado esa mañana
+- [ ] iPhone con la app instalada en inicio y modo no molestar
+- [ ] Panel Mi día en Deska con el plan de la demo guardado
+- [ ] Número del bloque 1:35 medido
+- [ ] Duración final ≤ 2:00 (cortar narración antes que el flujo)
