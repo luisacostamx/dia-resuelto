@@ -46,7 +46,7 @@ def test_interpretar_limita_a_seis_y_normaliza_ids(monkeypatch):
     )
     out = interpretar.nodo({"mensaje": "muchas vueltas"})
     assert [p.id for p in out["pendientes"]] == [f"t{i}" for i in range(1, 7)]
-    assert len(out["supuestos"]) == 7
+    assert len(out["supuestos"]) == 1  # solo el aviso de límite; renumerar es interno
 
 
 def test_interpretar_rechaza_hora_fija_invalida(monkeypatch):
