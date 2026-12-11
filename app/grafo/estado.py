@@ -26,7 +26,7 @@ def mezclar_diccionarios(izquierda: dict, derecha: dict) -> dict:
 class Estado(TypedDict, total=False):
     mensaje: str
     fecha: str
-    hora_salida: str
+    hora_salida: str | None  # None = la persona no lo dijo
     origen_texto: str
     regresa_a_origen: bool
     pendientes: list[Pendiente]

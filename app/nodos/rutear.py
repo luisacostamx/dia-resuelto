@@ -65,6 +65,22 @@ def _minuto_siguiente(momento: datetime) -> datetime:
     return momento
 
 
+def _reloj_inicial(estado, zona) -> datetime:
+    """Hora desde la que se puede salir.
+
+    Si la persona la dijo, esa. Si no y la primera vuelta del orden es una cita fija, desde
+    temprano: el tramo se pide «llegar antes de» y sale lo más tarde posible. Si no, 08:00.
+    """
+    fecha = estado["fecha"]
+    if estado.get("hora_salida"):
+        return datetime.fromisoformat(f"{fecha}T{estado['hora_salida']}:00").replace(tzinfo=zona)
+    tareas = {t.id: t for t in estado.get("tareas", [])}
+    orden = estado.get("orden", [])
+    primera = tareas.get(orden[0]) if orden else None
+    hora = "05:00" if primera is not None and primera.tipo == "fija" else "08:00"
+    return datetime.fromisoformat(f"{fecha}T{hora}:00").replace(tzinfo=zona)
+
+
 def nodo(estado) -> dict:
     """Calcula el itinerario real alternando tramos y paradas."""
     if modo_demo():
@@ -72,9 +88,7 @@ def nodo(estado) -> dict:
         return {"itinerario": itinerario, "supuestos": [], "notas": [_nota(itinerario)]}
 
     zona = ZoneInfo(ZONA_HORARIA)
-    reloj = datetime.fromisoformat(f"{estado['fecha']}T{estado['hora_salida']}:00").replace(
-        tzinfo=zona
-    )
+    reloj = _reloj_inicial(estado, zona)
     tareas = {t.id: t for t in estado.get("tareas", [])}
     lugares = estado.get("lugares", {})
     actual = lugares["origen"]
