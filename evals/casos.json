@@ -1,0 +1,102 @@
+[
+  {
+    "mensaje": "El viernes tengo que salir del Parque González Gallo para llegar al hackatón en UNIAT (Chimalhuacán 20, Ciudad del Sol, Zapopan) a la 1 de la tarde. Salgo del hackatón a las 6 y después tengo que ir al CEDI Patria (C. Volcán Jorullo 4654, Colli Urbano, 45070 Zapopan).",
+    "n_pendientes": 2,
+    "fijas": {"hackatón": "13:00"},
+    "orden_relativo": [["hackatón", "CEDI Patria"]],
+    "regresa": false,
+    "con_limite": [],
+    "genericos": [],
+    "no_encontrados_max": 2
+  },
+  {
+    "mensaje": "Mañana tengo cita en la clínica 46 del IMSS a las 10, luego recoger lentes en Plaza del Sol y antes de las 2 ir al tianguis de El Baratillo.",
+    "n_pendientes": 3,
+    "fijas": {"clínica 46": "10:00"},
+    "orden_relativo": [["clínica 46", "lentes"], ["lentes", "tianguis"]],
+    "regresa": false,
+    "con_limite": ["tianguis"],
+    "genericos": [],
+    "no_encontrados_max": 2
+  },
+  {
+    "mensaje": "Mañana salgo de Ciudad del Sol en Zapopan a las 8:30, sin carro. Tengo cita en el Hospital Civil Fray Antonio Alcalde a las 10, luego quiero recoger mis lentes en Plaza del Sol y comprar fruta en el Mercado de San Juan de Dios.",
+    "n_pendientes": 3,
+    "fijas": {"Hospital Civil": "10:00"},
+    "orden_relativo": [["Hospital Civil", "lentes"]],
+    "regresa": false,
+    "con_limite": [],
+    "genericos": [],
+    "no_encontrados_max": 2
+  },
+  {
+    "mensaje": "Mañana pls pasa al cajero de Plaza Patria, luego x unas tortillas a la tienda de la esquina y de ahí a la escuela por Emi a las 3.",
+    "n_pendientes": 3,
+    "fijas": {"escuela": "15:00"},
+    "orden_relativo": [["cajero", "tortillas"], ["tortillas", "escuela"]],
+    "regresa": false,
+    "con_limite": [],
+    "genericos": ["tienda de la esquina"],
+    "no_encontrados_max": 2
+  },
+  {
+    "mensaje": "Reenviado de mamá: ‘Cuando salgas de la oficina, recoge mi medicina en la Farmacia Guadalajara de Federalismo y luego déjala en casa de tu tía en Atemajac’.",
+    "n_pendientes": 2,
+    "fijas": {},
+    "orden_relativo": [["medicina", "tía"]],
+    "regresa": false,
+    "con_limite": [],
+    "genericos": [],
+    "no_encontrados_max": 2
+  },
+  {
+    "mensaje": "Mañana tengo que ir a una farmacia cerca del Parque Rojo y comprar verduras en el súper de Av. México; no sé todavía a cuál sucursal.",
+    "n_pendientes": 2,
+    "fijas": {},
+    "orden_relativo": [],
+    "regresa": false,
+    "con_limite": [],
+    "genericos": ["farmacia", "súper"],
+    "no_encontrados_max": 2
+  },
+  {
+    "mensaje": "El jueves antes de las 12 quiero dejar un paquete en paquetería, pasar al banco antes de comer y luego ver a mi hermana en Chapalita.",
+    "n_pendientes": 3,
+    "fijas": {},
+    "orden_relativo": [["banco", "hermana"]],
+    "regresa": false,
+    "con_limite": ["paquete"],
+    "genericos": ["paquetería"],
+    "no_encontrados_max": 2
+  },
+  {
+    "mensaje": "Mañana tengo que renovar la tarjeta Mi Movilidad en el módulo de la estación Juárez, recoger un libro en la Biblioteca Iberoamericana y comprar café en el Mercado Corona.",
+    "n_pendientes": 3,
+    "fijas": {},
+    "orden_relativo": [],
+    "regresa": false,
+    "con_limite": [],
+    "genericos": [],
+    "no_encontrados_max": 2
+  },
+  {
+    "mensaje": "Mañana salgo de mi casa en la colonia La Estancia a las 9, paso al laboratorio Salud Digna de Vallarta, luego al súper y al final regreso a casa.",
+    "n_pendientes": 2,
+    "fijas": {},
+    "orden_relativo": [["laboratorio", "súper"]],
+    "regresa": true,
+    "con_limite": [],
+    "genericos": ["súper"],
+    "no_encontrados_max": 2
+  },
+  {
+    "mensaje": "Mañana tengo que dejar a mi papá en la Central Nueva de autobuses a las 7 y después pasar por mí al aeropuerto de Guadalajara a las 11.",
+    "n_pendientes": 2,
+    "fijas": {"Central Nueva": "07:00", "aeropuerto": "11:00"},
+    "orden_relativo": [["Central Nueva", "aeropuerto"]],
+    "regresa": false,
+    "con_limite": [],
+    "genericos": [],
+    "no_encontrados_max": 2
+  }
+]

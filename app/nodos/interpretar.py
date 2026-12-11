@@ -1,5 +1,6 @@
 """Agente Intérprete: convierte el mensaje en pendientes estructurados."""
 
+import re
 from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
@@ -8,65 +9,328 @@ from app.grafo.tipos import Interpretacion, Pendiente
 from app.llm import llamar_estructurado
 from app.plan import cargar_plan_demo
 
-SYSTEM = """Eres el Intérprete de un planeador de vueltas en transporte público de la
-Zona Metropolitana de Guadalajara. Extrae fecha (por defecto mañana), hora_salida
-(por defecto 08:00), origen_texto y regresa_a_origen (por defecto true). Extrae
-pendientes con ids t1, t2…; usa tipo "fija" solo si la persona dio una hora.
-Estima duracion_min por categoría: salud 60, gobierno 60, banco 30, tienda 20,
-mercado 30, escuela 15, evento 300, otro 30, salvo que la persona indique otra duración.
-Si una vuelta es evento, trabajo, clase o jornada (por ejemplo un hackatón, turno,
-curso o junta larga) y no dice hasta qué hora, estima 300 min para hackatón o jornada,
-120 para clase o curso y 60 para junta. Agrega el supuesto y pide que indique a qué
-hora sale. Si dice hora de salida o fin («salgo a las 6»), calcula duracion_min como
-esa hora menos hora_fija. Identifica dependencias con despues_de: id de la vuelta que
-debe terminar antes cuando diga «después de», «al salir de», «luego de» o equivalente;
-en otro caso usa null. Respeta que una dependencia apunte a otra vuelta.
-Conserva lugar_texto LITERAL como lo dijo la persona; no inventes direcciones.
-Incluye categoria, que_llevar útil y breve (INE para trámites y bancos, carnet
-para el IMSS, receta para farmacia) y supuestos: cada cosa que diste por hecho."""
+SYSTEM = """Interpreta vueltas para mañana en la ZMG. Devuelve JSON según el esquema.
+Usa fecha indicada o mañana; hora_salida=null si no se dijo. Regresa al origen solo
+si lo pide o si el origen es su casa. IDs t1..tn en orden del mensaje (máx. 6).
+Fija solo las citas con hora; una hora límite no es cita. Convierte «luego»,
+«después de», «al salir de» en despues_de. «Antes de las X» es hora_limite;
+«antes de comer, ir al banco» implica banco antes de la comida. Copia nombre_lugar
+corto y lugar_texto fiel, con dirección si existe. Una farmacia/el súper son
+genericos=true. Duración por categoría: salud/gobierno 60, banco 30, tienda 20,
+mercado 30, escuela 15, otro 30; hackatón/jornada 300, clase/curso 120, junta 60.
+Si estimas duración para evento/clase/jornada agrega supuesto pidiendo confirmar.
+Si dice cuándo sale de un evento, úsalo para su duración. No inventes datos.
+Incluye notas como «Entendí 3 vueltas: clínica, lentes y tianguis».
+
+Ejemplos breves:
+Formal: «Cita en clínica a las 10; después banco. Curso a la 1, salgo a las 6» →
+  {"hora_salida":null,"pendientes":[
+    {"id":"t1","tipo":"fija","hora_fija":"10:00"},
+    {"id":"t2","despues_de":"t1"},
+    {"id":"t3","hora_fija":"13:00","duracion_min":300}]}
+WhatsApp: «al salir de la cita, luego al super y ala farmacia antes d las 2
+(Av. México)» → {"pendientes":[{"id":"t1"},
+    {"id":"t2","despues_de":"t1","generico":true},
+    {"id":"t3","despues_de":"t2","generico":true,
+     "hora_limite":"14:00","nombre_lugar":"farmacia",
+     "lugar_texto":"farmacia (Av. México)"}]}
+Reenviado: «Mamá: al salir de tu casa, antes de comer ve al banco; luego come conmigo» →
+  {"regresa_a_origen":true,"origen_texto":"tu casa",
+   "pendientes":[{"id":"t1"},{"id":"t2","despues_de":"t1"}]}
+"""
+
+_DURACIONES = {
+    "salud": 60,
+    "gobierno": 60,
+    "banco": 30,
+    "tienda": 20,
+    "mercado": 30,
+    "escuela": 15,
+    "trabajo": 60,
+    "casa": 30,
+    "evento": 300,
+    "otro": 30,
+}
 
 
-def _normalizar(inter: Interpretacion) -> Interpretacion:
-    """Valida fechas, horas e ids, y limita las vueltas a seis."""
+def _duraciones_base(
+    pendientes: list[Pendiente], mensaje: str
+) -> tuple[list[Pendiente], list[str]]:
+    """Aplica duraciones estándar y pide confirmar eventos estimados."""
+    resultado = []
+    supuestos = []
+    for pendiente in pendientes:
+        texto = f"{pendiente.descripcion} {pendiente.nombre_lugar}".casefold()
+        duracion = _DURACIONES.get(pendiente.categoria, 30)
+        evento = pendiente.categoria == "evento" or any(
+            palabra in texto
+            for palabra in ("hackatón", "jornada", "clase", "curso", "junta")
+        )
+        if "hackatón" in texto or "jornada" in texto:
+            duracion = 300
+        elif "clase" in texto or "curso" in texto:
+            duracion = 120
+        elif "junta" in texto:
+            duracion = 60
+        menciona_duracion = bool(
+            re.search(r"\b\d+\s*(?:min(?:utos?)?|horas?)\b", mensaje, re.IGNORECASE)
+        )
+        if menciona_duracion:
+            duracion = pendiente.duracion_min
+        hay_hora_fin = bool(
+            re.search(
+                r"(?:salgo|termino|acabo).*?\ba las?\s+\d{1,2}|\bhasta\s+las?\s+\d{1,2}",
+                mensaje,
+                re.I,
+            )
+        )
+        if evento and not menciona_duracion and not hay_hora_fin:
+            lugar_visible = re.sub(
+                r"\bt\d+\b",
+                "esta vuelta",
+                pendiente.nombre_lugar,
+                flags=re.IGNORECASE,
+            )
+            supuestos.append(
+                f"Estimé {duracion} minutos para {lugar_visible}; "
+                "confirma cuánto dura."
+            )
+        resultado.append(pendiente.model_copy(update={"duracion_min": duracion}))
+    return resultado, supuestos
+
+
+def _hora_valida(valor: str | None, campo: str) -> None:
+    """Comprueba que una hora use exactamente HH:MM y sea válida."""
+    if valor is None:
+        return
+    try:
+        parsed = time.fromisoformat(valor)
+    except ValueError as exc:
+        raise ValueError(f"{campo} inválida") from exc
+    if len(valor) != 5 or parsed.second or parsed.microsecond:
+        raise ValueError(f"{campo} inválida")
+
+
+def _duraciones_explicitas(
+    pendientes: list[Pendiente], mensaje: str
+) -> list[Pendiente]:
+    """Calcula la duración cuando el mensaje expresa a qué hora termina."""
+    resultado = []
+    for pendiente in pendientes:
+        patron = (
+            r"(?:(?:salgo|termino|acabo)\s+(?:del|de la|de)?\s*"
+            r"(?P<referencia>.{0,95}?)\ba las?|hasta\s+las?)"
+            r"\s+(?P<hora>\d{1,2})(?::(?P<minuto>\d{2}))?"
+            r"\s*(?P<periodo>de la mañana|de la tarde|de la noche|am|pm)?"
+        )
+        encontrados = list(re.finditer(patron, mensaje, re.IGNORECASE))
+        if not encontrados or not pendiente.hora_fija:
+            resultado.append(pendiente)
+            continue
+        terminos = {
+            palabra
+            for palabra in re.findall(r"[a-záéíóúñ]+", pendiente.descripcion.casefold())
+            if len(palabra) > 3
+        }
+        terminos.update(
+            palabra
+            for palabra in re.findall(r"[a-záéíóúñ]+", pendiente.nombre_lugar.casefold())
+            if len(palabra) > 3
+        )
+        es_evento = any(
+            palabra in f"{pendiente.descripcion} {pendiente.nombre_lugar}".casefold()
+            for palabra in ("hackatón", "jornada", "clase", "curso", "junta", "evento")
+        )
+        eventos_fijos = [
+            p
+            for p in pendientes
+            if p.tipo == "fija"
+            and any(
+                palabra in f"{p.descripcion} {p.nombre_lugar}".casefold()
+                for palabra in ("hackatón", "jornada", "clase", "curso", "junta", "evento")
+            )
+        ]
+        encontrado = next(
+            (
+                match
+                for match in encontrados
+                if not terminos
+                or any(
+                    palabra in (match.group("referencia") or "").casefold()
+                    for palabra in terminos
+                )
+                or (es_evento and len(eventos_fijos) == 1)
+            ),
+            None,
+        )
+        if encontrado is None or (
+            terminos
+            and not any(
+                palabra in (encontrado.group("referencia") or "").casefold()
+                for palabra in terminos
+            )
+            and not (es_evento and len(eventos_fijos) == 1)
+        ):
+            resultado.append(pendiente)
+            continue
+        hora_fin = int(encontrado.group("hora"))
+        minuto_fin = int(encontrado.group("minuto") or 0)
+        periodo = (encontrado.group("periodo") or "").casefold()
+        if periodo in {"de la tarde", "de la noche", "pm"} and hora_fin < 12:
+            hora_fin += 12
+        hora_inicio, minuto_inicio = map(int, pendiente.hora_fija.split(":"))
+        inicio = hora_inicio * 60 + minuto_inicio
+        fin = hora_fin * 60 + minuto_fin
+        if fin < inicio and not periodo:
+            fin += 12 * 60
+        duracion = max(1, fin - inicio)
+        resultado.append(pendiente.model_copy(update={"duracion_min": duracion}))
+    return resultado
+
+
+def _hora_salida_explicita(mensaje: str) -> str | None:
+    """Devuelve solo la hora de salida que el mensaje afirma expresamente."""
+    patron = (
+        r"\bsalgo(?:\s+de\s+([^,.;]+?))?\s+a las\s+(\d{1,2})"
+        r"(?::(\d{2}))?\s*(de la mañana|de la tarde|de la noche|am|pm)?"
+    )
+    encontrado = re.search(patron, mensaje, re.IGNORECASE)
+    if not encontrado:
+        return None
+    lugar = (encontrado.group(1) or "").casefold()
+    evento = bool(
+        re.search(r"\b(hackat[oó]n|jornada|curso|clase|junta|evento)\b", mensaje, re.I)
+    )
+    if not lugar and evento:
+        return None
+    hora = int(encontrado.group(2))
+    minuto = int(encontrado.group(3) or 0)
+    periodo = (encontrado.group(4) or "").casefold()
+    if periodo in {"de la tarde", "de la noche", "pm"} and hora < 12:
+        hora += 12
+    if periodo in {"de la mañana", "am"} and hora == 12:
+        hora = 0
+    return f"{hora:02d}:{minuto:02d}"
+
+
+def _normalizar(inter: Interpretacion, mensaje: str) -> Interpretacion:
+    """Valida ids y horas, limita vueltas y repara dependencias omitidas."""
     try:
         fecha = date.fromisoformat(inter.fecha)
     except ValueError as exc:
         raise ValueError("La fecha interpretada no es válida") from exc
     if fecha.isoformat() != inter.fecha:
         raise ValueError("La fecha debe tener formato YYYY-MM-DD")
-    try:
-        time.fromisoformat(inter.hora_salida)
-    except ValueError as exc:
-        raise ValueError("La hora de salida no es válida") from exc
-    if len(inter.hora_salida) != 5:
-        raise ValueError("La hora de salida debe tener formato HH:MM")
+    _hora_valida(inter.hora_salida, "La hora de salida")
 
-    supuestos = list(inter.supuestos)
-    pendientes = list(inter.pendientes)
+    pendientes, estimaciones = _duraciones_base(list(inter.pendientes), mensaje)
+    pendientes = _duraciones_explicitas(pendientes, mensaje)
+    supuestos = [*inter.supuestos, *estimaciones]
     if len(pendientes) > 6:
         pendientes = pendientes[:6]
         supuestos.append("Se conservaron las primeras seis vueltas para poder planear el día.")
 
-    vistos: set[str] = set()
     normalizados = []
+    id_map = {}
     for indice, pendiente in enumerate(pendientes, start=1):
         esperado = f"t{indice}"
-        if pendiente.id in vistos or pendiente.id != esperado:
+        id_map.setdefault(pendiente.id, esperado)
+        if pendiente.id != esperado:
             supuestos.append(
-                f"El id de la vuelta {indice} se normalizó a {esperado} para mantener el orden."
+                f"Se reordenó la vuelta número {indice} para mantener el orden del mensaje."
             )
-        vistos.add(esperado)
-        if pendiente.tipo == "fija":
-            try:
-                hora = time.fromisoformat(pendiente.hora_fija or "")
-            except ValueError as exc:
-                raise ValueError(f"Hora inválida para la vuelta {esperado}") from exc
-            if len(pendiente.hora_fija or "") != 5:
-                raise ValueError(f"Hora inválida para la vuelta {esperado}")
-            if hora.second or hora.microsecond:
-                raise ValueError(f"Hora inválida para la vuelta {esperado}")
-        normalizados.append(pendiente.model_copy(update={"id": esperado}))
-    return inter.model_copy(update={"pendientes": normalizados, "supuestos": supuestos})
+        hora_fija = pendiente.hora_fija if pendiente.tipo == "fija" else None
+        if pendiente.tipo == "fija" and hora_fija is None:
+            raise ValueError(f"Falta hora fija para la vuelta {esperado}")
+        _hora_valida(hora_fija, f"Hora de la vuelta {esperado}")
+        _hora_valida(pendiente.hora_limite, f"Límite de la vuelta {esperado}")
+        normalizados.append(
+            pendiente.model_copy(update={"id": esperado, "hora_fija": hora_fija})
+        )
+
+    ids = {pendiente.id for pendiente in normalizados}
+    reparados = []
+    for indice, pendiente in enumerate(normalizados):
+        dependencia = id_map.get(pendiente.despues_de, pendiente.despues_de)
+        if dependencia not in ids or dependencia == pendiente.id:
+            dependencia = None
+        if dependencia is None and indice:
+            texto_modelo = pendiente.descripcion.casefold()
+            texto_supuestos = " ".join(supuestos).casefold()
+            referencia_en_texto = bool(
+                re.search(r"\bdespu[eé]s de t\d+\b|\bluego\b", texto_modelo)
+            )
+            referencia_en_supuestos = bool(
+                re.search(r"\bdespu[eé]s de t\d+\b", texto_supuestos)
+            )
+            fuente = mensaje.casefold()
+            anclas = [pendiente.nombre_lugar.casefold(), pendiente.lugar_texto.casefold()]
+            posiciones = [fuente.rfind(ancla) for ancla in anclas if ancla]
+            posiciones = [pos for pos in posiciones if pos >= 0]
+            hay_conector = False
+            if posiciones:
+                inicio = min(posiciones)
+                previo = normalizados[indice - 1]
+                anclas_previas = [
+                    previo.nombre_lugar.casefold(), previo.lugar_texto.casefold()
+                ]
+                finales_previos = [
+                    fuente.rfind(ancla, 0, inicio) + len(ancla)
+                    for ancla in anclas_previas
+                    if ancla and fuente.rfind(ancla, 0, inicio) >= 0
+                ]
+                inicio_segmento = max(finales_previos, default=max(0, inicio - 80))
+                segmento = fuente[inicio_segmento:inicio]
+                hay_conector = bool(
+                    re.search(r"\b(luego|despu[eé]s|al salir de)\b", segmento)
+                )
+            if referencia_en_texto or referencia_en_supuestos or hay_conector:
+                dependencia = f"t{indice}"
+        reparados.append(pendiente.model_copy(update={"despues_de": dependencia}))
+
+    # Rompe un ciclo retirando la primera dependencia que lo cierra.
+    por_id = {pendiente.id: pendiente for pendiente in reparados}
+    for pendiente in reparados:
+        vistos = {pendiente.id}
+        actual = pendiente.despues_de
+        while actual is not None:
+            if actual in vistos:
+                por_id[pendiente.id] = pendiente.model_copy(update={"despues_de": None})
+                break
+            vistos.add(actual)
+            actual = por_id[actual].despues_de
+
+    datos = inter.model_copy(
+        update={
+            "pendientes": [por_id[p.id] for p in reparados],
+            "supuestos": [
+                re.sub(r"\bt\d+\b", "la vuelta anterior", texto, flags=re.IGNORECASE)
+                for texto in supuestos
+            ],
+        }
+    )
+    origen_es_casa = bool(
+        re.search(
+            r"\b(?:salgo|salir|parto|salida) de (?:mi )?(?:casa|domicilio)\b",
+            mensaje,
+            re.IGNORECASE,
+        )
+    )
+    regreso_explicito = bool(
+        re.search(
+            r"\b(?:regreso|regresar|vuelvo|volver|de vuelta)\s+(?:a|para)\s+"
+            r"(?:mi )?casa\b(?!\s+de\b)",
+            mensaje,
+            re.IGNORECASE,
+        )
+    )
+    datos = datos.model_copy(
+        update={
+            "regresa_a_origen": origen_es_casa or regreso_explicito,
+            "hora_salida": _hora_salida_explicita(mensaje),
+        }
+    )
+    return datos
 
 
 def nodo(estado: dict) -> dict:
@@ -97,20 +361,29 @@ def nodo(estado: dict) -> dict:
             "regresa_a_origen": plan.regreso is not None,
             "pendientes": pendientes,
             "supuestos": plan.supuestos,
+            "notas": ["Entendí tus vueltas del ejemplo."],
         }
 
     zona = ZoneInfo(config.ZONA_HORARIA)
     hoy = datetime.now(zona).date()
     manana = hoy + timedelta(days=1)
+    mensaje = estado.get("mensaje", "")
     usuario = (
         f"Fecha de hoy en Guadalajara: {hoy.isoformat()}. "
         f"Fecha de mañana en Guadalajara: {manana.isoformat()}.\n"
-        f"Mensaje de la persona: {estado.get('mensaje', '')}"
+        f"Mensaje de la persona: {mensaje}"
     )
     interpretacion = llamar_estructurado(SYSTEM, usuario, Interpretacion)
     if not isinstance(interpretacion, Interpretacion):
         interpretacion = Interpretacion.model_validate(interpretacion)
-    interpretacion = _normalizar(interpretacion)
+    interpretacion = _normalizar(interpretacion, mensaje)
     datos = interpretacion.model_dump(exclude={"pendientes"})
-    # Los pendientes viajan como objetos Pendiente, igual que en la rama demo.
+    datos["notas"] = [
+        f"Entendí {len(interpretacion.pendientes)} vueltas: "
+        + ", ".join(
+            re.sub(r"\bt\d+\b", "esta vuelta", p.nombre_lugar, flags=re.IGNORECASE)
+            for p in interpretacion.pendientes
+        )
+        + "."
+    ]
     return {**datos, "pendientes": interpretacion.pendientes}

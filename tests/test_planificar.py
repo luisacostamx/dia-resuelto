@@ -57,7 +57,8 @@ def test_planifica_orden_optimo_y_plan_b_regla(monkeypatch):
         }
     )
     assert out["orden"] == ["t2", "t3", "t1"]
-    assert out["plan_b"][0].entonces.endswith("«Vuelta t3» para otro día.")
+    assert "t3" not in out["plan_b"][0].entonces
+    assert out["notas"][0].startswith("Orden:")
 
 
 def test_planifica_respeta_fija_y_espera_apertura(monkeypatch):
@@ -148,3 +149,59 @@ def test_planifica_respeta_despues_de(monkeypatch):
         }
     )
     assert salida["orden"] == ["t1", "t2"]
+
+
+def test_planifica_considera_hora_limite(monkeypatch):
+    import app.nodos.planificar as planificar
+
+    monkeypatch.setenv("MODO_DEMO", "0")
+    _sin_ia(monkeypatch, planificar)
+    tarea = _tarea("t1").model_copy(
+        update={"hora_limite": "2026-12-11T08:15:00-06:00"}
+    )
+    salida = planificar.nodo(
+        {
+            "fecha": "2026-12-11",
+            "hora_salida": "08:00",
+            "tareas": [tarea],
+            "matriz": {"origen": {"origen": 0, "t1": 20}, "t1": {"t1": 0}},
+        }
+    )
+    assert any("Ningún orden cumple" in texto for texto in salida["supuestos"])
+
+
+def test_desempate_cercano_prefiere_orden_mencionado(monkeypatch):
+    import app.nodos.planificar as planificar
+
+    monkeypatch.setenv("MODO_DEMO", "0")
+    _sin_ia(monkeypatch, planificar)
+    tareas = [_tarea("t1"), _tarea("t2")]
+    matriz = {
+        "origen": {"origen": 0, "t1": 10, "t2": 10},
+        "t1": {"t1": 0, "t2": 10},
+        "t2": {"t1": 12, "t2": 0},
+    }
+    salida = planificar.nodo(
+        {
+            "fecha": "2026-12-11",
+            "hora_salida": "08:00",
+            "tareas": tareas,
+            "matriz": matriz,
+        }
+    )
+    assert salida["orden"] == ["t1", "t2"]
+
+
+def test_calcula_salida_mas_tarde_para_cita_fija(monkeypatch):
+    import app.nodos.planificar as planificar
+
+    monkeypatch.setenv("MODO_DEMO", "0")
+    tarea = _tarea("t1", "fija", "2026-12-11T10:00:00-06:00")
+    hora = planificar._hora_inicio(
+        ["t1"],
+        {"t1": tarea},
+        {"origen": {"t1": 30}},
+        None,
+        "2026-12-11",
+    )
+    assert hora.isoformat() == "2026-12-11T09:20:00-06:00"

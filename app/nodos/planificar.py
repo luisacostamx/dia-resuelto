@@ -1,5 +1,6 @@
 """Agente Planificador: optimiza el orden y propone alternativas prácticas."""
 
+import re
 from datetime import date, datetime, time, timedelta
 from itertools import permutations
 from zoneinfo import ZoneInfo
@@ -29,6 +30,49 @@ def _minutos(matriz: dict, desde: str, hasta: str) -> int:
         return max(0, int(matriz[desde][hasta]))
     except (KeyError, TypeError, ValueError):
         return 0
+
+
+def _hora_inicio(
+    orden: list[str],
+    tareas: dict[str, Tarea],
+    matriz: dict,
+    hora_dicha: str | None,
+    fecha: str,
+) -> datetime:
+    """Calcula la salida más tardía para llegar diez minutos antes de la primera cita."""
+    zona = ZoneInfo(config.ZONA_HORARIA)
+    if hora_dicha:
+        return datetime.combine(
+            date.fromisoformat(fecha), time.fromisoformat(hora_dicha), tzinfo=zona
+        )
+    indice_fija = next(
+        (
+            indice
+            for indice, ident in enumerate(orden)
+            if tareas[ident].tipo == "fija" and tareas[ident].hora_fija
+        ),
+        None,
+    )
+    if indice_fija is None:
+        return datetime.combine(date.fromisoformat(fecha), time(8, 0), tzinfo=zona)
+
+    fija_id = orden[indice_fija]
+    fija = _fecha_hora(tareas[fija_id].hora_fija)
+    limite = fija - timedelta(minutes=10)
+    siguiente = fija_id
+    for ident in reversed(orden[:indice_fija]):
+        tarea = tareas[ident]
+        limite -= timedelta(minutes=_minutos(matriz, ident, siguiente))
+        limite -= timedelta(minutes=tarea.duracion_min)
+        if tarea.lugar.horario:
+            abre = datetime.combine(
+                limite.date(),
+                datetime.strptime(tarea.lugar.horario.abre, "%H:%M").time(),
+                tzinfo=limite.tzinfo,
+            )
+            limite = max(limite, abre)
+        siguiente = ident
+    return limite - timedelta(minutes=_minutos(matriz, "origen", siguiente))
 
 
 def _evaluar(orden, tareas, matriz, hora_salida):
@@ -92,6 +136,12 @@ def _evaluar(orden, tareas, matriz, hora_salida):
                         // 60
                     )
                     factible = False
+        if tarea.hora_limite:
+            limite = _fecha_hora(tarea.hora_limite)
+            fin = inicio + timedelta(minutes=tarea.duracion_min)
+            if fin > limite:
+                retraso += int((fin - limite).total_seconds() // 60)
+                factible = False
         reloj = inicio + timedelta(minutes=tarea.duracion_min)
         ubicacion = tarea_id
     return factible, costo, retraso, llegadas
@@ -126,7 +176,14 @@ def nodo(estado: dict) -> dict:
     """Elige el mejor orden y genera planes B concretos."""
     if config.modo_demo():
         plan = cargar_plan_demo()
-        return {"orden": [t.id for t in plan.tareas], "plan_b": plan.plan_b}
+        return {
+            "orden": [t.id for t in plan.tareas],
+            "plan_b": plan.plan_b,
+            "supuestos": [],
+            "notas": [
+                "Orden: " + " → ".join(t.lugar.nombre for t in plan.tareas)
+            ],
+        }
 
     tareas_lista = [Tarea.model_validate(t) for t in estado.get("tareas", [])]
     dependencias = {
@@ -144,11 +201,6 @@ def nodo(estado: dict) -> dict:
     matriz = estado.get("matriz", {})
     zona_hora = estado.get("hora_salida", "08:00")
     fecha = estado.get("fecha", datetime.now().date().isoformat())
-    hora_salida = datetime.combine(
-        date.fromisoformat(fecha),
-        time.fromisoformat(zona_hora),
-        tzinfo=ZoneInfo(config.ZONA_HORARIA),
-    )
     verificacion = estado.get("verificacion")
     problemas = getattr(verificacion, "problemas", None)
     if isinstance(verificacion, dict):
@@ -158,13 +210,21 @@ def nodo(estado: dict) -> dict:
     for orden in _ordenes(tareas_lista):
         if orden_anterior and orden == orden_anterior:
             continue
+        hora_salida = _hora_inicio(orden, tareas, matriz, zona_hora, fecha)
         factible, costo, retraso, llegadas = _evaluar(orden, tareas, matriz, hora_salida)
-        candidatos.append((factible, costo, retraso, orden, llegadas))
+        candidatos.append((factible, costo, retraso, orden, llegadas, hora_salida))
     if not candidatos:
-        candidatos.append((True, 0, 0, [], {}))
+        hora_salida = _hora_inicio([], tareas, matriz, zona_hora, fecha)
+        candidatos.append((True, 0, 0, [], {}, hora_salida))
     factibles = [c for c in candidatos if c[0]]
+    orden_mencion = {t.id: indice for indice, t in enumerate(tareas_lista)}
     if factibles:
-        elegidos = min(factibles, key=lambda c: c[1])
+        menor_costo = min(c[1] for c in factibles)
+        cercanos = [c for c in factibles if c[1] <= menor_costo + 5]
+        elegidos = min(
+            cercanos,
+            key=lambda c: tuple(orden_mencion[i] for i in c[3]),
+        )
     else:
         elegidos = min(candidatos, key=lambda c: (c[2], c[1]))
     supuestos = []
@@ -174,6 +234,7 @@ def nodo(estado: dict) -> dict:
         )
 
     orden = elegidos[3]
+    hora_salida = elegidos[5]
     fijas_con_margen = []
     reloj = hora_salida
     ubicacion = "origen"
@@ -198,7 +259,19 @@ def nodo(estado: dict) -> dict:
         "Eres un asistente de planeación. Propón uno o dos planes B concretos y breves "
         "para el orden de vueltas dado, centrados en qué hacer si se retrasa una cita."
     )
-    usuario = f"Orden: {orden}. Tareas: {[t.model_dump() for t in tareas_lista]}"
+    def nombre_publico(tarea):
+        nombre = tarea.lugar.nombre
+        if re.search(r"\bt\d+\b", nombre, re.IGNORECASE):
+            nombre = tarea.descripcion
+        return re.sub(r"\bt\d+\b", "esta vuelta", nombre, flags=re.IGNORECASE)
+
+    nombres = {t.id: nombre_publico(t) for t in tareas_lista}
+    usuario = "Orden: " + " → ".join(nombres[i] for i in orden)
+    usuario += ". Lugares y vueltas: " + "; ".join(
+        f"{nombre_publico(t)}: "
+        + re.sub(r"\bt\d+\b", "esta vuelta", t.descripcion, flags=re.IGNORECASE)
+        for t in tareas_lista
+    )
     try:
         respuesta = llamar_estructurado(system, usuario, RespuestaPlanB)
         plan_b = respuesta.plan_b[:2]
@@ -209,9 +282,32 @@ def nodo(estado: dict) -> dict:
             plan_b = [
                 PlanB(
                     si=f"Te retrasas en {fija_critica.descripcion}",
-                    entonces=(f"Deja «{ultimo_flexible.descripcion}» para otro día."),
+                    entonces=(f"Deja «{nombre_publico(ultimo_flexible)}» para otro día."),
                 )
             ]
         else:
             plan_b = []
-    return {"orden": orden, "plan_b": plan_b, "supuestos": supuestos}
+    def descripcion_id(match):
+        ident = match.group(0)
+        return tareas[ident].descripcion if ident in tareas else ident
+
+    plan_b = [
+        PlanB(
+            si=re.sub(
+                r"\bt\d+\b",
+                "esa vuelta",
+                re.sub(r"\bt\d+\b", descripcion_id, item.si),
+            ),
+            entonces=re.sub(
+                r"\bt\d+\b",
+                "esa vuelta",
+                re.sub(r"\bt\d+\b", descripcion_id, item.entonces),
+            ),
+        )
+        for item in plan_b
+    ]
+    nombres_orden = " → ".join(nombre_publico(tareas[i]) for i in orden)
+    notas = [f"Orden: {nombres_orden}"] if orden else []
+    if orden_anterior and orden != orden_anterior:
+        notas.append("Probé otro orden porque el anterior presentó un problema.")
+    return {"orden": orden, "plan_b": plan_b, "supuestos": supuestos, "notas": notas}

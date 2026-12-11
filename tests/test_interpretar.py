@@ -109,3 +109,55 @@ def test_interpretar_dependencia_y_duracion_de_evento(monkeypatch):
     assert salida["pendientes"][1].despues_de == "t1"
     assert salida["pendientes"][0].duracion_min == 300
     assert "hackatón o jornada" in capturado["system"]
+
+
+def test_repara_dependencia_omitida_y_deja_salida_no_dicha(monkeypatch):
+    import app.nodos.interpretar as interpretar
+
+    monkeypatch.setenv("MODO_DEMO", "0")
+    primero = _pendiente("otro-id", "fija", "10:00")
+    segundo = _pendiente("otro-id").model_copy(
+        update={"descripcion": "Luego recoger lentes"}
+    )
+    resultado = _interpretacion([primero, segundo]).model_copy(
+        update={"hora_salida": None}
+    )
+    monkeypatch.setattr(interpretar, "llamar_estructurado", lambda *args: resultado)
+    salida = interpretar.nodo({"mensaje": "A las 10 clínica, luego recoger lentes"})
+    assert salida["hora_salida"] is None
+    assert salida["pendientes"][1].despues_de == "t1"
+    assert "t1" not in salida["notas"][0]
+
+
+def test_no_acepta_salida_inventada_y_extrae_la_dicha(monkeypatch):
+    import app.nodos.interpretar as interpretar
+
+    monkeypatch.setenv("MODO_DEMO", "0")
+    resultado = _interpretacion([])
+    monkeypatch.setattr(interpretar, "llamar_estructurado", lambda *args: resultado)
+    sin_hora = interpretar.nodo({"mensaje": "Mañana tengo que ir a la clínica"})
+    con_hora = interpretar.nodo(
+        {"mensaje": "Mañana salgo de Ciudad del Sol en Zapopan a las 8:30"}
+    )
+    assert sin_hora["hora_salida"] is None
+    assert con_hora["hora_salida"] == "08:30"
+
+
+def test_calcula_duracion_hasta_salida_explicita(monkeypatch):
+    import app.nodos.interpretar as interpretar
+
+    monkeypatch.setenv("MODO_DEMO", "0")
+    evento = _pendiente("t1", "fija", "13:00").model_copy(
+        update={
+            "descripcion": "Ir al hackatón",
+            "nombre_lugar": "UNIAT",
+            "categoria": "evento",
+            "duracion_min": 30,
+        }
+    )
+    resultado = _interpretacion([evento])
+    monkeypatch.setattr(interpretar, "llamar_estructurado", lambda *args: resultado)
+    salida = interpretar.nodo(
+        {"mensaje": "Llego al hackatón a la 1 y salgo del hackatón a las 6"}
+    )
+    assert salida["pendientes"][0].duracion_min == 300

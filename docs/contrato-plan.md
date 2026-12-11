@@ -51,6 +51,7 @@ Plan
   - `hora_fija` (solo si es fija)
   - `duracion_min`
   - `despues_de`: id de la tarea que debe terminar antes, o `null`
+  - `hora_limite`: hora ISO opcional; la tarea debe terminar a esa hora o antes
   - `lugar`: Lugar
   - `que_llevar`: lista de textos
 - **Parada**:
