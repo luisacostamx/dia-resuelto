@@ -133,3 +133,50 @@ textarea:focus { outline: none; border-color: var(--acento); }
 }
 .casa input:focus { outline: none; border-color: var(--acento); }
 .nota-casa { margin: 6px 0 0; font-size: .85em; }
+
+/* ---------- Portada (landing debajo de la herramienta) ---------- */
+html { scroll-behavior: smooth; }
+#mensaje { scroll-margin-top: 90px; }
+.portada { max-width: 1040px; margin: 0 auto; padding: 0 18px 40px; }
+.bloque { padding: 44px 0; border-top: 1px solid var(--linea); }
+.bloque h2 { font-size: clamp(24px, 4.2vw, 34px); line-height: 1.15; letter-spacing: -0.02em; margin: 6px 0 20px; max-width: 22ch; }
+.antetitulo { font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--acento); margin: 0; }
+
+.pasos { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+.pasos li { display: flex; gap: 14px; align-items: flex-start; background: var(--tarjeta); border: 1px solid var(--linea); border-radius: var(--radio); padding: 18px; box-shadow: var(--sombra); }
+.pasos p { margin: 4px 0 0; color: var(--suave); }
+.num { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: var(--acento); color: var(--acento-tinta); }
+
+.cita { margin: 0 0 20px; padding: 18px 20px; border-left: 5px solid var(--acento); background: var(--tarjeta); border-radius: 0 var(--radio) var(--radio) 0; font-size: 20px; }
+.cita p { margin: 0 0 8px; }
+.cita footer { font-size: 15px; color: var(--suave); }
+.diferencias { margin: 0; padding-left: 1.1em; display: grid; gap: 10px; }
+.diferencias li::marker { color: var(--acento); }
+
+.objetos { display: grid; gap: 22px; }
+.objeto { margin: 0; }
+.marco { border-radius: var(--radio); overflow: hidden; border: 1px solid var(--linea); background: var(--tarjeta); box-shadow: var(--sombra); aspect-ratio: 3 / 4; }
+.marco img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.objeto figcaption { margin-top: 12px; color: var(--suave); }
+.objeto figcaption strong { display: block; color: var(--tinta); font-size: 19px; margin-bottom: 2px; }
+
+.calendario { padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.cal-dia { font-weight: 800; font-size: 20px; margin: 0 0 4px; }
+.cal-evento { border-left: 4px solid var(--acento); background: color-mix(in srgb, var(--acento) 10%, var(--tarjeta)); border-radius: 8px; padding: 8px 10px; font-weight: 600; font-size: 16px; }
+.cal-evento span { display: block; font-size: 13px; color: var(--suave); font-weight: 700; }
+.cal-evento small { display: block; font-weight: 400; color: var(--suave); font-size: 13px; }
+.cal-evento.cal-cita { border-left-color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, var(--tarjeta)); }
+
+.final { text-align: center; }
+.final h2 { margin-left: auto; margin-right: auto; }
+.final .boton { display: inline-flex; text-decoration: none; max-width: 340px; width: 100%; }
+.creditos { border-top: 1px solid var(--linea); padding-top: 22px; color: var(--suave); font-size: 14px; text-align: center; }
+.creditos p { margin: 0 0 4px; }
+
+@media (min-width: 760px) {
+  .pasos { grid-template-columns: repeat(3, 1fr); }
+  .pasos li { flex-direction: column; }
+  .objetos { grid-template-columns: repeat(3, 1fr); }
+  .contraste { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; align-items: start; }
+  .contraste .antetitulo, .contraste h2 { grid-column: 1 / -1; }
+}

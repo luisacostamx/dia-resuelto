@@ -27,9 +27,84 @@
     <p class="error" id="error" role="alert" hidden></p>
   </form>
 
-  <p class="pie">Guadalajara · Sin carro · Rutas oficiales de SETRAN<br>
-    <a class="enlace" href="/traza/demo">Ver cómo funciona</a></p>
+  <p class="pie">Guadalajara · Sin carro · Gratis y sin registrarte<br>
+    <a class="enlace" href="/traza/demo">¿Sin tiempo? Mira una corrida de ejemplo</a></p>
 </main>
+
+<div class="portada">
+
+  <section class="bloque" id="como" aria-labelledby="t-como">
+    <p class="antetitulo">Así funciona</p>
+    <h2 id="t-como">Escribes una vez. Te llevas el día armado.</h2>
+    <ol class="pasos">
+      <li><span class="num">1</span><div><strong>Escribe tus vueltas</strong><p>Como se lo dirías a alguien: la cita, el mandado, la hora a la que sales. También puedes compartirlo desde WhatsApp.</p></div></li>
+      <li><span class="num">2</span><div><strong>Nueve agentes lo resuelven</strong><p>Ubican cada lugar, revisan el clima, buscan camión, Mi Macro y Tren en las rutas de SETRAN, ordenan tus vueltas y verifican que llegues a tiempo. Si algo no cuadra, lo vuelven a acomodar.</p></div></li>
+      <li><span class="num">3</span><div><strong>Sal a la hora que te dicen</strong><p>Te llevas un PDF con mapa y QR de cada parada, los eventos en tu calendario y una cuenta regresiva en Deska.</p></div></li>
+    </ol>
+  </section>
+
+  <section class="bloque contraste" aria-labelledby="t-google">
+    <p class="antetitulo">Por qué existe</p>
+    <h2 id="t-google">Las apps de rutas te llevan de A&nbsp;a&nbsp;B. Tu día no es de A&nbsp;a&nbsp;B.</h2>
+    <blockquote class="cita">
+      <p>En Google Maps puedes agregar varios destinos en todos los modos <strong>«excepto transporte público o vuelo»</strong>.</p>
+      <footer>— <a class="enlace" href="https://support.google.com/maps/answer/144339?hl=es" rel="noopener">Ayuda de Google Maps</a></footer>
+    </blockquote>
+    <ul class="diferencias">
+      <li><strong>Ordena varias vueltas</strong> en camión, Mi Macro y Tren Ligero, no solo un viaje.</li>
+      <li><strong>Respeta tus horas fijas</strong>: tu cita va primero y te dice si llegas con margen.</li>
+      <li><strong>Te avisa qué llevar</strong> según el clima de mañana a la hora en que vas a estar en la calle.</li>
+      <li><strong>Te deja algo en la mano</strong>: un PDF para imprimir o mandar, y alarmas en tu calendario.</li>
+    </ul>
+  </section>
+
+  <section class="bloque" aria-labelledby="t-objetos">
+    <p class="antetitulo">Lo que te llevas</p>
+    <h2 id="t-objetos">Tres formas de no perderte mañana</h2>
+    <div class="objetos">
+      <figure class="objeto">
+        <div class="marco"><img src="/static/portada/pdf-resumen.jpg" alt="Primera página del PDF: sal de casa a las 9:04, resumen del día y línea de tiempo" width="510" height="660" loading="lazy"></div>
+        <figcaption><strong>Tu día en PDF</strong>Resumen, mapa de cada tramo y un QR que te lleva caminando a la parada exacta.</figcaption>
+      </figure>
+      <figure class="objeto">
+        <div class="marco calendario" role="img" aria-label="Eventos en el calendario: 9:04 C123-V1 al Hospital Civil, 10:00 cita, 10:49 a pie al Mercado Libertad, 11:12 comprar fruta, 11:44 C123-V1 a Plaza del Sol">
+          <p class="cal-dia">Viernes 11</p>
+          <div class="cal-evento"><span>9:04</span>🚌 C123-V1 → Hospital Civil<small>Sube en Plaza del Sol</small></div>
+          <div class="cal-evento cal-cita"><span>10:00</span>Cita en el Hospital Civil</div>
+          <div class="cal-evento"><span>10:49</span>🚶 A pie → Mercado Libertad</div>
+          <div class="cal-evento cal-cita"><span>11:12</span>Comprar fruta<small>Mercado Libertad</small></div>
+          <div class="cal-evento"><span>11:44</span>🚌 C123-V1 → Plaza del Sol</div>
+        </div>
+        <figcaption><strong>En tu calendario</strong>Un evento por salida en Google Calendar o en .ics, con la parada y la alarma para salir.</figcaption>
+      </figure>
+      <figure class="objeto">
+        <div class="marco"><img src="/static/portada/deska.jpg" alt="Panel Mi día en Deska con la cuenta regresiva: sales 9:04 a. m., en 13 h 27 min" width="604" height="980" loading="lazy"></div>
+        <figcaption><strong>Cuenta regresiva en Deska</strong>El panel Mi día te dice cuánto falta para salir, y cualquier agente puede leerlo o guardarle un plan.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="bloque" aria-labelledby="t-honesto">
+    <p class="antetitulo">Con los pies en la tierra</p>
+    <h2 id="t-honesto">Lo que todavía no hace</h2>
+    <ul class="diferencias">
+      <li>Usa los <strong>horarios programados</strong> de SETRAN (GTFS), que son nuevos: todavía no ve dónde viene tu camión en vivo. Por eso deja margen antes de cada cita.</li>
+      <li>Funciona en la <strong>zona metropolitana de Guadalajara</strong>.</li>
+      <li>Si un lugar no aparece en el mapa, te lo dice en vez de inventarlo.</li>
+    </ul>
+  </section>
+
+  <section class="bloque final">
+    <h2>¿Qué tienes que hacer mañana?</h2>
+    <a class="boton" href="#mensaje">Resolver mi día</a>
+    <p class="pie"><a class="enlace" href="/traza/demo">Ver una corrida de ejemplo</a></p>
+  </section>
+
+  <footer class="creditos">
+    <p>Hecho en Guadalajara para el Deskathon 2026.</p>
+    <p>Datos: SETRAN (GTFS) con OpenTripPlanner · OpenStreetMap · Open-Meteo.</p>
+  </footer>
+</div>
 <script src="/static/inicio.js"></script>
 </body>
 </html>

@@ -43,3 +43,19 @@ def test_demo_valida_contra_el_contrato():
     assert {"interpretar", "ubicar", "clima", "planificar", "rutear", "verificar", "armar"} <= nodos
     for archivo in ("dia.pdf", "dia.ics"):
         assert (STATIC / "demo" / archivo).stat().st_size > 0
+
+
+def test_portada():
+    """Debajo de la herramienta: cómo funciona, por qué existe, los 3 entregables y límites."""
+    texto = c.get("/").text
+    frases = (
+        "Así funciona",
+        "excepto transporte público o vuelo",
+        "Lo que te llevas",
+        "Lo que todavía no hace",
+    )
+    for frase in frases:
+        assert frase in texto
+    for imagen in ("pdf-resumen.jpg", "deska.jpg"):
+        assert f"/static/portada/{imagen}" in texto
+        assert c.get(f"/static/portada/{imagen}").status_code == 200
