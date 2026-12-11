@@ -89,7 +89,7 @@ def revisar(caso: dict, interpretacion: dict, plan: dict) -> list[str]:
     textos_con_id = [
         str(texto)
         for texto in textos_persona
-        if re.search(r"\bt\d+\b", str(texto), re.IGNORECASE)
+        if re.search(r"\bt\d+\b", str(texto))  # minúscula: «T18» es una ruta real
     ]
     if textos_con_id:
         fallas.append(
