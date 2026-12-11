@@ -30,8 +30,7 @@ def planear(mensaje: str, al_evento=None) -> tuple[Plan, Path]:
                 try:
                     parametros = inspect.signature(al_evento).parameters.values()
                     acepta_nota = any(
-                        parametro.name == "nota"
-                        or parametro.kind == inspect.Parameter.VAR_KEYWORD
+                        parametro.name == "nota" or parametro.kind == inspect.Parameter.VAR_KEYWORD
                         for parametro in parametros
                     )
                 except (TypeError, ValueError):

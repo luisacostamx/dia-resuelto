@@ -156,9 +156,7 @@ def nodo(estado) -> dict:
 
 def _nota(itinerario) -> str:
     """Resume la primera salida y las rutas de transporte usadas."""
-    primer_tramo = next(
-        (elemento for elemento in itinerario if elemento.tipo == "tramo"), None
-    )
+    primer_tramo = next((elemento for elemento in itinerario if elemento.tipo == "tramo"), None)
     if primer_tramo is None:
         return "No se encontró una salida para el itinerario"
     rutas = []

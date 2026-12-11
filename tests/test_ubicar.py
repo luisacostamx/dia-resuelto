@@ -112,9 +112,7 @@ def test_ubicar_google_sin_resultado_recurre_a_nominatim(monkeypatch):
     monkeypatch.setattr(
         ubicar,
         "buscar",
-        lambda texto: [
-            {"nombre": "Sitio", "direccion": "Av. X", "lat": 20.6, "lon": -103.4}
-        ],
+        lambda texto: [{"nombre": "Sitio", "direccion": "Av. X", "lat": 20.6, "lon": -103.4}],
     )
     salida = ubicar.nodo(
         {

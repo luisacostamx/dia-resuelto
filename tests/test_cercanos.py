@@ -40,9 +40,7 @@ def test_elige_resultado_mas_cercano_al_ancla(monkeypatch):
         ]
 
     monkeypatch.setattr(cercanos, "buscar", buscar)
-    salida = cercanos.nodo(
-        {"pendientes": [pendiente], "lugares": {"origen": ancla}}
-    )
+    salida = cercanos.nodo({"pendientes": [pendiente], "lugares": {"origen": ancla}})
     assert salida["lugares"]["t1"].nombre == "Cercana"
     assert consultas[0][1]["bounded"] is True
     assert "Elegí «Cercana" in salida["supuestos"][0]

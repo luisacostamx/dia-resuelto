@@ -8,9 +8,7 @@ def humanizar(texto: str, tareas) -> str:
     descripciones = {}
     for tarea in tareas:
         ident = tarea.get("id") if isinstance(tarea, dict) else tarea.id
-        descripcion = (
-            tarea.get("descripcion") if isinstance(tarea, dict) else tarea.descripcion
-        )
+        descripcion = tarea.get("descripcion") if isinstance(tarea, dict) else tarea.descripcion
         descripciones[ident] = descripcion
     limpio = re.sub(
         r"\bt\d+\b",

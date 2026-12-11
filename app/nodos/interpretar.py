@@ -63,8 +63,7 @@ def _duraciones_base(
         texto = f"{pendiente.descripcion} {pendiente.nombre_lugar}".casefold()
         duracion = _DURACIONES.get(pendiente.categoria, 30)
         evento = pendiente.categoria == "evento" or any(
-            palabra in texto
-            for palabra in ("hackatón", "jornada", "clase", "curso", "junta")
+            palabra in texto for palabra in ("hackatón", "jornada", "clase", "curso", "junta")
         )
         if "hackatón" in texto or "jornada" in texto:
             duracion = 300
@@ -92,8 +91,7 @@ def _duraciones_base(
                 flags=re.IGNORECASE,
             )
             supuestos.append(
-                f"Estimé {duracion} minutos para {lugar_visible}; "
-                "confirma cuánto dura."
+                f"Estimé {duracion} minutos para {lugar_visible}; confirma cuánto dura."
             )
         resultado.append(pendiente.model_copy(update={"duracion_min": duracion}))
     return resultado, supuestos
@@ -111,9 +109,7 @@ def _hora_valida(valor: str | None, campo: str) -> None:
         raise ValueError(f"{campo} inválida")
 
 
-def _duraciones_explicitas(
-    pendientes: list[Pendiente], mensaje: str
-) -> list[Pendiente]:
+def _duraciones_explicitas(pendientes: list[Pendiente], mensaje: str) -> list[Pendiente]:
     """Calcula la duración cuando el mensaje expresa a qué hora termina."""
     resultado = []
     for pendiente in pendientes:
@@ -156,8 +152,7 @@ def _duraciones_explicitas(
                 for match in encontrados
                 if not terminos
                 or any(
-                    palabra in (match.group("referencia") or "").casefold()
-                    for palabra in terminos
+                    palabra in (match.group("referencia") or "").casefold() for palabra in terminos
                 )
                 or (es_evento and len(eventos_fijos) == 1)
             ),
@@ -166,8 +161,7 @@ def _duraciones_explicitas(
         if encontrado is None or (
             terminos
             and not any(
-                palabra in (encontrado.group("referencia") or "").casefold()
-                for palabra in terminos
+                palabra in (encontrado.group("referencia") or "").casefold() for palabra in terminos
             )
             and not (es_evento and len(eventos_fijos) == 1)
         ):
@@ -198,9 +192,7 @@ def _hora_salida_explicita(mensaje: str) -> str | None:
     if not encontrado:
         return None
     lugar = (encontrado.group(1) or "").casefold()
-    evento = bool(
-        re.search(r"\b(hackat[oó]n|jornada|curso|clase|junta|evento)\b", mensaje, re.I)
-    )
+    evento = bool(re.search(r"\b(hackat[oó]n|jornada|curso|clase|junta|evento)\b", mensaje, re.I))
     if not lugar and evento:
         return None
     hora = int(encontrado.group(2))
@@ -235,18 +227,13 @@ def _normalizar(inter: Interpretacion, mensaje: str) -> Interpretacion:
     for indice, pendiente in enumerate(pendientes, start=1):
         esperado = f"t{indice}"
         id_map.setdefault(pendiente.id, esperado)
-        if pendiente.id != esperado:
-            supuestos.append(
-                f"Se reordenó la vuelta número {indice} para mantener el orden del mensaje."
-            )
+        # Renumerar ids es interno: no se le cuenta a la persona.
         hora_fija = pendiente.hora_fija if pendiente.tipo == "fija" else None
         if pendiente.tipo == "fija" and hora_fija is None:
             raise ValueError(f"Falta hora fija para la vuelta {esperado}")
         _hora_valida(hora_fija, f"Hora de la vuelta {esperado}")
         _hora_valida(pendiente.hora_limite, f"Límite de la vuelta {esperado}")
-        normalizados.append(
-            pendiente.model_copy(update={"id": esperado, "hora_fija": hora_fija})
-        )
+        normalizados.append(pendiente.model_copy(update={"id": esperado, "hora_fija": hora_fija}))
 
     ids = {pendiente.id for pendiente in normalizados}
     reparados = []
@@ -257,12 +244,8 @@ def _normalizar(inter: Interpretacion, mensaje: str) -> Interpretacion:
         if dependencia is None and indice:
             texto_modelo = pendiente.descripcion.casefold()
             texto_supuestos = " ".join(supuestos).casefold()
-            referencia_en_texto = bool(
-                re.search(r"\bdespu[eé]s de t\d+\b|\bluego\b", texto_modelo)
-            )
-            referencia_en_supuestos = bool(
-                re.search(r"\bdespu[eé]s de t\d+\b", texto_supuestos)
-            )
+            referencia_en_texto = bool(re.search(r"\bdespu[eé]s de t\d+\b|\bluego\b", texto_modelo))
+            referencia_en_supuestos = bool(re.search(r"\bdespu[eé]s de t\d+\b", texto_supuestos))
             fuente = mensaje.casefold()
             anclas = [pendiente.nombre_lugar.casefold(), pendiente.lugar_texto.casefold()]
             posiciones = [fuente.rfind(ancla) for ancla in anclas if ancla]
@@ -271,9 +254,7 @@ def _normalizar(inter: Interpretacion, mensaje: str) -> Interpretacion:
             if posiciones:
                 inicio = min(posiciones)
                 previo = normalizados[indice - 1]
-                anclas_previas = [
-                    previo.nombre_lugar.casefold(), previo.lugar_texto.casefold()
-                ]
+                anclas_previas = [previo.nombre_lugar.casefold(), previo.lugar_texto.casefold()]
                 finales_previos = [
                     fuente.rfind(ancla, 0, inicio) + len(ancla)
                     for ancla in anclas_previas
@@ -281,9 +262,7 @@ def _normalizar(inter: Interpretacion, mensaje: str) -> Interpretacion:
                 ]
                 inicio_segmento = max(finales_previos, default=max(0, inicio - 80))
                 segmento = fuente[inicio_segmento:inicio]
-                hay_conector = bool(
-                    re.search(r"\b(luego|despu[eé]s|al salir de)\b", segmento)
-                )
+                hay_conector = bool(re.search(r"\b(luego|despu[eé]s|al salir de)\b", segmento))
             if referencia_en_texto or referencia_en_supuestos or hay_conector:
                 dependencia = f"t{indice}"
         reparados.append(pendiente.model_copy(update={"despues_de": dependencia}))

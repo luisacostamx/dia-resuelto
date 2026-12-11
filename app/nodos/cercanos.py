@@ -6,7 +6,7 @@ import os
 from app import config
 from app.herramientas import google_places
 from app.herramientas.nominatim import buscar
-from app.plan import Lugar, cargar_plan_demo
+from app.plan import Lugar
 
 
 def _distancia(a: tuple[float, float], b: tuple[float, float]) -> float:
@@ -34,11 +34,7 @@ def _ancla(pendiente, pendientes, lugares):
         return lugares[dependencia]
     ident_actual = _valor(pendiente, "id")
     indice = next(
-        (
-            i
-            for i, elemento in enumerate(pendientes)
-            if _valor(elemento, "id") == ident_actual
-        ),
+        (i for i, elemento in enumerate(pendientes) if _valor(elemento, "id") == ident_actual),
         -1,
     )
     for anterior in reversed(pendientes[:indice]):
@@ -79,9 +75,7 @@ def nodo(estado) -> dict:
             continue
         resultado = min(
             resultados,
-            key=lambda item: _distancia(
-                centro, (float(item["lat"]), float(item["lon"]))
-            ),
+            key=lambda item: _distancia(centro, (float(item["lat"]), float(item["lon"]))),
         )
         fuente = "google" if os.getenv("GOOGLE_MAPS_API_KEY") else "nominatim"
         lugar = Lugar(

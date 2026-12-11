@@ -180,9 +180,7 @@ def nodo(estado: dict) -> dict:
             "orden": [t.id for t in plan.tareas],
             "plan_b": plan.plan_b,
             "supuestos": [],
-            "notas": [
-                "Orden: " + " → ".join(t.lugar.nombre for t in plan.tareas)
-            ],
+            "notas": ["Orden: " + " → ".join(t.lugar.nombre for t in plan.tareas)],
         }
 
     tareas_lista = [Tarea.model_validate(t) for t in estado.get("tareas", [])]
@@ -259,6 +257,7 @@ def nodo(estado: dict) -> dict:
         "Eres un asistente de planeación. Propón uno o dos planes B concretos y breves "
         "para el orden de vueltas dado, centrados en qué hacer si se retrasa una cita."
     )
+
     def nombre_publico(tarea):
         nombre = tarea.lugar.nombre
         if re.search(r"\bt\d+\b", nombre, re.IGNORECASE):
@@ -287,6 +286,7 @@ def nodo(estado: dict) -> dict:
             ]
         else:
             plan_b = []
+
     def descripcion_id(match):
         ident = match.group(0)
         return tareas[ident].descripcion if ident in tareas else ident

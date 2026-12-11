@@ -74,6 +74,4 @@ def test_falla_si_textos_visibles_exponen_ids():
         "notas": [],
         "plan_b": [],
     }
-    assert "un texto para la persona contiene un id interno" in revisar(
-        caso, interpretacion, plan
-    )
+    assert "un texto para la persona contiene un id interno" in revisar(caso, interpretacion, plan)

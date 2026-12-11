@@ -46,9 +46,7 @@ def _tarea(pendiente: Pendiente, lugar, fecha: str) -> Tarea:
     )
 
 
-def _hora_referencia(
-    fecha: str, estado: dict, pendientes: list[Pendiente]
-) -> datetime:
+def _hora_referencia(fecha: str, estado: dict, pendientes: list[Pendiente]) -> datetime:
     """Elige la hora dicha o una referencia razonable para consultar OTP."""
     dicha = estado.get("hora_salida")
     if dicha:
@@ -103,9 +101,7 @@ def nodo(estado) -> dict:
                 pendiente.nombre_lugar,
                 flags=re.IGNORECASE,
             )
-            supuestos.append(
-                f"No se ubicó {nombre}; falta confirmar su dirección."
-            )
+            supuestos.append(f"No se ubicó {nombre}; falta confirmar su dirección.")
         tareas.append(_tarea(pendiente, lugar, fecha))
     puntos = {"origen": lugares["origen"]} if "origen" in lugares else {}
     puntos.update({t.id: t.lugar for t in tareas if t.id in lugares})
@@ -138,7 +134,5 @@ def nodo(estado) -> dict:
         "tareas": tareas,
         "matriz": matriz,
         "supuestos": supuestos,
-        "notas": [
-            f"Calculé {len(pares)} trayectos en transporte público entre tus lugares."
-        ],
+        "notas": [f"Calculé {len(pares)} trayectos en transporte público entre tus lugares."],
     }

@@ -29,14 +29,11 @@ def revisar(caso: dict, interpretacion: dict, plan: dict) -> list[str]:
     fallas = []
     pendientes = [_texto(p) for p in interpretacion.get("pendientes", [])]
     if len(pendientes) != caso["n_pendientes"]:
-        fallas.append(
-            f"vueltas: esperaba {caso['n_pendientes']}, recibí {len(pendientes)}"
-        )
+        fallas.append(f"vueltas: esperaba {caso['n_pendientes']}, recibí {len(pendientes)}")
 
     for fragmento, hora in caso["fijas"].items():
         coincide = any(
-            fragmento.casefold() in p["descripcion"].casefold()
-            and p.get("hora_fija") == hora
+            fragmento.casefold() in p["descripcion"].casefold() and p.get("hora_fija") == hora
             for p in pendientes
         )
         if not coincide:
@@ -70,8 +67,7 @@ def revisar(caso: dict, interpretacion: dict, plan: dict) -> list[str]:
 
     problemas = _texto(plan.get("verificacion", {})).get("problemas", [])
     no_encontrados = sum(
-        1 for problema in problemas
-        if _texto(problema).get("tipo") == "lugar_no_encontrado"
+        1 for problema in problemas if _texto(problema).get("tipo") == "lugar_no_encontrado"
     )
     if no_encontrados > caso["no_encontrados_max"]:
         fallas.append(f"lugares no encontrados: {no_encontrados}")
@@ -106,9 +102,7 @@ def _correr(caso: dict):
     duracion = time.perf_counter() - inicio
     interpretacion = {
         clave: actual.get(clave)
-        for clave in (
-            "pendientes", "regresa_a_origen", "supuestos", "notas"
-        )
+        for clave in ("pendientes", "regresa_a_origen", "supuestos", "notas")
     }
     plan = actual["plan"].model_dump()
     plan["orden"] = actual.get("orden", [])

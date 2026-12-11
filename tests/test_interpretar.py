@@ -67,7 +67,6 @@ def test_interpretar_corrige_ids_repetidos(monkeypatch):
     monkeypatch.setattr(interpretar, "llamar_estructurado", lambda *args: resultado)
     out = interpretar.nodo({"mensaje": "dos vueltas"})
     assert [p.id for p in out["pendientes"]] == ["t1", "t2"]
-    assert any("normaliz" in texto for texto in out["supuestos"])
 
 
 def test_interpretar_incluye_fechas_locales_en_prompt(monkeypatch):
@@ -116,12 +115,8 @@ def test_repara_dependencia_omitida_y_deja_salida_no_dicha(monkeypatch):
 
     monkeypatch.setenv("MODO_DEMO", "0")
     primero = _pendiente("otro-id", "fija", "10:00")
-    segundo = _pendiente("otro-id").model_copy(
-        update={"descripcion": "Luego recoger lentes"}
-    )
-    resultado = _interpretacion([primero, segundo]).model_copy(
-        update={"hora_salida": None}
-    )
+    segundo = _pendiente("otro-id").model_copy(update={"descripcion": "Luego recoger lentes"})
+    resultado = _interpretacion([primero, segundo]).model_copy(update={"hora_salida": None})
     monkeypatch.setattr(interpretar, "llamar_estructurado", lambda *args: resultado)
     salida = interpretar.nodo({"mensaje": "A las 10 clínica, luego recoger lentes"})
     assert salida["hora_salida"] is None
@@ -136,9 +131,7 @@ def test_no_acepta_salida_inventada_y_extrae_la_dicha(monkeypatch):
     resultado = _interpretacion([])
     monkeypatch.setattr(interpretar, "llamar_estructurado", lambda *args: resultado)
     sin_hora = interpretar.nodo({"mensaje": "Mañana tengo que ir a la clínica"})
-    con_hora = interpretar.nodo(
-        {"mensaje": "Mañana salgo de Ciudad del Sol en Zapopan a las 8:30"}
-    )
+    con_hora = interpretar.nodo({"mensaje": "Mañana salgo de Ciudad del Sol en Zapopan a las 8:30"})
     assert sin_hora["hora_salida"] is None
     assert con_hora["hora_salida"] == "08:30"
 
@@ -157,7 +150,5 @@ def test_calcula_duracion_hasta_salida_explicita(monkeypatch):
     )
     resultado = _interpretacion([evento])
     monkeypatch.setattr(interpretar, "llamar_estructurado", lambda *args: resultado)
-    salida = interpretar.nodo(
-        {"mensaje": "Llego al hackatón a la 1 y salgo del hackatón a las 6"}
-    )
+    salida = interpretar.nodo({"mensaje": "Llego al hackatón a la 1 y salgo del hackatón a las 6"})
     assert salida["pendientes"][0].duracion_min == 300

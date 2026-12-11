@@ -156,9 +156,7 @@ def test_planifica_considera_hora_limite(monkeypatch):
 
     monkeypatch.setenv("MODO_DEMO", "0")
     _sin_ia(monkeypatch, planificar)
-    tarea = _tarea("t1").model_copy(
-        update={"hora_limite": "2026-12-11T08:15:00-06:00"}
-    )
+    tarea = _tarea("t1").model_copy(update={"hora_limite": "2026-12-11T08:15:00-06:00"})
     salida = planificar.nodo(
         {
             "fecha": "2026-12-11",

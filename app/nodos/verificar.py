@@ -8,16 +8,10 @@ from app.plan import Problema, Verificacion, cargar_plan_demo
 
 def _nota(estado, problemas, tareas) -> str:
     """Explica a la persona el resultado más relevante de la revisión."""
-    no_encontrado = next(
-        (p for p in problemas if p.tipo == "lugar_no_encontrado"), None
-    )
+    no_encontrado = next((p for p in problemas if p.tipo == "lugar_no_encontrado"), None)
     if no_encontrado:
         lugar = next(
-            (
-                tarea.lugar.nombre
-                for tarea in tareas.values()
-                if tarea.lugar.fuente == "supuesto"
-            ),
+            (tarea.lugar.nombre for tarea in tareas.values() if tarea.lugar.fuente == "supuesto"),
             estado.get("lugares", {}).get("origen").nombre
             if estado.get("lugares", {}).get("origen")
             else "el origen",
@@ -42,8 +36,7 @@ def _nota(estado, problemas, tareas) -> str:
                 0,
                 int(
                     (
-                        datetime.fromisoformat(fija.hora_fija)
-                        - datetime.fromisoformat(llegada)
+                        datetime.fromisoformat(fija.hora_fija) - datetime.fromisoformat(llegada)
                     ).total_seconds()
                     // 60
                 ),
