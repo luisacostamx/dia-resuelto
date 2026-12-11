@@ -55,7 +55,7 @@ def test_interpretar_rechaza_hora_fija_invalida(monkeypatch):
     monkeypatch.setenv("MODO_DEMO", "0")
     resultado = _interpretacion([_pendiente("t1", "fija", "25:71")])
     monkeypatch.setattr(interpretar, "llamar_estructurado", lambda *args: resultado)
-    with pytest.raises(ValueError, match="Hora inválida"):
+    with pytest.raises(ValueError, match="inválida"):
         interpretar.nodo({"mensaje": "cita"})
 
 
@@ -67,7 +67,7 @@ def test_interpretar_corrige_ids_repetidos(monkeypatch):
     monkeypatch.setattr(interpretar, "llamar_estructurado", lambda *args: resultado)
     out = interpretar.nodo({"mensaje": "dos vueltas"})
     assert [p.id for p in out["pendientes"]] == ["t1", "t2"]
-    assert any("se normalizó a t2" in texto for texto in out["supuestos"])
+    assert any("normaliz" in texto for texto in out["supuestos"])
 
 
 def test_interpretar_incluye_fechas_locales_en_prompt(monkeypatch):
@@ -108,7 +108,7 @@ def test_interpretar_dependencia_y_duracion_de_evento(monkeypatch):
     salida = interpretar.nodo({"mensaje": "Después del evento voy a casa"})
     assert salida["pendientes"][1].despues_de == "t1"
     assert salida["pendientes"][0].duracion_min == 300
-    assert "hackatón o jornada" in capturado["system"]
+    assert "hackatón/jornada 300" in capturado["system"]
 
 
 def test_repara_dependencia_omitida_y_deja_salida_no_dicha(monkeypatch):

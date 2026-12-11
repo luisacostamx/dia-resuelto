@@ -97,7 +97,7 @@ def _correr(caso: dict):
         stream_mode="updates",
     )
     for evento in eventos:
-        for nombre, campos in evento.items():
+        for _nombre, campos in evento.items():
             for clave, valor in campos.items():
                 if clave == "notas":
                     actual.setdefault("notas", []).extend(valor)

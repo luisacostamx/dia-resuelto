@@ -44,6 +44,7 @@ def test_clima_falla_de_api(monkeypatch):
     monkeypatch.setattr(clima, "pronostico", fallar)
     salida = clima.nodo({"fecha": "2026-12-11"})
     assert llamadas == [1, 1, 1]
+    salida.pop("notas", None)  # la nota se prueba aparte
     assert salida == {
         "clima": [],
         "avisos": ["No encontré pronóstico del clima para esa fecha."],
