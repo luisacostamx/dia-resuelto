@@ -172,11 +172,27 @@ def main():
         "parques": parques,
         "tramos": tramos_del_plan(plan),
         "lugares": lugares,
+        "mensaje": plan.get("mensaje_original", ""),
         "creditos": "Mapa © colaboradores de OpenStreetMap",
     }
     SALIDA.parent.mkdir(parents=True, exist_ok=True)
     SALIDA.write_text(json.dumps(viaje, ensure_ascii=False, separators=(",", ":")), "utf-8")
     print(SALIDA, f"{SALIDA.stat().st_size / 1024:.0f} KB")
+    guardar_qr()
+
+
+URL_PUBLICA = "https://mivuelta.aiautomatorsmx.com/"
+QR = ESTATICO / "portada" / "qr-app.svg"
+
+
+def guardar_qr():
+    """QR para abrir la app desde la computadora con el celular."""
+    from reportlab.graphics import renderSVG
+
+    from app.salida.pdf import codigo_qr
+
+    renderSVG.drawToFile(codigo_qr(URL_PUBLICA, 132), str(QR))
+    print(QR)
 
 
 if __name__ == "__main__":

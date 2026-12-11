@@ -2,32 +2,37 @@
 (() => {
   const CLAVE = "dia-resuelto.tema";
   const raiz = document.documentElement;
-  const marca = document.querySelector(".marca");
-  if (!marca) return;
+  const marcas = [...document.querySelectorAll(".marca")];
+  if (!marcas.length) return;
   const sistemaOscuro = matchMedia("(prefers-color-scheme: dark)");
   const oscuro = () => (raiz.dataset.tema ? raiz.dataset.tema === "oscuro" : sistemaOscuro.matches);
-
-  const barra = document.createElement("div");
-  barra.className = "barra";
-  marca.replaceWith(barra);
-  const boton = document.createElement("button");
-  boton.type = "button";
-  boton.className = "tema";
-  barra.append(marca, boton);
-
   const meta = document.querySelector("meta[name=theme-color]");
+
+  const botones = marcas.map((marca) => {
+    const barra = document.createElement("div");
+    barra.className = "barra " + [...marca.classList].filter((c) => c !== "marca").join(" ");
+    marca.replaceWith(barra);
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "tema";
+    barra.append(marca, boton);
+    boton.addEventListener("click", () => {
+      const tema = oscuro() ? "claro" : "oscuro";
+      raiz.dataset.tema = tema;
+      try { localStorage.setItem(CLAVE, tema); } catch {}
+      pintar();
+    });
+    return boton;
+  });
+
   function pintar() {
     const o = oscuro();
-    boton.textContent = o ? "☀️ Claro" : "🌙 Oscuro";
-    boton.setAttribute("aria-label", o ? "Cambiar a modo claro" : "Cambiar a modo oscuro");
+    for (const b of botones) {
+      b.textContent = o ? "☀️ Claro" : "🌙 Oscuro";
+      b.setAttribute("aria-label", o ? "Cambiar a modo claro" : "Cambiar a modo oscuro");
+    }
     if (meta) meta.content = o ? "#121315" : "#e4572e";
   }
-  boton.addEventListener("click", () => {
-    const tema = oscuro() ? "claro" : "oscuro";
-    raiz.dataset.tema = tema;
-    try { localStorage.setItem(CLAVE, tema); } catch {}
-    pintar();
-  });
   sistemaOscuro.addEventListener("change", pintar);
   pintar();
 })();

@@ -46,10 +46,12 @@ def test_demo_valida_contra_el_contrato():
 
 
 def test_portada():
-    """Debajo de la herramienta: cómo funciona, por qué existe, los 3 entregables y límites."""
+    """Landing: héroe, por qué existe, los 3 entregables, límites, la herramienta e instalar."""
     texto = c.get("/").text
     frases = (
-        "Así funciona",
+        "Tu día, resuelto",
+        'id="herramienta"',
+        "Llévala en tu celular",
         "excepto transporte público o vuelo",
         "Lo que te llevas",
         "Lo que todavía no hace",
@@ -72,5 +74,8 @@ def test_recorrido_y_tema():
     assert {t["modo"] for t in viaje["tramos"]} == {"caminar", "camion"}
     assert all(t["d"].startswith("M") for t in viaje["tramos"])
     assert "OpenStreetMap" in viaje["creditos"]
-    for js in ("recorrido.js", "tema.js"):
+    assert "Verificador" in pagina and "Armador" in pagina
+    assert viaje["mensaje"].startswith("Mañana")
+    assert c.get("/static/portada/qr-app.svg").status_code == 200
+    for js in ("recorrido.js", "tema.js", "portada.js"):
         assert c.get(f"/static/{js}").status_code == 200

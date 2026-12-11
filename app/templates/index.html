@@ -2,95 +2,119 @@
 <html lang="es">
 <head>
 {% include "_cabeza.html" %}
-<title>Día resuelto</title>
+<script>
+  // Si la abres instalada o te llega un mensaje compartido, vas directo a la herramienta.
+  (() => {
+    const q = new URLSearchParams(location.search);
+    const app = matchMedia("(display-mode: standalone)").matches || navigator.standalone
+      || q.has("app") || q.has("text") || q.has("title") || q.has("url");
+    if (app) document.documentElement.classList.add("modo-app");
+  })();
+</script>
+<title>Día resuelto · Tu día, resuelto en camión</title>
 </head>
 <body>
-<main class="pagina">
-  <a class="marca" href="/"><img src="/static/iconos/icono.svg" alt="">Día resuelto</a>
-
-  <h1>¿Qué tienes que hacer mañana?</h1>
-  <p class="sub">Escríbelo como se lo dirías a alguien. Te armamos el día en camión, Mi Macro y Tren, con horarios, clima y qué llevar.</p>
-
-  <form id="forma">
-    <p class="aviso-compartido" id="compartido" hidden>📩 Recibimos tu mensaje. Revísalo y toca «Resolver mi día».</p>
-    <label for="mensaje" class="sub" style="display:block;margin-bottom:6px">Tus vueltas</label>
-    <textarea id="mensaje" name="mensaje" required
-      placeholder="Ej.: Mañana salgo de Ciudad del Sol a las 8:30. Cita en el Hospital Civil a las 10, recoger lentes en Plaza del Sol y comprar fruta en San Juan de Dios."></textarea>
-    <button type="button" class="enlace" id="ejemplo" style="margin-top:8px">Usar un ejemplo</button>
-    <div class="casa">
-      <label for="origen">🏠 ¿De dónde sales? <span class="sub">(tu casa, opcional)</span></label>
-      <input id="origen" name="origen" type="text" autocomplete="street-address" maxlength="200"
-        placeholder="Ej.: Av. Patria 1891, Zapopan">
-      <p class="sub nota-casa" id="nota-casa">Se guarda solo en este celular. Si la dejas vacía, calculamos desde el Centro.</p>
+<div class="noche solo-portada">
+  <header class="heroe" id="inicio">
+    <svg class="heroe-mapa" id="heroe-mapa" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+    <div class="heroe-contenido">
+      <a class="marca" href="/"><img src="/static/iconos/icono.svg" alt="">Día resuelto</a>
+      <div class="heroe-texto">
+        <p class="antetitulo">Guadalajara · Sin carro · Gratis</p>
+        <h1 class="heroe-titulo">Tu día, resuelto <span>en camión.</span></h1>
+        <p class="heroe-sub">Escribe tus vueltas de mañana. Nueve agentes de IA te arman el día en camión, Mi Macro y Tren Ligero: a qué hora salir, dónde subir y qué llevar.</p>
+        <div class="heroe-acciones">
+          <a class="boton" href="#problema">Ver cómo funciona <span aria-hidden="true">↓</span></a>
+          <a class="boton secundario" href="#herramienta">Probarlo ya</a>
+        </div>
+      </div>
+      <div class="heroe-demo" aria-hidden="true">
+        <div class="burbuja"><span class="burbuja-de">Tú · 9:12 p. m.</span><p id="heroe-texto"></p></div>
+        <div class="heroe-resultado" id="heroe-resultado"><span class="burbuja-de">Día resuelto</span><strong>Sal de casa a las 9:04 a. m.</strong><span>3 vueltas · 1 transbordo · $28.50</span></div>
+      </div>
     </div>
-    <button class="boton" id="enviar">Resolver mi día</button>
-    <p class="error" id="error" role="alert" hidden></p>
-  </form>
+    <a class="heroe-scroll" href="#problema" aria-label="Ver cómo funciona"><span></span></a>
+  </header>
 
-  <p class="pie">Guadalajara · Sin carro · Gratis y sin registrarte<br>
-    <a class="enlace" href="/traza/demo">¿Sin tiempo? Mira una corrida de ejemplo</a></p>
-</main>
+  <section class="problema" id="problema" aria-labelledby="t-problema">
+    <p class="antetitulo revelar">Por qué existe</p>
+    <h2 class="problema-titulo" id="t-problema">
+      <span class="revelar">Las apps de rutas te llevan de A&nbsp;a&nbsp;B.</span>
+      <span class="revelar acento">Tu día tiene cuatro paradas.</span>
+    </h2>
+    <blockquote class="cita revelar">
+      <p>En Google Maps puedes agregar varios destinos en todos los modos <strong>«excepto transporte público o vuelo»</strong>.</p>
+      <footer>— <a class="enlace" href="https://support.google.com/maps/answer/144339?hl=es" rel="noopener">Ayuda de Google Maps</a></footer>
+    </blockquote>
+    <p class="problema-puente revelar">Para quien se mueve en camión, armar un día de vueltas es abrir el mapa una y otra vez, adivinar el orden y rezar para llegar a la cita. Mira lo que pasa con un solo mensaje.</p>
+  </section>
 
-<section class="recorrido" id="recorrido" aria-labelledby="t-recorrido">
+<section class="recorrido solo-portada" id="recorrido" aria-labelledby="t-recorrido">
   <div class="escenario" aria-hidden="true">
     <svg class="mapa" id="mapa" preserveAspectRatio="xMidYMid slice"></svg>
-    <div class="hud">
-      <div class="hud-hora"><span id="hud-hora">9:04</span><small id="hud-ampm">a. m.</small></div>
-      <div class="hud-modo" id="hud-modo">🏠 En casa</div>
+    <div class="capa" id="capa">
+      <div class="grupo-mensaje">
+      <div class="burbuja" id="burbuja"><span class="burbuja-de">Tú · 9:12 p. m.</span><p id="burbuja-texto"></p></div>
+      <ul class="tareas-chips" id="tareas-chips">
+        <li><b>10:00</b> Cita en el Hospital Civil <em>fija</em></li>
+        <li>Recoger lentes · Plaza del Sol <em>flexible</em></li>
+        <li>Comprar fruta · San Juan de Dios <em>flexible</em></li>
+      </ul>
+      </div>
+      <div class="sello no" id="sello-no"><span>✗</span>Plaza del Sol abre a las 10</div>
+      <div class="sello si" id="sello-si"><span>✓</span>Todo cuadra</div>
+      <div class="entregables" id="entregables">
+        <figure><img src="/static/portada/pdf-resumen.jpg" alt="" loading="lazy"><figcaption>PDF</figcaption></figure>
+        <figure class="mini-cal"><div><b>9:04</b> 🚌 C123-V1 → Hospital Civil</div><div class="ok"><b>10:00</b> Cita en el Hospital Civil</div><div><b>10:49</b> 🚶 A pie → Mercado</div><figcaption>Calendario</figcaption></figure>
+        <figure><img src="/static/portada/deska.jpg" alt="" loading="lazy"><figcaption>Deska</figcaption></figure>
+      </div>
+      <div class="aviso" id="aviso"></div>
     </div>
-    <div class="hud-dia"><div class="hud-dia-barra"><span id="hud-avance"></span></div><div class="hud-dia-marcas"><span>9:04</span><span>Hospital</span><span>Mercado</span><span>Plaza del Sol</span><span>12:57</span></div></div>
+    <div class="hud">
+      <div class="hud-hora"><span id="hud-hora">0.0</span><small id="hud-ampm">s</small></div>
+      <div class="hud-chips"><div class="hud-modo" id="hud-modo">✍️ Tu mensaje</div><div class="hud-modo hud-clima" id="hud-clima">☀️ 11 °C · sin lluvia</div></div>
+    </div>
+    <div class="hud-dia"><div class="hud-dia-barra"><span id="hud-avance"></span></div><div class="hud-dia-marcas" id="hud-marcas"></div></div>
     <p class="mapa-creditos">Mapa © colaboradores de OpenStreetMap · Rutas SETRAN</p>
   </div>
   <div class="escenas">
     <article class="escena intro"><div class="vidrio">
-      <p class="antetitulo">El día de ejemplo, en la calle</p>
+      <p class="antetitulo">Cómo funciona, en un día de verdad</p>
       <h2 id="t-recorrido">Del mensaje a la calle</h2>
-      <p>Haz scroll y sigue el plan que armaron los agentes para el mensaje de ejemplo: las rutas, caminatas y horas reales de SETRAN.</p>
-      <p class="mensaje-cita">«Mañana salgo de Ciudad del Sol a las 8:30, sin carro. Cita en el Hospital Civil a las 10, recoger mis lentes en Plaza del Sol y comprar fruta en San Juan de Dios.»</p>
+      <p>Haz scroll y sigue una corrida real: lo que escribió una persona, lo que hizo cada uno de los 9 agentes y el día que salió, con rutas y horarios de SETRAN.</p>
     </div></article>
-    <article class="escena" data-escena="0"><div class="vidrio"><p class="escena-hora">9:04 a. m.</p><h3>Sales de casa</h3><p>Ciudad del Sol. Amanece a 11 °C y sin lluvia: lleva suéter. Identificación, comprobante de la cita y una bolsa para la fruta: ya están en tu lista de qué llevar.</p></div></article>
-    <article class="escena" data-escena="1"><div class="vidrio"><p class="escena-hora">9:04 → 9:13</p><h3>🚶 Caminas a la parada</h3><p>622 metros hasta Plaza del Sol. El QR de tu PDF te lleva caminando a la parada exacta, no solo a la calle.</p></div></article>
-    <article class="escena" data-escena="2"><div class="vidrio"><p class="escena-hora">9:13 → 9:34</p><h3><span class="chip-ruta" style="--c:#05820f">C123-V1</span> Te subes al camión</h3><p>21 minutos y 7.5 km hasta la parada Pedro Loza. Ruta y horario sacados del GTFS oficial de SETRAN.</p></div></article>
-    <article class="escena" data-escena="3"><div class="vidrio"><p class="escena-hora">9:37 → 9:48</p><h3><span class="chip-ruta" style="--c:#4C8D2B">C21</span> Un transbordo corto</h3><p>Cuatro minutos hasta Calle Belén y 600 metros a pie. Un solo transbordo en todo el día.</p></div></article>
-    <article class="escena" data-escena="4"><div class="vidrio"><p class="escena-hora">9:48 a. m.</p><h3>✅ Llegas al Hospital Civil</h3><p>Tu cita es a las 10: llegas con 11 minutos de margen. El Verificador revisó tiempos y horarios antes de darte el plan, y si no cuadraba lo regresaba al Planificador.</p></div></article>
-    <article class="escena" data-escena="5"><div class="vidrio"><p class="escena-hora">10:49 → 11:12</p><h3>🚶 Al mercado, a pie</h3><p>1.8 km por el Centro. Para este tramo el Planificador eligió caminar: no hace falta camión.</p></div></article>
-    <article class="escena" data-escena="6"><div class="vidrio"><p class="escena-hora">11:12 a. m.</p><h3>🍊 Compras fruta</h3><p>Mercado Libertad, San Juan de Dios. Te dejamos media hora y revisamos que esté abierto.</p></div></article>
-    <article class="escena" data-escena="7"><div class="vidrio"><p class="escena-hora">11:44 → 12:23</p><h3><span class="chip-ruta" style="--c:#05820f">C123-V1</span> De regreso</h3><p>545 metros a la parada Independencia, 24 minutos de camión hasta Moctezuma y una caminata corta a Plaza del Sol.</p></div></article>
-    <article class="escena" data-escena="8"><div class="vidrio"><p class="escena-hora">12:23 p. m.</p><h3>👓 Recoges tus lentes</h3><p>Plaza del Sol, la última vuelta del día.</p></div></article>
-    <article class="escena" data-escena="9"><div class="vidrio"><p class="escena-hora">12:57 p. m.</p><h3>🏠 Llegas a casa</h3><p class="cierre">Día resuelto.</p>
+
+    <article class="escena"><div class="vidrio"><p class="escena-hora">La noche anterior</p><h3>✍️ Le escribes como a alguien</h3><p>Sin formularios ni direcciones exactas. Tus vueltas de mañana en un mensaje, o compartido desde WhatsApp.</p></div></article>
+    <article class="escena"><div class="vidrio"><p class="escena-hora">Agente 1 · 4.1 s</p><h3>🧠 El Intérprete entiende</h3><p>Saca 3 vueltas y separa lo que no se mueve, la cita de las 10, de lo que puede ir a cualquier hora. También anota qué llevar: identificación, comprobante, efectivo y bolsa.</p></div></article>
+    <article class="escena"><div class="vidrio"><p class="escena-hora">Agente 2 · 0.6 s</p><h3>☀️ El del Clima revisa mañana</h3><p>«Mañana amanece a 11 °C y sin lluvia.» Con pronóstico de Open-Meteo hora por hora; si va a llover, te lo dice en el plan.</p></div></article>
+    <article class="escena"><div class="vidrio"><p class="escena-hora">Agente 3 · 5.5 s</p><h3>📍 El Ubicador encuentra cada lugar</h3><p>Tu casa en Ciudad del Sol, el Hospital Civil, Plaza del Sol y el Mercado Libertad. Si un nombre no aparece en el mapa, te lo dice: no lo inventa.</p></div></article>
+    <article class="escena"><div class="vidrio"><p class="escena-hora">Agente 4 · 0.1 s</p><h3>🔎 El Buscador, cuando hace falta</h3><p>Si escribes «una farmacia» o «un cajero», busca el más cerca de tu ruta. Aquí no hizo falta: todas tus vueltas tenían lugar fijo.</p></div></article>
+    <article class="escena"><div class="vidrio"><p class="escena-hora">Agente 5 · 2.3 s</p><h3>🧮 La Matriz mide todo contra todo</h3><p>Cuánto se hace en transporte entre cada par de tus 4 lugares. Con eso se puede decidir el orden.</p></div></article>
+    <article class="escena"><div class="vidrio"><p class="escena-hora">Agentes 6 y 7 · 8.6 s</p><h3>🗺️ Planificador y Ruteador proponen</h3><p>Un primer orden para tus vueltas y los camiones y caminatas para cada tramo, con el GTFS oficial de SETRAN.</p></div></article>
+    <article class="escena"><div class="vidrio"><p class="escena-hora">Agente 8 · 0.4 s</p><h3>🛑 El Verificador lo regresa</h3><p>«Ojo: Plaza del Sol abre a las 10 y llegarías antes. Lo regreso al Planificador.» Ningún plan sale sin pasar por aquí.</p></div></article>
+    <article class="escena"><div class="vidrio"><p class="escena-hora">Vuelta 2 · 6.7 s</p><h3>🔁 Se corrige solo</h3><p>«Dejé los lentes al final, ya con la tienda abierta.» Primero la cita, luego el mercado que queda a pie, y los lentes de regreso. El Ruteador rehace los camiones.</p></div></article>
+    <article class="escena"><div class="vidrio"><p class="escena-hora">Agente 8 · 0.3 s</p><h3>✅ Ahora sí cuadra</h3><p>«Todo cuadra: llegas 11 min antes a tu cita.» Revisa horarios de apertura, horas fijas y que cada transbordo alcance.</p></div></article>
+    <article class="escena"><div class="vidrio"><p class="escena-hora">Agente 9 · 29.7 s en total</p><h3>📦 El Armador te lo entrega</h3><p>Un PDF con mapa y QR por tramo, un evento por salida en tu calendario y el panel Mi día en Deska con la cuenta regresiva. Ya puedes dormir.</p></div></article>
+
+    <article class="escena"><div class="vidrio"><p class="escena-hora">9:04 a. m.</p><h3>Sales de casa</h3><p>Ciudad del Sol, 11 °C. Deska ya te dijo cuánto falta, y en tu lista de qué llevar están la identificación, el comprobante de la cita y una bolsa para la fruta.</p></div></article>
+    <article class="escena"><div class="vidrio"><p class="escena-hora">9:04 → 9:13</p><h3>🚶 Caminas a la parada</h3><p>622 metros hasta Plaza del Sol. El QR de tu PDF te lleva caminando a la parada exacta, no solo a la calle.</p></div></article>
+    <article class="escena"><div class="vidrio"><p class="escena-hora">9:13 → 9:34</p><h3><span class="chip-ruta" style="--c:#05820f">C123-V1</span> Te subes al camión</h3><p>21 minutos y 7.5 km hasta la parada Pedro Loza. Tu calendario te dijo a qué hora salir y en qué parada subir.</p></div></article>
+    <article class="escena"><div class="vidrio"><p class="escena-hora">9:37 → 9:48</p><h3><span class="chip-ruta" style="--c:#4C8D2B">C21</span> Un transbordo corto</h3><p>Cuatro minutos hasta Calle Belén y 600 metros a pie. Un solo transbordo en todo el día.</p></div></article>
+    <article class="escena"><div class="vidrio"><p class="escena-hora">9:48 a. m.</p><h3>✅ Llegas al Hospital Civil</h3><p>Tu cita es a las 10: llegas con 11 minutos de margen, como prometió el Verificador.</p></div></article>
+    <article class="escena"><div class="vidrio"><p class="escena-hora">10:49 → 11:12</p><h3>🚶 Al mercado, a pie</h3><p>1.8 km por el Centro. Para este tramo el Planificador eligió caminar: no hace falta camión.</p></div></article>
+    <article class="escena"><div class="vidrio"><p class="escena-hora">11:12 a. m.</p><h3>🍊 Compras fruta</h3><p>Mercado Libertad, San Juan de Dios. Te dejamos media hora, con efectivo y bolsa en tu lista.</p></div></article>
+    <article class="escena"><div class="vidrio"><p class="escena-hora">11:44 → 12:23</p><h3><span class="chip-ruta" style="--c:#05820f">C123-V1</span> De regreso</h3><p>545 metros a la parada Independencia, 24 minutos de camión hasta Moctezuma y una caminata corta a Plaza del Sol.</p></div></article>
+    <article class="escena"><div class="vidrio"><p class="escena-hora">12:23 p. m.</p><h3>👓 Recoges tus lentes</h3><p>Plaza del Sol, ya abierta. Justo lo que corrigió la vuelta 2.</p></div></article>
+    <article class="escena"><div class="vidrio"><p class="escena-hora">12:57 p. m.</p><h3>🏠 Llegas a casa</h3><p class="cierre">Día resuelto.</p>
       <dl class="cifras"><div><dt>Vueltas</dt><dd>3</dd></div><div><dt>En camión</dt><dd>47 min</dd></div><div><dt>Caminando</dt><dd>65 min</dd></div><div><dt>Pasajes</dt><dd>$28.50</dd></div></dl>
-      <a class="boton" href="#mensaje">Resolver mi día</a></div></article>
+      <a class="boton" href="#herramienta">Resolver mi día</a></div></article>
   </div>
 </section>
 
+</div>
+
 <div class="portada">
-
-  <section class="bloque" id="como" aria-labelledby="t-como">
-    <p class="antetitulo">Así funciona</p>
-    <h2 id="t-como">Escribes una vez. Te llevas el día armado.</h2>
-    <ol class="pasos">
-      <li><span class="num">1</span><div><strong>Escribe tus vueltas</strong><p>Como se lo dirías a alguien: la cita, el mandado, la hora a la que sales. También puedes compartirlo desde WhatsApp.</p></div></li>
-      <li><span class="num">2</span><div><strong>Nueve agentes lo resuelven</strong><p>Ubican cada lugar, revisan el clima, buscan camión, Mi Macro y Tren en las rutas de SETRAN, ordenan tus vueltas y verifican que llegues a tiempo. Si algo no cuadra, lo vuelven a acomodar.</p></div></li>
-      <li><span class="num">3</span><div><strong>Sal a la hora que te dicen</strong><p>Te llevas un PDF con mapa y QR de cada parada, los eventos en tu calendario y una cuenta regresiva en Deska.</p></div></li>
-    </ol>
-  </section>
-
-  <section class="bloque contraste" aria-labelledby="t-google">
-    <p class="antetitulo">Por qué existe</p>
-    <h2 id="t-google">Las apps de rutas te llevan de A&nbsp;a&nbsp;B. Tu día no es de A&nbsp;a&nbsp;B.</h2>
-    <blockquote class="cita">
-      <p>En Google Maps puedes agregar varios destinos en todos los modos <strong>«excepto transporte público o vuelo»</strong>.</p>
-      <footer>— <a class="enlace" href="https://support.google.com/maps/answer/144339?hl=es" rel="noopener">Ayuda de Google Maps</a></footer>
-    </blockquote>
-    <ul class="diferencias">
-      <li><strong>Ordena varias vueltas</strong> en camión, Mi Macro y Tren Ligero, no solo un viaje.</li>
-      <li><strong>Respeta tus horas fijas</strong>: tu cita va primero y te dice si llegas con margen.</li>
-      <li><strong>Te avisa qué llevar</strong> según el clima de mañana a la hora en que vas a estar en la calle.</li>
-      <li><strong>Te deja algo en la mano</strong>: un PDF para imprimir o mandar, y alarmas en tu calendario.</li>
-    </ul>
-  </section>
-
-  <section class="bloque" aria-labelledby="t-objetos">
+<section class="bloque solo-portada" aria-labelledby="t-objetos">
     <p class="antetitulo">Lo que te llevas</p>
     <h2 id="t-objetos">Tres formas de no perderte mañana</h2>
     <div class="objetos">
@@ -116,7 +140,7 @@
     </div>
   </section>
 
-  <section class="bloque" aria-labelledby="t-honesto">
+  <section class="bloque solo-portada" aria-labelledby="t-honesto">
     <p class="antetitulo">Con los pies en la tierra</p>
     <h2 id="t-honesto">Lo que todavía no hace</h2>
     <ul class="diferencias">
@@ -126,18 +150,58 @@
     </ul>
   </section>
 
-  <section class="bloque final">
-    <h2>¿Qué tienes que hacer mañana?</h2>
-    <a class="boton" href="#mensaje">Resolver mi día</a>
-    <p class="pie"><a class="enlace" href="/traza/demo">Ver una corrida de ejemplo</a></p>
-  </section>
-
-  <footer class="creditos">
-    <p>Hecho en Guadalajara para el Deskathon 2026.</p>
-    <p>Datos: SETRAN (GTFS) con OpenTripPlanner · OpenStreetMap · Open-Meteo.</p>
-  </footer>
+  
 </div>
+
+<main class="pagina herramienta" id="herramienta">
+  <a class="marca solo-app" href="/"><img src="/static/iconos/icono.svg" alt="">Día resuelto</a>
+  <p class="antetitulo solo-portada">Ahora tú</p>
+  <h1 id="mensaje-titulo">¿Qué tienes que hacer mañana?</h1>
+  <p class="sub">Escríbelo como se lo dirías a alguien. Te armamos el día en camión, Mi Macro y Tren, con horarios, clima y qué llevar.</p>
+
+  <form id="forma">
+    <p class="aviso-compartido" id="compartido" hidden>📩 Recibimos tu mensaje. Revísalo y toca «Resolver mi día».</p>
+    <label for="mensaje" class="sub" style="display:block;margin-bottom:6px">Tus vueltas</label>
+    <textarea id="mensaje" name="mensaje" required
+      placeholder="Ej.: Mañana salgo de Ciudad del Sol a las 8:30. Cita en el Hospital Civil a las 10, recoger lentes en Plaza del Sol y comprar fruta en San Juan de Dios."></textarea>
+    <button type="button" class="enlace" id="ejemplo" style="margin-top:8px">Usar un ejemplo</button>
+    <div class="casa">
+      <label for="origen">🏠 ¿De dónde sales? <span class="sub">(tu casa, opcional)</span></label>
+      <input id="origen" name="origen" type="text" autocomplete="street-address" maxlength="200"
+        placeholder="Ej.: Av. Patria 1891, Zapopan">
+      <p class="sub nota-casa" id="nota-casa">Se guarda solo en este celular. Si la dejas vacía, calculamos desde el Centro.</p>
+    </div>
+    <button class="boton" id="enviar">Resolver mi día</button>
+    <p class="error" id="error" role="alert" hidden></p>
+  </form>
+
+  <p class="pie">Guadalajara · Sin carro · Gratis y sin registrarte<br>
+    <a class="enlace" href="/traza/demo">¿Sin tiempo? Mira una corrida de ejemplo</a></p>
+
+  <section class="instalar solo-portada" id="instalar" aria-labelledby="t-instalar">
+    <h2 id="t-instalar">Llévala en tu celular</h2>
+    <p class="sub">Se instala como app, sin tienda y sin registrarte. Y desde WhatsApp puedes compartirle tus vueltas directo.</p>
+    <button type="button" class="boton" id="instalar-boton" hidden>Instalar Día resuelto</button>
+    <ol class="pasos-ios" id="pasos-ios" hidden>
+      <li>Toca <strong>Compartir</strong> <span aria-hidden="true">⬆️</span> en la barra del navegador.</li>
+      <li>Elige <strong>«Agregar a inicio»</strong>.</li>
+    </ol>
+    <div class="instalar-qr" id="instalar-qr">
+      <img src="/static/portada/qr-app.svg" alt="Código QR para abrir Día resuelto en tu celular" width="132" height="132" loading="lazy">
+      <p>¿Estás en la computadora? Escanea con tu celular y agrégala a tu inicio.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="creditos">
+  <p>Hecho en Guadalajara para el Deskathon 2026.</p>
+  <p>Datos: SETRAN (GTFS) con OpenTripPlanner · OpenStreetMap · Open-Meteo.</p>
+</footer>
+
+<a class="cta-fija solo-portada" id="cta-fija" href="#herramienta">Resolver mi día</a>
+
 <script src="/static/inicio.js"></script>
+<script src="/static/portada.js" defer></script>
 <script src="/static/recorrido.js" defer></script>
 </body>
 </html>
