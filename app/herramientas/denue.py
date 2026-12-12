@@ -103,8 +103,20 @@ def formato_nombre(texto: str) -> str:
     return " ".join(palabras)
 
 
+# En escuelas y clínicas el número ES el nombre («Preparatoria 5», «UMF 46»): ubicar lo
+# usa para no confundir la 46 con la 34.
+_INSTITUCION_NUMERADA = re.compile(
+    r"\b(?:cl[ií]nica|umf|hgz|hgr|hospital|unidad|m[oó]dulo|escuela|primaria|secundaria|"
+    r"telesecundaria|preparatoria|prepa|cbtis|cetis|conalep|consultorio|centro de salud|"
+    r"preescolar|kinder|jard[ií]n de niños)\s+#?\d{1,5}$",
+    re.IGNORECASE,
+)
+
+
 def sin_numero_de_tienda(nombre: str) -> str:
     """«Office Max 197» → «Office Max»; respeta «Hospital General Regional No. 46»."""
+    if _INSTITUCION_NUMERADA.search(nombre):
+        return nombre
     limpio = re.sub(r"(?<!\bNo\.)(?<!\bNo)\s+#?\d{1,5}$", "", nombre)
     return limpio or nombre
 
