@@ -305,3 +305,16 @@ def test_nominatim_mock_transport(tmp_path, monkeypatch):
     resultado = nominatim.buscar("Hospital", cliente)
     cliente.close()
     assert resultado[0]["lat"] == 20.67
+
+
+def test_google_sin_permiso_usa_openstreetmap(monkeypatch):
+    """Si Google responde 403, el plan sigue con Nominatim en vez de fallar."""
+    import httpx
+
+    from app.herramientas import google_places
+
+    monkeypatch.setenv("GOOGLE_MAPS_API_KEY", "prueba")
+    monkeypatch.setenv("MODO_DEMO", "0")
+    monkeypatch.setattr(google_places, "_leer_cache", lambda: {}, raising=False)
+    cliente = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(403, json={})))
+    assert google_places.buscar("Plaza del Sol", client=cliente) == []

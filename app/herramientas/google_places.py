@@ -1,6 +1,7 @@
 """Cliente opcional de Google Places con caché local."""
 
 import json
+import logging
 import os
 import threading
 import unicodedata
@@ -13,6 +14,15 @@ from app.config import CAJA_ZMG
 from app.plan import Horario
 
 _URL = "https://places.googleapis.com/v1/places:searchText"
+_LOG = logging.getLogger(__name__)
+_avisados: set = set()
+
+
+def _avisar(motivo) -> None:
+    """Un solo aviso por motivo en el log; nunca incluye la llave."""
+    if motivo not in _avisados:
+        _avisados.add(motivo)
+        _LOG.warning("Google Places no disponible (%s); uso OpenStreetMap", motivo)
 _CACHE = Path(__file__).resolve().parents[2] / ".cache" / "google.json"
 _LOCK = threading.Lock()
 
@@ -95,7 +105,10 @@ def buscar(
                 },
                 timeout=15.0,
             )
-            respuesta.raise_for_status()
+            if respuesta.status_code >= 400:
+                # Llave sin permiso, cuota o caída de Google: se sigue con OpenStreetMap.
+                _avisar(respuesta.status_code)
+                return []
             resultados = []
             for item in respuesta.json().get("places", []):
                 ubicacion = item.get("location", {})
@@ -113,6 +126,9 @@ def buscar(
             cache[clave] = resultados
             _escribir_cache(cache)
             return resultados
+        except httpx.HTTPError:
+            _avisar("red")
+            return []
         finally:
             if propio:
                 http.close()
