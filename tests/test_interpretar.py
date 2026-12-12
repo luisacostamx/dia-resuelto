@@ -163,3 +163,18 @@ def test_mensaje_sin_vueltas_avisa(monkeypatch):
     monkeypatch.setattr(interpretar, "llamar_estructurado", lambda *a: _interpretacion([]))
     with pytest.raises(interpretar.SinVueltas):
         interpretar.nodo({"mensaje": "hola"})
+
+
+def test_farmacia_y_cajero_son_vueltas_rapidas(monkeypatch):
+    import app.nodos.interpretar as interpretar
+
+    farmacia = _pendiente("t1").model_copy(
+        update={"descripcion": "Surtir la receta", "nombre_lugar": "una farmacia",
+                "lugar_texto": "una farmacia", "categoria": "salud", "generico": True}
+    )
+    cita = _pendiente("t2", tipo="fija", hora="10:00").model_copy(
+        update={"descripcion": "Cita médica", "nombre_lugar": "Hospital Civil", "categoria": "salud"}
+    )
+    salida, _ = interpretar._duraciones_base([farmacia, cita], "pasar a una farmacia y cita a las 10")
+    assert salida[0].duracion_min == 15
+    assert salida[1].duracion_min == 60

@@ -122,3 +122,13 @@ def test_farmacia_cercana_usa_denue_tras_google_vacio(monkeypatch):
 
     assert llamadas == [("farmacia", (20.68, -103.34), 800)]
     assert salida["lugares"]["t1"].fuente == "denue"
+
+
+def test_formato_nombre_de_denue():
+    from app.herramientas.denue import formato_nombre
+
+    assert formato_nombre("FARMACIA CARREY") == "Farmacia Carrey"
+    assert formato_nombre("HOSPITAL GENERAL REGIONAL NO 46") == "Hospital General Regional No. 46"
+    assert formato_nombre("TIENDA IMSS DEL CAMPESINO") == "Tienda IMSS del Campesino"
+    assert formato_nombre("LAZARO CARDENAS 2063, 8 DE JULIO") == "Lazaro Cardenas 2063, 8 de Julio"
+    assert formato_nombre("Plaza del Sol") == "Plaza del Sol"

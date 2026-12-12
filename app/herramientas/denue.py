@@ -40,6 +40,36 @@ def _escribir_cache(datos: dict[str, list[dict]]) -> None:
     temporal.replace(_CACHE)
 
 
+_MINUSCULAS = {"de", "del", "la", "las", "los", "el", "y", "e", "en", "a", "al", "con", "para"}
+_SIGLAS = {"IMSS", "ISSSTE", "CFE", "SAT", "UMF", "HGZ", "HGR", "DIF", "SEP", "UDG", "UAG", "ITESO",
+           "SA", "CV", "SC", "IPN", "INE", "SIAPA", "OXXO", "BBVA", "HSBC", "CETIS", "CBTIS"}
+
+
+def formato_nombre(texto: str) -> str:
+    """«FARMACIA CARREY» → «Farmacia Carrey»; respeta siglas (IMSS, CFE) y artículos."""
+    if not texto or texto != texto.upper():
+        return texto
+    palabras = []
+    for indice, palabra in enumerate(texto.split()):
+        limpia = palabra.strip(".,;:()")
+        if limpia in _SIGLAS:
+            palabras.append(palabra)
+        elif indice and limpia.casefold() in _MINUSCULAS:
+            palabras.append(palabra.casefold())
+        elif limpia == "NO":
+            palabras.append(palabra.replace("NO", "No."))
+        else:
+            palabras.append(palabra.capitalize())
+    return " ".join(palabras)
+
+
+def _formatear(resultado: dict) -> dict:
+    return resultado | {
+        "nombre": formato_nombre(resultado.get("nombre", "")),
+        "direccion": formato_nombre(resultado.get("direccion", "")),
+    }
+
+
 def _avisar() -> None:
     """Registra un único aviso sin incluir detalles que puedan contener el token."""
     global _AVISADO
@@ -63,7 +93,7 @@ def buscar(
     with _LOCK:
         cache = _leer_cache()
         if clave in cache:
-            return cache[clave]
+            return [_formatear(r) for r in cache[clave]]
         propio = client is None
         http = client
         try:
@@ -101,7 +131,7 @@ def buscar(
             if resultados:
                 cache[clave] = resultados
                 _escribir_cache(cache)
-            return resultados
+            return [_formatear(r) for r in resultados]
         except Exception:
             _avisar()
             return []

@@ -59,6 +59,16 @@ _DURACIONES = {
 }
 
 
+# Vueltas rápidas: surtir una receta, sacar dinero, comprar algo en la tienda. Aunque la
+# farmacia sea «salud», no es una cita de una hora.
+_RAPIDAS = re.compile(
+    r"\b(?:farmacia|receta|medicina|medicamento|cajero|oxxo|7-eleven|tortill\w*|abarrotes|"
+    r"papeler\w*|tiendita|tienda de la esquina)\b",
+    re.IGNORECASE,
+)
+_DURACION_RAPIDA = 15
+
+
 def _duraciones_base(
     pendientes: list[Pendiente], mensaje: str
 ) -> tuple[list[Pendiente], list[str]]:
@@ -68,6 +78,8 @@ def _duraciones_base(
     for pendiente in pendientes:
         texto = f"{pendiente.descripcion} {pendiente.nombre_lugar}".casefold()
         duracion = _DURACIONES.get(pendiente.categoria, 30)
+        if _RAPIDAS.search(f"{texto} {pendiente.lugar_texto}") and pendiente.tipo != "fija":
+            duracion = _DURACION_RAPIDA
         evento = pendiente.categoria == "evento" or any(
             palabra in texto for palabra in ("hackatón", "jornada", "clase", "curso", "junta")
         )
