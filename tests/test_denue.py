@@ -154,4 +154,6 @@ def test_sin_numero_de_tienda():
     assert sin_numero_de_tienda(hgr) == hgr
     assert sin_numero_de_tienda("Farmacia Carrey") == "Farmacia Carrey"
     assert sin_numero_de_tienda("Escuela Preparatoria 5") == "Escuela Preparatoria 5"
-    assert sin_numero_de_tienda("Unidad de Medicina Familiar 46") == "Unidad de Medicina Familiar 46"
+    assert (
+        sin_numero_de_tienda("Unidad de Medicina Familiar 46") == "Unidad de Medicina Familiar 46"
+    )

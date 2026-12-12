@@ -210,13 +210,13 @@ def test_un_oxxo_es_generico():
 @pytest.mark.parametrize(
     ("mensaje", "esperada"),
     [
-        ("El lunes salgo a las 8 de la mañana", "2026-12-14"),   # sábado → lunes 14
+        ("El lunes salgo a las 8 de la mañana", "2026-12-14"),  # sábado → lunes 14
         ("el martes voy al banco", "2026-12-15"),
-        ("el sábado voy al tianguis", "2026-12-19"),            # hoy es sábado: el próximo
+        ("el sábado voy al tianguis", "2026-12-19"),  # hoy es sábado: el próximo
         ("hoy sábado voy al tianguis", "2026-12-12"),
         ("mañana voy al banco a las 10 de la mañana", "2026-12-13"),
         ("pasado mañana voy al banco", "2026-12-14"),
-        ("salgo a las 8 de la mañana al banco", None),            # «de la mañana» es hora
+        ("salgo a las 8 de la mañana al banco", None),  # «de la mañana» es hora
         ("el lunes o el martes, cuando se pueda", None),
     ],
 )

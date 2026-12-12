@@ -243,8 +243,17 @@ def _hora_salida_explicita(mensaje: str) -> str | None:
     return f"{hora:02d}:{minuto:02d}"
 
 
-_DIAS = {"lunes": 0, "martes": 1, "miercoles": 2, "miércoles": 2, "jueves": 3,
-         "viernes": 4, "sabado": 5, "sábado": 5, "domingo": 6}
+_DIAS = {
+    "lunes": 0,
+    "martes": 1,
+    "miercoles": 2,
+    "miércoles": 2,
+    "jueves": 3,
+    "viernes": 4,
+    "sabado": 5,
+    "sábado": 5,
+    "domingo": 6,
+}
 _NOMBRES_DIA = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
 
 
@@ -256,8 +265,12 @@ def fecha_del_mensaje(mensaje: str, hoy: date) -> date | None:
     semana, se usa el próximo; «de la mañana» es una hora, no un día.
     """
     texto = mensaje.casefold()
-    dias = {_DIAS[d] for d in re.findall(
-        r"\b(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)\b", texto)}
+    dias = {
+        _DIAS[d]
+        for d in re.findall(
+            r"\b(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)\b", texto
+        )
+    }
     if len(dias) == 1:
         (dia,) = dias
         delta = (dia - hoy.weekday()) % 7
