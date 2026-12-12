@@ -122,9 +122,9 @@
   for (const t of v.tramos) el(gFantasma, "path", { class: "fantasma", d: t.d });
   const tramos = rutas(svg, defs);
 
-  // Lugares: 0 casa (Santa Tere), 1 Hospital Civil, 2 CFE Plaza Patria, 3 Mercado Corona (orden de viaje.json).
+  // Lugares: 0 casa (Santa Tere), 1 Hospital Civil, 2 Farmacia Carrey, 3 CFE Plaza Patria, 4 Mercado Corona (orden de viaje.json).
   const L = v.lugares.map((l) => l.xy);
-  const CORTO = ["Casa", "Hospital Civil", "CFE Plaza Patria", "Mercado Corona"];
+  const CORTO = ["Casa", "Hospital Civil", "Farmacia", "CFE Plaza Patria", "Mercado Corona"];
   const lineas = (padre, pares, clase) => pares.map(([a, b]) => {
     const p = el(padre, "path", { class: clase, d: trazo([L[a], L[b]]) });
     const largo = p.getTotalLength();
@@ -132,18 +132,19 @@
     p.style.strokeDashoffset = largo;
     return { p, largo };
   });
-  const matriz = lineas(gMatriz, [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]], "linea-matriz");
-  // El orden del Planificador: la cita primero, luego la CFE y el mercado de regreso.
+  const matriz = lineas(gMatriz, [[0, 1], [0, 3], [0, 4], [1, 3], [1, 4], [2, 3], [2, 4], [3, 4]], "linea-matriz");
+  // El orden del Planificador: la cita, la farmacia de junto, la CFE y el mercado de regreso.
   // (Si el Verificador lo regresara, aquí se dibujaría una segunda vuelta; en esta corrida cuadró a la primera.)
-  const v1 = lineas(gV1, [[0, 1], [1, 2], [2, 3], [3, 0]], "linea-orden");
-  const ORDEN_V1 = { 1: 1, 2: 2, 3: 3 };
+  const v1 = lineas(gV1, [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0]], "linea-orden");
+  const ORDEN_V1 = { 1: 1, 2: 2, 3: 3, 4: 4 };
 
-  const radar = [1, 2, 3].map((i) => el(svg, "circle", { class: "radar", cx: L[i][0], cy: L[i][1], r: "0" }));
+  const radar = [1, 2, 3, 4].map((i) => el(svg, "circle", { class: "radar", cx: L[i][0], cy: L[i][1], r: "0" }));
   const lugares = v.lugares.map((l, i) => {
     const g = el(svg, "g", { class: `lugar ${i ? "" : "casa"}`, transform: `translate(${l.xy[0]} ${l.xy[1]})` });
     el(g, "circle", { r: "6" });
     const abajo = CORTO[i] === "Mercado Corona";
-    const texto = el(g, "text", abajo ? { x: "-4", y: "22" } : { x: "11", y: "4" });
+    const izquierda = CORTO[i] === "Farmacia"; // está a 154 m del hospital: su nombre va del otro lado
+    const texto = el(g, "text", abajo ? { x: "-4", y: "22" } : izquierda ? { x: "-11", y: "16", "text-anchor": "end" } : { x: "11", y: "4" });
     texto.textContent = CORTO[i];
     const num = el(g, "text", { class: "orden", x: "0", y: "4", "text-anchor": "middle" });
     return { g, num };
@@ -155,21 +156,21 @@
   // ---------- escenas ----------
   // Agentes (0–10): segundos reales de la corrida de la demo. Día (11–20): minutos del día.
   const AGENTES = [
-    { seg: [0, 1.4], modo: "✍️ Tu mensaje" },
-    { seg: [1.4, 11.0], modo: "📍 Ubicar y planear" },
-    { seg: [11.0, 11.6], modo: "✅ Verificador" },
-    { seg: [11.6, 11.7], modo: "📲 Listo" },
+    { seg: [0, 1.5], modo: "✍️ Tu mensaje" },
+    { seg: [1.5, 8.9], modo: "📍 Ubicar, buscar y planear" },
+    { seg: [8.9, 9.6], modo: "✅ Verificador" },
+    { seg: [9.6, 9.7], modo: "📲 Listo" },
   ];
   const DIA = [
     { t: [539.73, 556.72], tramos: [0, 1, 2], modo: "🚌 C123-V2", aviso: "<b>📍 Google Maps · Ir a la parada</b>José Clemente Orozco · en tu esquina" },
-    { t: [632.05, 662.48], tramos: [3, 4, 5, 6, 7], modo: "🚌 T15-C06 · C85", aviso: "<b>📅 Calendario · 10:32</b>🚌 T15-C06 y C85 → CFE Plaza Patria" },
-    { t: [725.98, 744.48], tramos: [8, 9, 10], modo: "🚆 Tren Ligero L3", aviso: "<b>🔔 Deska · Mi día</b>Siguiente: Tren Ligero 12:08 · Plaza Patria" },
-    { t: [777.12, 786.33], tramos: [11, 12, 13], modo: "🏠 De vuelta", final: true },
+    { t: [630.0, 674.78], tramos: [3, 4, 5, 6], modo: "💊 Farmacia · 🚆 L3", aviso: "<b>📅 Calendario · 10:50</b>🚆 Tren Ligero → CFE Plaza Patria · Sube en Santuario" },
+    { t: [737.98, 756.48], tramos: [7, 8, 9], modo: "🚆 Tren Ligero L3", aviso: "<b>🔔 Deska · Mi día</b>Siguiente: Tren Ligero 12:20 · Plaza Patria" },
+    { t: [787.12, 796.33], tramos: [10, 11, 12], modo: "🏠 De vuelta", final: true },
   ];
   const NA = AGENTES.length;
-  const INICIO = 539.73, FIN = 786.33, TOTAL_S = 11.7;
+  const INICIO = 539.73, FIN = 796.33, TOTAL_S = 9.7;
   // [escena del día, lugar] que queda marcado como visitado.
-  const VISITA = [[0, 0], [0, 1], [1, 2], [2, 3]];
+  const VISITA = [[0, 0], [0, 1], [1, 2], [1, 3], [2, 4]];
 
   // ---------- cámara ----------
   const todo = holgura(cajaDe(tramos.map((t) => t.linea)), 1.15, 200);
@@ -193,8 +194,8 @@
   const burbuja = $("burbuja"), burbujaTexto = $("burbuja-texto"), chips = [...$("tareas-chips").children];
   const selloNo = $("sello-no"), selloSi = $("sello-si"), entregables = $("entregables"), aviso = $("aviso");
   const MENSAJE = v.mensaje || "";
-  const MARCAS_AGENTES = "<span>0 s</span><span>Entender</span><span>Ubicar</span><span>Planear</span><span>Verificar</span><span>11.7 s</span>";
-  const MARCAS_DIA = "<span>8:59</span><span>Hospital</span><span>CFE</span><span>Mercado</span><span>1:06</span>";
+  const MARCAS_AGENTES = "<span>0 s</span><span>Entender</span><span>Ubicar</span><span>Planear</span><span>Verificar</span><span>9.7 s</span>";
+  const MARCAS_DIA = "<span>8:59</span><span>Hospital</span><span>Farmacia</span><span>CFE</span><span>Mercado</span><span>1:16</span>";
   let marcasActuales = "";
   const ponerMarcas = (html) => { if (html !== marcasActuales) { marcas.innerHTML = html; marcasActuales = html; } };
   const articulos = [...seccion.querySelectorAll(".escena")];

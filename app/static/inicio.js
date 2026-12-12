@@ -1,6 +1,6 @@
 // La herramienta: un chat para mandar tus vueltas (escritas o compartidas desde otra app) a los agentes.
 const EJEMPLO =
-  "Mañana salgo de la colonia Santa Tere a las 8. Tengo cita en el Hospital Civil a las 9:30, luego pagar la luz en la CFE de Plaza Patria, comprar fruta en el Mercado Corona y regresar a casa.";
+  "Mañana salgo de la colonia Santa Tere a las 8. Tengo cita en el Hospital Civil a las 9:30, luego surtir la receta en una farmacia (son 15 minutos), pagar la luz en la CFE de Plaza Patria, comprar fruta en el Mercado Corona y regresar a casa.";
 
 const forma = document.querySelector("#forma");
 const caja = document.querySelector("#mensaje");

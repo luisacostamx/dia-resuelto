@@ -1,7 +1,7 @@
 {
   "version": 1,
   "fecha": "2026-12-12",
-  "mensaje_original": "Mañana salgo de la colonia Santa Tere a las 8. Tengo cita en el Hospital Civil a las 9:30, luego pagar la luz en la CFE de Plaza Patria, comprar fruta en el Mercado Corona y regresar a casa.",
+  "mensaje_original": "Mañana salgo de la colonia Santa Tere a las 8. Tengo cita en el Hospital Civil a las 9:30, luego surtir la receta en una farmacia (son 15 minutos), pagar la luz en la CFE de Plaza Patria, comprar fruta en el Mercado Corona y regresar a casa.",
   "origen": {
     "nombre": "colonia Santa Tere",
     "direccion": "Colonia Americana, Calle Juan Manuel, Santa Tere",
@@ -42,6 +42,24 @@
     },
     {
       "id": "t2",
+      "descripcion": "Surtir la receta en una farmacia",
+      "tipo": "flexible",
+      "hora_fija": null,
+      "duracion_min": 15,
+      "lugar": {
+        "nombre": "Farmacia Carrey",
+        "direccion": "CORONEL CALDERON 764, CENTRO BARRANQUITAS",
+        "lat": 20.68802955,
+        "lon": -103.34277997,
+        "fuente": "denue",
+        "horario": null
+      },
+      "que_llevar": [],
+      "despues_de": "t1",
+      "hora_limite": null
+    },
+    {
+      "id": "t3",
       "descripcion": "Pagar la luz en la CFE de Plaza Patria",
       "tipo": "flexible",
       "hora_fija": null,
@@ -58,11 +76,11 @@
         }
       },
       "que_llevar": [],
-      "despues_de": "t1",
+      "despues_de": "t2",
       "hora_limite": null
     },
     {
-      "id": "t3",
+      "id": "t4",
       "descripcion": "Comprar fruta en el Mercado Corona",
       "tipo": "flexible",
       "hora_fija": null,
@@ -79,7 +97,7 @@
         }
       },
       "que_llevar": [],
-      "despues_de": "t2",
+      "despues_de": "t3",
       "hora_limite": null
     }
   ],
@@ -166,12 +184,12 @@
     {
       "tipo": "tramo",
       "desde": "Hospital Civil",
-      "hasta": "CFE",
-      "sale": "2026-12-12T10:32:03-06:00",
-      "llega": "2026-12-12T11:02:29-06:00",
-      "duracion_min": 30,
-      "costo_mxn": 19.0,
-      "transbordos": 1,
+      "hasta": "Farmacia Carrey",
+      "sale": "2026-12-12T10:30:00-06:00",
+      "llega": "2026-12-12T10:31:58-06:00",
+      "duracion_min": 2,
+      "costo_mxn": 0.0,
+      "transbordos": 0,
       "pasos": [
         {
           "modo": "caminar",
@@ -179,94 +197,94 @@
           "ruta": null,
           "sube_en": null,
           "baja_en": null,
-          "sale": "2026-12-12T10:32:03-06:00",
-          "llega": "2026-12-12T10:39:17-06:00",
-          "distancia_m": 571.73,
-          "geometria": "kng}B|gwuRKoCP?fCIdAEbACNA?HH|C?NTnJ?LLAB?B?`@A?C"
-        },
-        {
-          "modo": "camion",
-          "letrero": "Mesa de los Ocotes",
-          "ruta": {
-            "corta": "T15-C06",
-            "nombre": "Hospital Civil",
-            "color": "#05820F"
-          },
-          "sube_en": {
-            "nombre": "Hospital Civil Viejo",
-            "lat": 20.6853428,
-            "lon": -103.3454605,
-            "parada_id": "1:S00005162",
-            "codigo": null
-          },
-          "baja_en": {
-            "nombre": "La Normal",
-            "lat": 20.6938157,
-            "lon": -103.3482715,
-            "parada_id": "1:S00002811",
-            "codigo": null
-          },
-          "sale": "2026-12-12T10:39:17-06:00",
-          "llega": "2026-12-12T10:44:05-06:00",
-          "distancia_m": 1199.0,
-          "geometria": "kbg}BltwuReKVuFLaCFAz@Hp@@pBFtFcGRqAB{Q^"
-        },
-        {
-          "modo": "caminar",
-          "letrero": null,
-          "ruta": null,
-          "sube_en": null,
-          "baja_en": null,
-          "sale": "2026-12-12T10:44:05-06:00",
-          "llega": "2026-12-12T10:46:27-06:00",
-          "distancia_m": 184.36,
-          "geometria": "iwh}BvexuR?@Q?QEgACCGGSISACIOIKOOWQEAMIEAMCc@KA?AD"
-        },
-        {
-          "modo": "camion",
-          "letrero": "Parque Real",
-          "ruta": {
-            "corta": "C85",
-            "nombre": "C85",
-            "color": "#4C8D2B"
-          },
-          "sube_en": {
-            "nombre": "Avenida Fray Antonio Alcalde",
-            "lat": 20.69517,
-            "lon": -103.34755,
-            "parada_id": "1:mxc_C120_STP_148",
-            "codigo": null
-          },
-          "baja_en": {
-            "nombre": "Avenida Manuel Ávila Camacho",
-            "lat": 20.71324,
-            "lon": -103.37635,
-            "parada_id": "1:mxc_C136_STP_43",
-            "codigo": null
-          },
-          "sale": "2026-12-12T10:48:51-06:00",
-          "llega": "2026-12-12T11:00:42-06:00",
-          "distancia_m": 3662.0,
-          "geometria": "{_i}BdbxuRE?S?SBI@IBMDOHWLMNMNIRGTAX@^Hd@LZRZZXu@rA_DnFwAjC]j@aAbB{@~AmC`F]n@qBlDuAbCUb@ABo@lAWd@IL_@p@CFa@t@iArBGJsDxGgApBCBg@z@aAfBWd@a@p@sAfC[h@oAzBgAlBs@pA_@p@OXe@x@i@~@yDdHaBxCw@vAYf@mEbIcDzFS^aHbMyAjCO\\iEhI{@|AgBrCWd@"
-        },
-        {
-          "modo": "caminar",
-          "letrero": null,
-          "ruta": null,
-          "sube_en": null,
-          "baja_en": null,
-          "sale": "2026-12-12T11:00:42-06:00",
-          "llega": "2026-12-12T11:02:29-06:00",
-          "distancia_m": 143.14,
-          "geometria": "wpl}Bdu}uRJH@C\\o@FKXi@R_@t@sABG"
+          "sale": "2026-12-12T10:30:00-06:00",
+          "llega": "2026-12-12T10:31:58-06:00",
+          "distancia_m": 153.56,
+          "geometria": "kng}B|gwuRKoCW@sBF"
         }
       ]
     },
     {
       "tipo": "parada",
       "tarea_id": "t2",
-      "llegada": "2026-12-12T11:02:29-06:00",
-      "salida": "2026-12-12T12:02:29-06:00",
+      "llegada": "2026-12-12T10:31:58-06:00",
+      "salida": "2026-12-12T10:46:58-06:00",
+      "margen_min": 0,
+      "lugar": {
+        "nombre": "Farmacia Carrey",
+        "direccion": "CORONEL CALDERON 764, CENTRO BARRANQUITAS",
+        "lat": 20.68802955,
+        "lon": -103.34277997,
+        "fuente": "denue",
+        "horario": null
+      }
+    },
+    {
+      "tipo": "tramo",
+      "desde": "Farmacia Carrey",
+      "hasta": "CFE",
+      "sale": "2026-12-12T10:50:49-06:00",
+      "llega": "2026-12-12T11:14:47-06:00",
+      "duracion_min": 24,
+      "costo_mxn": 9.5,
+      "transbordos": 0,
+      "pasos": [
+        {
+          "modo": "caminar",
+          "letrero": null,
+          "ruta": null,
+          "sube_en": null,
+          "baja_en": null,
+          "sale": "2026-12-12T10:50:49-06:00",
+          "llega": "2026-12-12T11:04:41-06:00",
+          "distancia_m": 911.9,
+          "geometria": "csg}BvcwuRrBGVAP?fCIdAEbACNAB?D?JA?J@RFfC?F?FH?FdB?DBBBBB?D?B?@C^f@BAB?D?B@BB@B@D?BADABCBRb@`AtBBA@?B??LABBD?F@JF?FvCBxBN~D@B?HhAC?E"
+        },
+        {
+          "modo": "tren",
+          "letrero": "Arcos de Zapopan",
+          "ruta": {
+            "corta": "TL-3",
+            "nombre": "TL-3",
+            "color": "#d71184"
+          },
+          "sube_en": {
+            "nombre": "Santuario",
+            "lat": 20.6841085,
+            "lon": -103.3478361,
+            "parada_id": "1:S00000723",
+            "codigo": null
+          },
+          "baja_en": {
+            "nombre": "Plaza Patria",
+            "lat": 20.7122579,
+            "lon": -103.3750284,
+            "parada_id": "1:S00000719",
+            "codigo": null
+          },
+          "sale": "2026-12-12T11:04:41-06:00",
+          "llega": "2026-12-12T11:12:17-06:00",
+          "distancia_m": 4572.0,
+          "geometria": "szf}BdcxuRgB@}^`AiT`@eGJoATgAj@eAv@c@d@a@r@{BpE{ObYeKvQkNhWkErHiJ~PeJrPyWte@"
+        },
+        {
+          "modo": "caminar",
+          "letrero": null,
+          "ruta": null,
+          "sube_en": null,
+          "baja_en": null,
+          "sale": "2026-12-12T11:12:17-06:00",
+          "llega": "2026-12-12T11:14:47-06:00",
+          "distancia_m": 34.73,
+          "geometria": "qjl}B|l}uRCDGG]l@"
+        }
+      ]
+    },
+    {
+      "tipo": "parada",
+      "tarea_id": "t3",
+      "llegada": "2026-12-12T11:14:47-06:00",
+      "salida": "2026-12-12T12:14:47-06:00",
       "margen_min": 0,
       "lugar": {
         "nombre": "CFE",
@@ -284,8 +302,8 @@
       "tipo": "tramo",
       "desde": "CFE",
       "hasta": "Mercado Corona",
-      "sale": "2026-12-12T12:05:59-06:00",
-      "llega": "2026-12-12T12:24:29-06:00",
+      "sale": "2026-12-12T12:17:59-06:00",
+      "llega": "2026-12-12T12:36:29-06:00",
       "duracion_min": 18,
       "costo_mxn": 9.5,
       "transbordos": 0,
@@ -296,8 +314,8 @@
           "ruta": null,
           "sube_en": null,
           "baja_en": null,
-          "sale": "2026-12-12T12:05:59-06:00",
-          "llega": "2026-12-12T12:08:29-06:00",
+          "sale": "2026-12-12T12:17:59-06:00",
+          "llega": "2026-12-12T12:20:29-06:00",
           "distancia_m": 34.73,
           "geometria": "{kl}Bhn}uR\\m@FFBE"
         },
@@ -323,8 +341,8 @@
             "parada_id": "1:S00000724",
             "codigo": null
           },
-          "sale": "2026-12-12T12:08:29-06:00",
-          "llega": "2026-12-12T12:17:36-06:00",
+          "sale": "2026-12-12T12:20:29-06:00",
+          "llega": "2026-12-12T12:29:36-06:00",
           "distancia_m": 5508.0,
           "geometria": "ijl}Bbm}uR~CeGtRq]dJsPhJ_QjEsHjNiWdKwQzOcYzBqE`@s@b@e@dAw@fAk@nAUzAKhDC|JMjHOfNg@vEC|HUfBAzLQ|CO|CCfH]dMQtCOR?"
         },
@@ -334,8 +352,8 @@
           "ruta": null,
           "sube_en": null,
           "baja_en": null,
-          "sale": "2026-12-12T12:17:36-06:00",
-          "llega": "2026-12-12T12:24:29-06:00",
+          "sale": "2026-12-12T12:29:36-06:00",
+          "llega": "2026-12-12T12:36:29-06:00",
           "distancia_m": 385.99,
           "geometria": "cfe}Bb`xuR??S?G@?F@F@xBBbDuCFmCDE@S?aAB"
         }
@@ -343,9 +361,9 @@
     },
     {
       "tipo": "parada",
-      "tarea_id": "t3",
-      "llegada": "2026-12-12T12:24:29-06:00",
-      "salida": "2026-12-12T12:54:29-06:00",
+      "tarea_id": "t4",
+      "llegada": "2026-12-12T12:36:29-06:00",
+      "salida": "2026-12-12T13:06:29-06:00",
       "margen_min": 0,
       "lugar": {
         "nombre": "Mercado Corona",
@@ -363,8 +381,8 @@
       "tipo": "tramo",
       "desde": "Mercado Corona",
       "hasta": "colonia Santa Tere",
-      "sale": "2026-12-12T12:57:07-06:00",
-      "llega": "2026-12-12T13:06:20-06:00",
+      "sale": "2026-12-12T13:07:07-06:00",
+      "llega": "2026-12-12T13:16:20-06:00",
       "duracion_min": 9,
       "costo_mxn": 9.5,
       "transbordos": 0,
@@ -375,8 +393,8 @@
           "ruta": null,
           "sube_en": null,
           "baja_en": null,
-          "sale": "2026-12-12T12:57:07-06:00",
-          "llega": "2026-12-12T13:00:03-06:00",
+          "sale": "2026-12-12T13:07:07-06:00",
+          "llega": "2026-12-12T13:10:03-06:00",
           "distancia_m": 232.25,
           "geometria": "wre}BfjxuR}@@uCHsCHA]?]M@"
         },
@@ -402,8 +420,8 @@
             "parada_id": "1:S00003169",
             "codigo": null
           },
-          "sale": "2026-12-12T13:00:03-06:00",
-          "llega": "2026-12-12T13:04:59-06:00",
+          "sale": "2026-12-12T13:10:03-06:00",
+          "llega": "2026-12-12T13:14:59-06:00",
           "distancia_m": 1798.0,
           "geometria": "a~e}B`ixuRJlG@j@BdD@pEDpH?`A@fE@tK@jK@bK@nO@zM"
         },
@@ -413,8 +431,8 @@
           "ruta": null,
           "sube_en": null,
           "baja_en": null,
-          "sale": "2026-12-12T13:04:59-06:00",
-          "llega": "2026-12-12T13:06:20-06:00",
+          "sale": "2026-12-12T13:14:59-06:00",
+          "llega": "2026-12-12T13:16:20-06:00",
           "distancia_m": 99.92,
           "geometria": "i}e}B`u{uRL??VxBDAb@??"
         }
@@ -516,11 +534,11 @@
   "avisos": [],
   "resumen": {
     "sale_de_casa": "2026-12-12T08:59:44-06:00",
-    "termina": "2026-12-12T13:06:20-06:00",
-    "minutos_transporte": 37,
-    "minutos_caminando": 28,
-    "costo_total_mxn": 47.5,
-    "transbordos": 1
+    "termina": "2026-12-12T13:16:20-06:00",
+    "minutos_transporte": 29,
+    "minutos_caminando": 34,
+    "costo_total_mxn": 38.0,
+    "transbordos": 0
   },
   "verificacion": {
     "ok": true,
@@ -529,22 +547,22 @@
   "plan_b": [
     {
       "si": "Se retrasa la cita en el Hospital Civil",
-      "entonces": "Ir primero a CFE Plaza Patria y dejar el Mercado Corona para el final."
+      "entonces": "Ir primero a Farmacia Carrey y CFE, dejando el Mercado Corona al final."
     },
     {
-      "si": "El retraso en el Hospital Civil es prolongado",
-      "entonces": "Posponer el Mercado Corona para otro día y acudir directamente a CFE."
+      "si": "El retraso en el Hospital Civil afecta todo el itinerario",
+      "entonces": "Posponer el pago en CFE para el día siguiente y completar solo farmacia y mercado."
     }
   ],
   "supuestos": [
-    "Entendí 3 vueltas: Hospital Civil, CFE y Mercado Corona.",
     "Encontré colonia Santa Tere en Colonia Americana, Calle Juan Manuel, Santa Tere",
     "Encontré Hospital Civil en Hospital Civil Fray Antonio Alcalde, Calle Fray Junípero Serra, Barranquitas",
     "Horario de «Hospital Civil» estimado por tipo de lugar",
     "Ubicación aproximada: usé «Plaza Patria»; dime la dirección exacta",
     "Horario de «CFE» estimado por tipo de lugar",
     "Encontré Mercado Corona en Mercado Corona, Calle Independencia, Guadalajara Centro",
-    "Horario de «Mercado Corona» estimado por tipo de lugar"
+    "Horario de «Mercado Corona» estimado por tipo de lugar",
+    "Elegí «Farmacia Carrey, CORONEL CALDERON 764, CENTRO BARRANQUITAS» por estar cerca de «Hospital Civil»"
   ],
   "fuentes": [
     {
