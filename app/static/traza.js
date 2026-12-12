@@ -284,7 +284,7 @@ function pintarResultado(plan, archivos) {
         el("div", {},
           el("div", { className: "titulo" }, `Hacia ${i.hasta}`),
           el("div", { className: "detalle" }, `${duracion(i.duracion_min)} · ${pesos(i.costo_mxn)}${i.transbordos ? ` · ${i.transbordos} transbordo${i.transbordos > 1 ? "s" : ""}` : ""}`),
-          el("ul", { className: "pasos" }, ...i.pasos.map(pintarPaso)),
+          el("ul", { className: "pasos" }, ...i.pasos.filter((x) => !(x.modo === "caminar" && (x.distancia_m || 0) < 20)).map(pintarPaso)),
           verTramo)));
     } else {
       const t = tareas[i.tarea_id];
@@ -348,7 +348,7 @@ function terminar(plan) {
 
 // ---------- mapa del día: las calles de la portada (OSM) y tus rutas reales ----------
 // Misma proyección que app/salida/portada.py, para dibujar encima de viaje.json.
-const CAJA = { sur: 20.632, oeste: -103.428, norte: 20.702, este: -103.328 };
+const CAJA = { sur: 20.645, oeste: -103.425, norte: 20.728, este: -103.315 };
 const LAT0 = ((CAJA.sur + CAJA.norte) / 2) * Math.PI / 180;
 const ESCALA = 1000 / ((CAJA.este - CAJA.oeste) * Math.cos(LAT0));
 const proyectar = (lat, lon) => [(lon - CAJA.oeste) * Math.cos(LAT0) * ESCALA, (CAJA.norte - lat) * ESCALA];
@@ -456,10 +456,10 @@ function pintarPrimeraParada(plan) {
     if (i < 0) continue;
     const p = t.pasos[i];
     if (!tieneCoordenadas(p.sube_en)) break;
-    const camina = t.pasos.slice(0, i).reduce((m, x) => m + minutosEntre(x.sale, x.llega), 0);
+    const camina = Math.round(t.pasos.slice(0, i).reduce((m, x) => m + minutosEntre(x.sale, x.llega), 0));
     boton.href = mapaParada(p.sube_en);
     boton.textContent = `📍 Ir a la parada ${p.sube_en.nombre}`;
-    detalle.textContent = `${camina ? `Caminas ${Math.round(camina)} min y ` : ""}tomas la ${p.ruta?.corta || "ruta"} a las ${hora(p.sale)}`;
+    detalle.textContent = `${camina >= 1 ? `Caminas ${camina} min y ` : ""}tomas la ${p.ruta?.corta || "ruta"} a las ${hora(p.sale)}`;
     return;
   }
   const primero = plan.itinerario.find((i) => i.tipo === "parada");

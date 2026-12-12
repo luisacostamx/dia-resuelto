@@ -482,6 +482,8 @@ def _linea_tiempo(plan, ancho):
         if i.tipo == "tramo":
             pasos = []
             for p in i.pasos:
+                if p.modo == "caminar" and (p.distancia_m or 0) < 20:
+                    continue
                 if p.modo == "caminar":
                     pasos.append(f"a pie {round(minutos_entre(p.sale, p.llega))} min")
                 else:
@@ -555,6 +557,8 @@ def _ficha(numero, tramo, ancho, de=None, a=None):
     filas = []
     for i, p in enumerate(tramo.pasos):
         minutos = round(minutos_entre(p.sale, p.llega))
+        if p.modo == "caminar" and (p.distancia_m or 0) < 20:
+            continue  # sales junto a la parada: no hay caminata que contar
         if p.modo == "caminar":
             siguiente = tramo.pasos[i + 1] if i + 1 < len(tramo.pasos) else None
             if siguiente and tiene_coordenadas(siguiente.sube_en):

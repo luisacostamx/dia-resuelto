@@ -122,9 +122,9 @@
   for (const t of v.tramos) el(gFantasma, "path", { class: "fantasma", d: t.d });
   const tramos = rutas(svg, defs);
 
-  // Lugares: 0 casa, 1 Hospital Civil, 2 Plaza del Sol, 3 Mercado Libertad (orden de viaje.json).
+  // Lugares: 0 casa (Santa Tere), 1 Hospital Civil, 2 CFE Plaza Patria, 3 Mercado Corona (orden de viaje.json).
   const L = v.lugares.map((l) => l.xy);
-  const CORTO = ["Casa", "Hospital Civil", "Plaza del Sol", "Mercado Libertad"];
+  const CORTO = ["Casa", "Hospital Civil", "CFE Plaza Patria", "Mercado Corona"];
   const lineas = (padre, pares, clase) => pares.map(([a, b]) => {
     const p = el(padre, "path", { class: clase, d: trazo([L[a], L[b]]) });
     const largo = p.getTotalLength();
@@ -133,17 +133,16 @@
     return { p, largo };
   });
   const matriz = lineas(gMatriz, [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]], "linea-matriz");
-  // Vuelta 1: los lentes antes de la cita (el Verificador lo regresa). Vuelta 2: los lentes al final.
-  const v1 = lineas(gV1, [[0, 2], [2, 1], [1, 3], [3, 0]], "linea-orden");
-  const v2 = lineas(gV2, [[0, 1], [1, 3], [3, 2], [2, 0]], "linea-orden");
-  const ORDEN_V1 = { 2: 1, 1: 2, 3: 3 };
-  const ORDEN_V2 = { 1: 1, 3: 2, 2: 3 };
+  // El orden del Planificador: la cita primero, luego la CFE y el mercado de regreso.
+  // (Si el Verificador lo regresara, aquí se dibujaría una segunda vuelta; en esta corrida cuadró a la primera.)
+  const v1 = lineas(gV1, [[0, 1], [1, 2], [2, 3], [3, 0]], "linea-orden");
+  const ORDEN_V1 = { 1: 1, 2: 2, 3: 3 };
 
   const radar = [1, 2, 3].map((i) => el(svg, "circle", { class: "radar", cx: L[i][0], cy: L[i][1], r: "0" }));
   const lugares = v.lugares.map((l, i) => {
     const g = el(svg, "g", { class: `lugar ${i ? "" : "casa"}`, transform: `translate(${l.xy[0]} ${l.xy[1]})` });
     el(g, "circle", { r: "6" });
-    const abajo = CORTO[i] === "Plaza del Sol";
+    const abajo = CORTO[i] === "Mercado Corona";
     const texto = el(g, "text", abajo ? { x: "-4", y: "22" } : { x: "11", y: "4" });
     texto.textContent = CORTO[i];
     const num = el(g, "text", { class: "orden", x: "0", y: "4", "text-anchor": "middle" });
@@ -156,21 +155,21 @@
   // ---------- escenas ----------
   // Agentes (0–10): segundos reales de la corrida de la demo. Día (11–20): minutos del día.
   const AGENTES = [
-    { seg: [0, 4.1], modo: "✍️ Tu mensaje" },
-    { seg: [4.1, 21.2], modo: "📍 Ubicar y planear" },
-    { seg: [21.2, 28.6], modo: "🛑 Verificador" },
-    { seg: [28.6, 29.7], modo: "📦 Listo" },
+    { seg: [0, 1.4], modo: "✍️ Tu mensaje" },
+    { seg: [1.4, 11.0], modo: "📍 Ubicar y planear" },
+    { seg: [11.0, 11.6], modo: "✅ Verificador" },
+    { seg: [11.6, 11.7], modo: "📲 Listo" },
   ];
   const DIA = [
-    { t: [544.65, 553.62], tramos: [0], modo: "🚶 A pie", aviso: "<b>📍 Google Maps · caminando</b>A la parada Plaza del Sol · 9 min" },
-    { t: [553.62, 588.85], tramos: [1, 2, 3], modo: "🚌 C123-V1 · C21", aviso: "<b>📅 Calendario · 9:04</b>🚌 C123-V1 → Hospital Civil · Sube en Plaza del Sol" },
-    { t: [649.0, 672.03], tramos: [4], modo: "🚶 A pie" },
-    { t: [704.38, 743.47], tramos: [5, 6, 7], modo: "🚌 C123-V1" },
-    { t: [764.0, 777.75], tramos: [8], modo: "🏠 De vuelta", final: true },
+    { t: [539.73, 556.72], tramos: [0, 1, 2], modo: "🚌 C123-V2", aviso: "<b>📍 Google Maps · Ir a la parada</b>José Clemente Orozco · en tu esquina" },
+    { t: [632.05, 662.48], tramos: [3, 4, 5, 6, 7], modo: "🚌 T15-C06 · C85", aviso: "<b>📅 Calendario · 10:32</b>🚌 T15-C06 y C85 → CFE Plaza Patria" },
+    { t: [725.98, 744.48], tramos: [8, 9, 10], modo: "🚆 Tren Ligero L3", aviso: "<b>🔔 Deska · Mi día</b>Siguiente: Tren Ligero 12:08 · Plaza Patria" },
+    { t: [777.12, 786.33], tramos: [11, 12, 13], modo: "🏠 De vuelta", final: true },
   ];
   const NA = AGENTES.length;
-  const INICIO = 544.65, FIN = 777.75, TOTAL_S = 29.7;
-  const VISITA = { 0: 0, 2: 1, 3: 3, 4: 2 };
+  const INICIO = 539.73, FIN = 786.33, TOTAL_S = 11.7;
+  // [escena del día, lugar] que queda marcado como visitado.
+  const VISITA = [[0, 0], [0, 1], [1, 2], [2, 3]];
 
   // ---------- cámara ----------
   const todo = holgura(cajaDe(tramos.map((t) => t.linea)), 1.15, 200);
@@ -194,8 +193,8 @@
   const burbuja = $("burbuja"), burbujaTexto = $("burbuja-texto"), chips = [...$("tareas-chips").children];
   const selloNo = $("sello-no"), selloSi = $("sello-si"), entregables = $("entregables"), aviso = $("aviso");
   const MENSAJE = v.mensaje || "";
-  const MARCAS_AGENTES = "<span>0 s</span><span>Entender</span><span>Ubicar</span><span>Planear</span><span>Verificar</span><span>29.7 s</span>";
-  const MARCAS_DIA = "<span>9:04</span><span>Hospital</span><span>Mercado</span><span>Plaza del Sol</span><span>12:57</span>";
+  const MARCAS_AGENTES = "<span>0 s</span><span>Entender</span><span>Ubicar</span><span>Planear</span><span>Verificar</span><span>11.7 s</span>";
+  const MARCAS_DIA = "<span>8:59</span><span>Hospital</span><span>CFE</span><span>Mercado</span><span>1:06</span>";
   let marcasActuales = "";
   const ponerMarcas = (html) => { if (html !== marcasActuales) { marcas.innerHTML = html; marcasActuales = html; } };
   const articulos = [...seccion.querySelectorAll(".escena")];
@@ -237,7 +236,7 @@
     svg.setAttribute("viewBox", mezclar(vista(svg, anterior, z), vista(svg, actual, z), reducido ? 1 : suave(limitar(p / 0.55))).join(" "));
 
     // ---- agentes ----
-    // 0 mensaje · 1 lugares, tiempos y primer orden · 2 el Verificador lo regresa y se corrige · 3 entrega
+    // 0 mensaje · 1 lugares, tiempos y orden · 2 el Verificador lo revisa · 3 entrega
     mostrar(burbuja, ventana(-0.3, 0.95));
     burbujaTexto.textContent = MENSAJE.slice(0, Math.round(MENSAJE.length * limitar(g / 0.45)));
     burbujaTexto.classList.toggle("escribiendo", g > 0 && g < 0.45);
@@ -258,20 +257,16 @@
     revelar(matriz, 1.3, 0.25);
     gMatriz.style.opacity = (1 - limitar((g - 1.55) / 0.15)).toFixed(3);
     revelar(v1, 1.55, 0.3);
-    gV1.style.opacity = ventana(1.55, 2.4).toFixed(3);
-    const error = g >= 2 && g < 2.45;
-    gV1.classList.toggle("error", error);
-    lugares[2].g.classList.toggle("error", error);
-    revelar(v2, 2.45, 0.25);
-    gV2.style.opacity = ventana(2.45, 3.7).toFixed(3);
+    gV1.style.opacity = ventana(1.55, 3.7).toFixed(3);
+    gV2.style.opacity = "0";
     gFantasma.style.opacity = (g < NA ? 0.35 * limitar((g - 2.6) / 0.3) : 0.07).toFixed(3);
     lugares.forEach(({ num }, i) => {
-      const n = g >= 1.55 && g < 2.45 ? ORDEN_V1[i] : g >= 2.45 && g < NA ? ORDEN_V2[i] : null;
+      const n = g >= 1.55 && g < NA ? ORDEN_V1[i] : null;
       num.textContent = n || "";
     });
     lugares.forEach(({ g: gr }) => gr.classList.toggle("numerado", g >= 1.55 && g < NA));
-    mostrar(selloNo, ventana(2, 2.42), 20);
-    mostrar(selloSi, ventana(2.62, 3), 20);
+    mostrar(selloNo, 0, 20);
+    mostrar(selloSi, ventana(2.1, 3), 20);
     mostrar(entregables, ventana(3, 4), 30);
 
     // ---- día ----
@@ -322,7 +317,7 @@
       marcador.setAttribute("transform", `translate(${punta.x} ${punta.y})`);
     }
     lugares.forEach(({ g: gr }, i) => {
-      const visto = Object.entries(VISITA).some(([esc, lug]) => lug === i && Number(esc) <= jd);
+      const visto = VISITA.some(([esc, lug]) => lug === i && esc <= jd);
       gr.classList.toggle("activo", visto);
     });
   }

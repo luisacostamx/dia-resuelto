@@ -2,9 +2,9 @@ BEGIN:VCALENDAR
 VERSION:2.0
 PRODID:-//Dia resuelto//MX
 BEGIN:VEVENT
-SUMMARY:Sal: Ciudad del Sol → Hospital Civil Fray Antonio Alcalde
-DTSTART;TZID=America/Mexico_City:20261211T090439
-DTEND;TZID=America/Mexico_City:20261211T094851
+SUMMARY:Sal: colonia Santa Tere → Hospital Civil
+DTSTART;TZID=America/Mexico_City:20261212T085944
+DTEND;TZID=America/Mexico_City:20261212T091643
 UID:dia-resuelto-0@local
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -13,16 +13,15 @@ TRIGGER:-PT10M
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
-SUMMARY:Hospital Civil Fray Antonio Alcalde · t1
-DTSTART;TZID=America/Mexico_City:20261211T094851
-DTEND;TZID=America/Mexico_City:20261211T104851
+SUMMARY:Hospital Civil · t1
+DTSTART;TZID=America/Mexico_City:20261212T093000
+DTEND;TZID=America/Mexico_City:20261212T103000
 UID:dia-resuelto-1@local
 END:VEVENT
 BEGIN:VEVENT
-SUMMARY:Sal: Hospital Civil Fray Antonio Alcalde → Mercado Libertad (San
-  Juan de Dios)
-DTSTART;TZID=America/Mexico_City:20261211T104900
-DTEND;TZID=America/Mexico_City:20261211T111202
+SUMMARY:Sal: Hospital Civil → CFE
+DTSTART;TZID=America/Mexico_City:20261212T103203
+DTEND;TZID=America/Mexico_City:20261212T110229
 UID:dia-resuelto-2@local
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -31,15 +30,15 @@ TRIGGER:-PT10M
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
-SUMMARY:Mercado Libertad (San Juan de Dios) · t3
-DTSTART;TZID=America/Mexico_City:20261211T111202
-DTEND;TZID=America/Mexico_City:20261211T114202
+SUMMARY:CFE · t2
+DTSTART;TZID=America/Mexico_City:20261212T110229
+DTEND;TZID=America/Mexico_City:20261212T120229
 UID:dia-resuelto-3@local
 END:VEVENT
 BEGIN:VEVENT
-SUMMARY:Sal: Mercado Libertad (San Juan de Dios) → Plaza del Sol
-DTSTART;TZID=America/Mexico_City:20261211T114423
-DTEND;TZID=America/Mexico_City:20261211T122328
+SUMMARY:Sal: CFE → Mercado Corona
+DTSTART;TZID=America/Mexico_City:20261212T120559
+DTEND;TZID=America/Mexico_City:20261212T122429
 UID:dia-resuelto-4@local
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -48,15 +47,15 @@ TRIGGER:-PT10M
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
-SUMMARY:Plaza del Sol · t2
-DTSTART;TZID=America/Mexico_City:20261211T122328
-DTEND;TZID=America/Mexico_City:20261211T124328
+SUMMARY:Mercado Corona · t3
+DTSTART;TZID=America/Mexico_City:20261212T122429
+DTEND;TZID=America/Mexico_City:20261212T125429
 UID:dia-resuelto-5@local
 END:VEVENT
 BEGIN:VEVENT
-SUMMARY:Sal: Plaza del Sol → Ciudad del Sol
-DTSTART;TZID=America/Mexico_City:20261211T124400
-DTEND;TZID=America/Mexico_City:20261211T125745
+SUMMARY:Sal: Mercado Corona → colonia Santa Tere
+DTSTART;TZID=America/Mexico_City:20261212T125707
+DTEND;TZID=America/Mexico_City:20261212T130620
 UID:dia-resuelto-6@local
 BEGIN:VALARM
 ACTION:DISPLAY

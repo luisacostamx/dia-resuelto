@@ -2,94 +2,73 @@
   {
     "nodo": "interpretar",
     "espera_s": 1.6,
-    "duracion_s": 4.1,
-    "nota": "Entendí 3 vueltas: cita a las 10 en el Hospital Civil, lentes en Plaza del Sol y fruta en San Juan de Dios"
+    "duracion_s": 1.38,
+    "nota": "Entendí 3 vueltas: Hospital Civil, CFE, Mercado Corona."
   },
   {
     "nodo": "clima",
-    "espera_s": 0.9,
-    "duracion_s": 0.6,
-    "nota": "Mañana amanece a 11 °C y sin lluvia ☀️"
+    "espera_s": 0.7,
+    "duracion_s": 0.42,
+    "nota": "Mañana: de 13.5 a 24.8 °C, sin lluvia"
   },
   {
     "nodo": "ubicar",
-    "espera_s": 0.5,
-    "duracion_s": 1.2,
-    "nota": "Encontré tu casa en Ciudad del Sol"
+    "espera_s": 0.6,
+    "duracion_s": 0.83,
+    "nota": "Encontré el Hospital Civil"
   },
   {
     "nodo": "ubicar",
-    "espera_s": 0.4,
-    "duracion_s": 1.4,
-    "nota": "Encontré el Hospital Civil Fray Antonio Alcalde"
+    "espera_s": 0.6,
+    "duracion_s": 0.28,
+    "nota": "Encontré tu punto de partida en Santa Tere"
   },
   {
     "nodo": "ubicar",
-    "espera_s": 0.4,
-    "duracion_s": 1.3,
-    "nota": "Encontré Plaza del Sol"
+    "espera_s": 0.6,
+    "duracion_s": 2.66,
+    "nota": "Encontré el Mercado Corona"
   },
   {
     "nodo": "ubicar",
-    "espera_s": 0.4,
-    "duracion_s": 1.6,
-    "nota": "Encontré el Mercado Libertad (San Juan de Dios)"
+    "espera_s": 0.6,
+    "duracion_s": 4.0,
+    "nota": "Ubiqué la CFE en Plaza Patria (aproximada: confírmala si es otra)"
   },
   {
     "nodo": "cercanos",
-    "resumen": "{'lugares': {}, 'supuestos': [], 'notas': []}",
-    "nota": "No hizo falta buscar nada cerca: todas tus vueltas tienen lugar fijo",
-    "duracion_s": 0.1,
-    "espera_s": 0.6
+    "espera_s": 0.5,
+    "duracion_s": 0.0,
+    "nota": "No hizo falta buscar nada cerca: tus 3 lugares tienen nombre"
   },
   {
     "nodo": "matriz",
-    "espera_s": 1.2,
-    "duracion_s": 2.3,
-    "nota": "Calculé los tiempos en transporte entre tus 4 lugares"
+    "espera_s": 0.9,
+    "duracion_s": 0.73,
+    "nota": "Calculé 12 trayectos en transporte público entre tus lugares."
   },
   {
     "nodo": "planificar",
-    "espera_s": 1.5,
-    "duracion_s": 5.2,
-    "nota": "Primero la cita (es fija), luego el mercado que queda a pie, y los lentes de regreso"
+    "espera_s": 1.0,
+    "duracion_s": 0.7,
+    "nota": "Orden: Hospital Civil → CFE → Mercado Corona"
   },
   {
     "nodo": "rutear",
-    "espera_s": 1.4,
-    "duracion_s": 3.4,
-    "nota": "Encontré 4 trayectos: C123 y C21 de SETRAN, y caminatas cortas"
-  },
-  {
-    "nodo": "verificar",
-    "espera_s": 1.1,
-    "duracion_s": 0.4,
-    "ok": false,
-    "nota": "Ojo: Plaza del Sol abre a las 10 y llegarías antes. Lo regreso al Planificador"
-  },
-  {
-    "nodo": "planificar",
-    "espera_s": 1.3,
-    "duracion_s": 3.9,
-    "nota": "Dejé los lentes al final, ya con la tienda abierta"
-  },
-  {
-    "nodo": "rutear",
-    "espera_s": 1.1,
-    "duracion_s": 2.8,
-    "nota": "Rehíce las rutas con el nuevo orden"
+    "espera_s": 1.0,
+    "duracion_s": 0.66,
+    "nota": "Encontré tus 4 trayectos: C123-V2, T15-C06 con C85, Tren Ligero L3 y C123-V1"
   },
   {
     "nodo": "verificar",
     "espera_s": 0.9,
-    "duracion_s": 0.3,
-    "ok": true,
-    "nota": "Todo cuadra: llegas 11 min antes a tu cita"
+    "duracion_s": 0.0,
+    "nota": "Todo cuadra: llegas 13 min antes a tu cita en Hospital Civil"
   },
   {
     "nodo": "armar",
-    "espera_s": 1.0,
-    "duracion_s": 1.1,
+    "espera_s": 0.8,
+    "duracion_s": 0.0,
     "nota": "Listo: cada parada en Google Maps, tu calendario y tu PDF"
   }
 ]

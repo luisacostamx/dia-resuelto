@@ -11,7 +11,7 @@ Pendientes antes de grabar: `{URL}` pública de Miguel, nombre final, y el núme
 
 **Pantalla:** el WhatsApp/nota con los pendientes de mañana; luego la pantalla de inicio de Día resuelto.
 
-> «Si mañana tienes que ir al hospital, al mercado y a recoger tus lentes sin carro, armar el día en camión en Guadalajara es un rompecabezas: Día resuelto te lo resuelve con un mensaje.»
+> «Si mañana tienes cita en el hospital, pagar la luz y pasar al mercado, armar el día en transporte público en Guadalajara es un rompecabezas: Día resuelto te lo resuelve con un mensaje.»
 
 ## 0:10 – 1:10 · El flujo principal, de corrido, en la URL pública
 
@@ -21,21 +21,21 @@ Una sola toma continua, sin cortar (si algo falla se repite completa).
 |---|---|---|
 | 0:10 | Compartir el mensaje desde Notas/WhatsApp → «Día resuelto» (share target), o pegarlo | «Escribo lo que tengo que hacer, como se lo diría a alguien.» |
 | 0:18 | Botón ➤ → página de los agentes trabajando | «Nueve agentes se reparten el trabajo.» |
-| 0:30 | Resultado: **Sal de casa a las 9:04**, 47 min en camión, $28.50, 1 transbordo. Tocar **📍 Ir a la parada Plaza del Sol** → Google Maps caminando | «Me dice a qué hora salir, cuánto gasto, y con un toque Maps me lleva a la parada exacta.» |
+| 0:30 | Resultado: **Sal de casa a las 8:59**, 37 min en transporte, $47.50, Tren Ligero incluido, y el mapa del día. Tocar **📍 Ir a la parada José Clemente Orozco** → Google Maps | «Me dice a qué hora salir, cuánto gasto, y con un toque Maps me lleva a la parada exacta.» |
 | 0:40 | «Tu día, paso a paso»: cada tramo con **🗺️ Ver este tramo en Google Maps** y cada lugar con **📍 Abrir** | «Todo el día está en línea: cada tramo y cada lugar se abren en Maps.» |
 | 0:52 | **Agregar a Google Calendar** (una salida) → evento lleno con el link a la parada. Luego **📤 Compartir mi día** → WhatsApp | «Cada salida va a mi calendario con su link, y lo comparto con quien me espera.» |
 | 0:58 | Bajar a **📴 ¿Mañana sin datos?** y abrir el PDF un segundo | «Y si mañana no voy a tener datos, me lo llevo en PDF.» |
-| 1:05 | Deska: panel **Mi día** con «Sales 9:04 a. m., en 13 h» | «En Deska, el panel me cuenta cuánto falta para salir.» |
+| 1:05 | Deska: panel **Mi día** con «8:59 a. m., en 13 h» | «En Deska, el panel me cuenta cuánto falta para salir.» |
 
-Mensaje de la demo (el de `ejemplos`/demo, ajustar si cambia):
+Mensaje de la demo (el mismo de la landing, el botón «Ejemplo» y `/traza/demo`; corrida real en mivuelta: 11.7 s, el Verificador lo aprueba a la primera):
 
 ```
-Mañana salgo de Ciudad del Sol en Zapopan a las 8:30, sin carro. Tengo cita en el Hospital Civil Fray Antonio Alcalde a las 10, luego quiero recoger mis lentes en Plaza del Sol y comprar fruta en el Mercado de San Juan de Dios.
+Mañana salgo de la colonia Santa Tere a las 8. Tengo cita en el Hospital Civil a las 9:30, luego pagar la luz en la CFE de Plaza Patria, comprar fruta en el Mercado Corona y regresar a casa.
 ```
 
 ## 1:10 – 1:35 · Qué hacen los agentes por dentro
 
-**Pantalla:** `/traza/{id}` con las 8 tarjetas; acercamiento a «verificar ✗ → planificar vuelta 2 → verificar ✓». Corte rápido al diagrama de `docs/arquitectura.md`.
+**Pantalla:** `/traza/{id}` → «Ver qué hizo cada agente» con las 9 tarjetas; acercamiento al Verificador («Todo cuadra: llegas 13 min antes a tu cita»). Corte rápido al diagrama de `docs/arquitectura.md`.
 
 > «Un agente entiende el mensaje, otro ubica cada lugar, otro consulta el clima. Con OpenTripPlanner y las rutas reales de SETRAN se arma la matriz de tiempos, se planifica el orden y se rutea cada tramo. Un verificador revisa horarios y citas; si algo no cuadra, regresa al planificador para una segunda vuelta. Al final, uno arma tu día en el celular con cada parada en Maps, el calendario, el panel y un PDF de respaldo. Y cualquier agente en Deska puede guardar y leer tu día con las acciones del panel.»
 
