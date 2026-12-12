@@ -8,7 +8,7 @@ def test_api(tmp_path, monkeypatch):
 
     recibido = {}
 
-    def fake(mensaje, al_evento=None, origen=None):
+    def fake(mensaje, al_evento=None, origen=None, id_=None):
         recibido["origen"] = origen
 
         from app.plan import cargar_plan_demo
