@@ -1,16 +1,95 @@
 [
-  {"nodo": "interpretar", "espera_s": 1.6, "duracion_s": 4.1, "nota": "Entendí 3 vueltas: cita a las 10 en el Hospital Civil, lentes en Plaza del Sol y fruta en San Juan de Dios"},
-  {"nodo": "clima", "espera_s": 0.9, "duracion_s": 0.6, "nota": "Mañana amanece a 11 °C y sin lluvia ☀️"},
-  {"nodo": "ubicar", "espera_s": 0.5, "duracion_s": 1.2, "nota": "Encontré tu casa en Ciudad del Sol"},
-  {"nodo": "ubicar", "espera_s": 0.4, "duracion_s": 1.4, "nota": "Encontré el Hospital Civil Fray Antonio Alcalde"},
-  {"nodo": "ubicar", "espera_s": 0.4, "duracion_s": 1.3, "nota": "Encontré Plaza del Sol"},
-  {"nodo": "ubicar", "espera_s": 0.4, "duracion_s": 1.6, "nota": "Encontré el Mercado Libertad (San Juan de Dios)"},
-  {"nodo": "matriz", "espera_s": 1.2, "duracion_s": 2.3, "nota": "Calculé los tiempos en transporte entre tus 4 lugares"},
-  {"nodo": "planificar", "espera_s": 1.5, "duracion_s": 5.2, "nota": "Primero la cita (es fija), luego el mercado que queda a pie, y los lentes de regreso"},
-  {"nodo": "rutear", "espera_s": 1.4, "duracion_s": 3.4, "nota": "Encontré 4 trayectos: C123 y C21 de SETRAN, y caminatas cortas"},
-  {"nodo": "verificar", "espera_s": 1.1, "duracion_s": 0.4, "ok": false, "nota": "Ojo: Plaza del Sol abre a las 10 y llegarías antes. Lo regreso al Planificador"},
-  {"nodo": "planificar", "espera_s": 1.3, "duracion_s": 3.9, "nota": "Dejé los lentes al final, ya con la tienda abierta"},
-  {"nodo": "rutear", "espera_s": 1.1, "duracion_s": 2.8, "nota": "Rehíce las rutas con el nuevo orden"},
-  {"nodo": "verificar", "espera_s": 0.9, "duracion_s": 0.3, "ok": true, "nota": "Todo cuadra: llegas 11 min antes a tu cita"},
-  {"nodo": "armar", "espera_s": 1.0, "duracion_s": 1.1, "nota": "Listo tu PDF y tu calendario"}
+  {
+    "nodo": "interpretar",
+    "espera_s": 1.6,
+    "duracion_s": 4.1,
+    "nota": "Entendí 3 vueltas: cita a las 10 en el Hospital Civil, lentes en Plaza del Sol y fruta en San Juan de Dios"
+  },
+  {
+    "nodo": "clima",
+    "espera_s": 0.9,
+    "duracion_s": 0.6,
+    "nota": "Mañana amanece a 11 °C y sin lluvia ☀️"
+  },
+  {
+    "nodo": "ubicar",
+    "espera_s": 0.5,
+    "duracion_s": 1.2,
+    "nota": "Encontré tu casa en Ciudad del Sol"
+  },
+  {
+    "nodo": "ubicar",
+    "espera_s": 0.4,
+    "duracion_s": 1.4,
+    "nota": "Encontré el Hospital Civil Fray Antonio Alcalde"
+  },
+  {
+    "nodo": "ubicar",
+    "espera_s": 0.4,
+    "duracion_s": 1.3,
+    "nota": "Encontré Plaza del Sol"
+  },
+  {
+    "nodo": "ubicar",
+    "espera_s": 0.4,
+    "duracion_s": 1.6,
+    "nota": "Encontré el Mercado Libertad (San Juan de Dios)"
+  },
+  {
+    "nodo": "cercanos",
+    "resumen": "{'lugares': {}, 'supuestos': [], 'notas': []}",
+    "nota": "No hizo falta buscar nada cerca: todas tus vueltas tienen lugar fijo",
+    "duracion_s": 0.1,
+    "espera_s": 0.6
+  },
+  {
+    "nodo": "matriz",
+    "espera_s": 1.2,
+    "duracion_s": 2.3,
+    "nota": "Calculé los tiempos en transporte entre tus 4 lugares"
+  },
+  {
+    "nodo": "planificar",
+    "espera_s": 1.5,
+    "duracion_s": 5.2,
+    "nota": "Primero la cita (es fija), luego el mercado que queda a pie, y los lentes de regreso"
+  },
+  {
+    "nodo": "rutear",
+    "espera_s": 1.4,
+    "duracion_s": 3.4,
+    "nota": "Encontré 4 trayectos: C123 y C21 de SETRAN, y caminatas cortas"
+  },
+  {
+    "nodo": "verificar",
+    "espera_s": 1.1,
+    "duracion_s": 0.4,
+    "ok": false,
+    "nota": "Ojo: Plaza del Sol abre a las 10 y llegarías antes. Lo regreso al Planificador"
+  },
+  {
+    "nodo": "planificar",
+    "espera_s": 1.3,
+    "duracion_s": 3.9,
+    "nota": "Dejé los lentes al final, ya con la tienda abierta"
+  },
+  {
+    "nodo": "rutear",
+    "espera_s": 1.1,
+    "duracion_s": 2.8,
+    "nota": "Rehíce las rutas con el nuevo orden"
+  },
+  {
+    "nodo": "verificar",
+    "espera_s": 0.9,
+    "duracion_s": 0.3,
+    "ok": true,
+    "nota": "Todo cuadra: llegas 11 min antes a tu cita"
+  },
+  {
+    "nodo": "armar",
+    "espera_s": 1.0,
+    "duracion_s": 1.1,
+    "nota": "Listo: cada parada en Google Maps, tu calendario y tu PDF"
+  }
 ]

@@ -3,7 +3,7 @@
   "short_name": "Día resuelto",
   "description": "Escribe tus vueltas de mañana y recibe tu día planeado en transporte público de Guadalajara.",
   "lang": "es-MX",
-  "start_url": "/",
+  "start_url": "/?app=1",
   "scope": "/",
   "display": "standalone",
   "background_color": "#f6f2ea",

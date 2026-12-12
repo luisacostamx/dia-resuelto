@@ -43,3 +43,59 @@ def test_demo_valida_contra_el_contrato():
     assert {"interpretar", "ubicar", "clima", "planificar", "rutear", "verificar", "armar"} <= nodos
     for archivo in ("dia.pdf", "dia.ics"):
         assert (STATIC / "demo" / archivo).stat().st_size > 0
+
+
+def test_portada():
+    """Landing: héroe, por qué existe, los 3 entregables, límites, la herramienta e instalar."""
+    texto = c.get("/").text
+    frases = (
+        "Tu día, resuelto",
+        'id="herramienta"',
+        "Llévala en tu celular",
+        "excepto transporte público o vuelo",
+        "Lo que te llevas",
+        "Lo que todavía no hace",
+    )
+    for frase in frases:
+        assert frase in texto
+    for imagen in ("pdf-resumen.jpg", "deska.jpg"):
+        assert f"/static/portada/{imagen}" in texto
+        assert c.get(f"/static/portada/{imagen}").status_code == 200
+
+
+def test_recorrido_y_tema():
+    """La portada trae el recorrido por Guadalajara y el botón claro/oscuro."""
+    pagina = c.get("/").text
+    assert 'id="recorrido"' in pagina
+    assert "/static/recorrido.js" in pagina
+    assert "/static/tema.js" in pagina
+    viaje = c.get("/static/portada/viaje.json").json()
+    assert len(viaje["tramos"]) == 9
+    assert {t["modo"] for t in viaje["tramos"]} == {"caminar", "camion"}
+    assert all(t["d"].startswith("M") for t in viaje["tramos"])
+    assert "OpenStreetMap" in viaje["creditos"]
+    assert "verificador" in pagina and "Tu día, listo" in pagina
+    assert viaje["mensaje"].startswith("Mañana")
+    assert c.get("/static/portada/qr-app.svg").status_code == 200
+    for js in ("recorrido.js", "tema.js", "portada.js"):
+        assert c.get(f"/static/{js}").status_code == 200
+
+
+def test_resultado_en_linea():
+    """El resultado lleva primero a Google Maps y a compartir; el PDF es el respaldo."""
+    pagina = c.get("/traza/demo").text
+    assert 'id="ir-primera"' in pagina and 'id="compartir"' in pagina
+    assert pagina.index('id="ir-primera"') < pagina.index('id="pdf"')
+    assert "¿Mañana sin datos?" in pagina
+    js = c.get("/static/traza.js").text
+    assert "travelmode=transit" in js and "navigator.share" in js
+    portada = c.get("/").text
+    assert "Tu día en el celular" in portada and "¿Mañana sin datos?" in portada
+
+
+def test_traza_con_estilo_de_portada():
+    """La pantalla de agentes y resultado va de noche como la portada y trae el mapa del día."""
+    pagina = c.get("/traza/demo").text
+    assert "pagina-noche" in pagina and 'id="mapa-dia"' in pagina and 'id="ver-agentes"' in pagina
+    js = c.get("/static/traza.js").text
+    assert "viaje.json" in js and "decodificar" in js
