@@ -75,7 +75,7 @@ def buscar(
             time.sleep(espera)
         _ULTIMA_PETICION = time.monotonic()
         propio = client is None
-        http = client or httpx.Client(timeout=15.0)
+        http = client or httpx.Client(timeout=8.0)
         try:
             oeste, norte, este, sur = viewbox or CAJA_ZMG
             respuesta = http.get(
@@ -92,7 +92,7 @@ def buscar(
                     "User-Agent": "dia-resuelto/0.1 (hackaton Deskathon)",
                     "Accept-Language": "es",
                 },
-                timeout=15.0,
+                timeout=8.0,  # si Nominatim se pone lento, mejor seguir con otra fuente
             )
             respuesta.raise_for_status()
             resultados = []
