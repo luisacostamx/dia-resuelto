@@ -184,6 +184,19 @@ def mapa_lugar(lugar) -> str:
     return "https://www.google.com/maps/search/?api=1&query=" + quote(f"{lugar.lat},{lugar.lon}")
 
 
+def es_supuesto(lugar) -> bool:
+    """Lugar que los agentes no encontraron: sus coordenadas son un relleno."""
+    return getattr(lugar, "fuente", None) == "supuesto"
+
+
+def buscar_lugar(lugar, cerca=None) -> str:
+    """Búsqueda en Google Maps para un lugar sin ubicar, cerca de donde vienes."""
+    junto = f" cerca de {cerca.nombre}" if cerca and not es_supuesto(cerca) else ""
+    return "https://www.google.com/maps/search/?api=1&query=" + quote(
+        f"{lugar.nombre}{junto}, Guadalajara"
+    )
+
+
 def tiene_coordenadas(x) -> bool:
     return bool(x) and getattr(x, "lat", None) is not None and getattr(x, "lon", None) is not None
 
@@ -464,6 +477,7 @@ def _linea_tiempo(plan, ancho):
     s = _estilos()
     tareas = {t.id: t for t in plan.tareas}
     filas = []
+    anterior = plan.origen
     for i in plan.itinerario:
         if i.tipo == "tramo":
             pasos = []
@@ -491,8 +505,11 @@ def _linea_tiempo(plan, ancho):
             t = tareas.get(i.tarea_id)
             extra = f" · llegas {i.margen_min} min antes" if i.margen_min > 0 else ""
             nombre = e(i.lugar.nombre)
-            if tiene_coordenadas(i.lugar):
+            if es_supuesto(i.lugar):
+                nombre = enlace(buscar_lugar(i.lugar, anterior), f"Buscar {nombre} en Google Maps")
+            elif tiene_coordenadas(i.lugar):
                 nombre = enlace(mapa_lugar(i.lugar), nombre)
+            anterior = i.lugar
             texto = (
                 f"<b>{e(t.descripcion if t else i.lugar.nombre)}</b><br/>"
                 f'<font size="9" color="#5D6168">{nombre} · '
@@ -531,7 +548,8 @@ def _linea_tiempo(plan, ancho):
 
 def _ficha(numero, tramo, ancho, de=None, a=None):
     s = _estilos()
-    url_tramo = mapa_tramo(de, a) if tiene_coordenadas(de) and tiene_coordenadas(a) else None
+    reales = tiene_coordenadas(de) and tiene_coordenadas(a)
+    url_tramo = mapa_tramo(de, a) if reales and not (es_supuesto(de) or es_supuesto(a)) else None
     ancho_mapa = ancho * 0.38
     ancho_pasos = ancho - ancho_mapa - 10
     filas = []
@@ -545,6 +563,9 @@ def _ficha(numero, tramo, ancho, de=None, a=None):
                 )
             elif siguiente and siguiente.sube_en:
                 destino = f"a la parada <b>{e(siguiente.sube_en.nombre)}</b>"
+            elif a is not None and es_supuesto(a):
+                texto_a = f"<b>{e(tramo.hasta)}</b> (búscala en Maps)"
+                destino = "a " + enlace(buscar_lugar(a, de), texto_a)
             elif tiene_coordenadas(a):
                 destino = "a " + enlace(mapa_lugar(a), f"<b>{e(tramo.hasta)}</b>")
             else:
