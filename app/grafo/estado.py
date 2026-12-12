@@ -39,6 +39,8 @@ class Estado(TypedDict, total=False):
     # matriz[a][b] = minutos en transporte público de a a b (ids: "origen", "t1", ...)
     matriz: dict[str, dict[str, int]]
     orden: list[str]
+    # planificar no encontró otro orden: se salta rutear/verificar y se arma.
+    sin_cambio: bool
     itinerario: list[Tramo | Parada]
     verificacion: Verificacion
     intentos: int

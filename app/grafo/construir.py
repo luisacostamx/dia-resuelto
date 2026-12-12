@@ -100,7 +100,11 @@ def construir_grafo():
     builder.add_edge(["ubicar", "clima"], "cercanos")
     builder.add_edge("cercanos", "matriz")
     builder.add_edge("matriz", "planificar")
-    builder.add_edge("planificar", "rutear")
+    builder.add_conditional_edges(
+        "planificar",
+        lambda estado: "armar" if estado.get("sin_cambio") else "rutear",
+        {"armar": "armar", "rutear": "rutear"},
+    )
     builder.add_edge("rutear", "verificar")
     builder.add_conditional_edges(
         "verificar", _siguiente, {"armar": "armar", "planificar": "planificar"}

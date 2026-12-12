@@ -68,6 +68,26 @@ _RAPIDAS = re.compile(
 )
 _DURACION_RAPIDA = 15
 
+# «un Oxxo», «una farmacia», «algún cajero»: cualquiera sirve, se busca cerca de la ruta
+# (cercanos) en vez de geocodificar el nombre y caer en una sucursal al otro lado de la ciudad.
+_CADENA = (
+    r"(?:oxxo|7-?eleven|seven|farmacia|cajero(?: automático)?|tiendita|súper|super|"
+    r"supermercado|abarrotes|gasolinera|papelería|papeleria)"
+)
+
+
+def _genericos(pendientes: list[Pendiente], mensaje: str) -> list[Pendiente]:
+    resultado = []
+    for pendiente in pendientes:
+        nombre = pendiente.nombre_lugar.strip().casefold()
+        if not pendiente.generico and re.fullmatch(_CADENA, nombre):
+            indefinido = rf"\b(?:un|una|algún|alguna|cualquier|otro|otra)\s+{re.escape(nombre)}\b"
+            texto = f"{pendiente.descripcion} {pendiente.lugar_texto} {mensaje}"
+            if re.search(indefinido, texto, re.IGNORECASE):
+                pendiente = pendiente.model_copy(update={"generico": True})
+        resultado.append(pendiente)
+    return resultado
+
 
 def _duraciones_base(
     pendientes: list[Pendiente], mensaje: str
@@ -235,6 +255,7 @@ def _normalizar(inter: Interpretacion, mensaje: str) -> Interpretacion:
 
     pendientes, estimaciones = _duraciones_base(list(inter.pendientes), mensaje)
     pendientes = _duraciones_explicitas(pendientes, mensaje)
+    pendientes = _genericos(pendientes, mensaje)
     supuestos = [*inter.supuestos, *estimaciones]
     if len(pendientes) > 6:
         pendientes = pendientes[:6]

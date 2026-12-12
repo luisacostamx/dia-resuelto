@@ -94,6 +94,8 @@ def formato_nombre(texto: str) -> str:
             palabras.append(palabra)
         elif indice and limpia.casefold() in _MINUSCULAS:
             palabras.append(palabra.casefold())
+        elif limpia == "7-ELEVEN":
+            palabras.append(palabra.replace("7-ELEVEN", "7-Eleven"))
         elif limpia == "NO":
             palabras.append(palabra.replace("NO", "No."))
         else:

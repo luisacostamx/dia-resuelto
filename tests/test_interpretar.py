@@ -189,3 +189,18 @@ def test_farmacia_y_cajero_son_vueltas_rapidas(monkeypatch):
     )
     assert salida[0].duracion_min == 15
     assert salida[1].duracion_min == 60
+
+
+def test_un_oxxo_es_generico():
+    """«un Oxxo» se busca cerca de la ruta; «el Oxxo de Av. México» no se toca."""
+    oxxo = _pendiente("t1").model_copy(
+        update={"descripcion": "Pasar a un Oxxo", "nombre_lugar": "Oxxo", "lugar_texto": "Oxxo"}
+    )
+    farmacia = _pendiente("t2").model_copy(
+        update={"nombre_lugar": "Farmacia Guadalajara", "lugar_texto": "Farmacia Guadalajara"}
+    )
+    hechos = interpretar._genericos([oxxo, farmacia], "También pasar a un Oxxo.")
+    assert hechos[0].generico is True
+    assert hechos[1].generico is False
+    fijo = oxxo.model_copy(update={"descripcion": "Pasar al Oxxo"})
+    assert interpretar._genericos([fijo], "pasar al Oxxo de Av. México")[0].generico is False

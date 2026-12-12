@@ -321,4 +321,11 @@ def nodo(estado: dict) -> dict:
     if sin_alternativa:
         notas.append("No hay otro orden que respete tus citas y lo que va después de qué.")
     supuestos = [humanizar(texto, list(tareas.values())) for texto in supuestos]
-    return {"orden": orden, "plan_b": plan_b, "supuestos": supuestos, "notas": notas}
+    return {
+        "orden": orden,
+        "plan_b": plan_b,
+        "supuestos": supuestos,
+        "notas": notas,
+        # Mismo orden que ya se ruteó y verificó: volver a rutear daría lo mismo.
+        "sin_cambio": sin_alternativa,
+    }
