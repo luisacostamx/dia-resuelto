@@ -6,10 +6,10 @@ import re
 from datetime import date
 
 from app import config
-from app.herramientas import google_places
+from app.herramientas import denue, google_places
 from app.herramientas.nominatim import buscar
 from app.plan import Horario, Lugar, cargar_plan_demo
-from app.textos import coincide_numero, es_casa
+from app.textos import coincide_numero, es_casa, numeros_de_lugar
 
 _HORARIOS = {
     "salud": ("07:00", "20:00"),
@@ -21,6 +21,24 @@ _HORARIOS = {
     "evento": None,
 }
 _PALABRAS = re.compile(r"\b(?:el|la|de la|de|mi)\b", re.IGNORECASE)
+_CENTROS_DENUE = (
+    (20.6736, -103.3440),
+    (20.7214, -103.3916),
+    (20.6409, -103.3117),
+    (20.6150, -103.4100),
+    (20.6400, -103.2650),
+)
+_TIPOS_DENUE = {
+    "salud": ("hospital", "médic", "clínic", "consultori", "salud", "laborator"),
+    "banco": ("banco", "financ", "crédito"),
+    "tienda": ("tienda", "comercio", "abarrote", "autoservicio", "supermercado"),
+    "gobierno": ("gobierno", "públic", "administración"),
+    "escuela": ("escuela", "educación", "colegio", "universidad"),
+}
+_IGNORAR_NOMBRE = {
+    "a", "al", "algunos", "con", "de", "del", "el", "en", "la", "las", "los",
+    "mi", "por", "para", "un", "una", "y",
+}
 
 
 def _variantes(texto: str) -> list[str]:
@@ -68,6 +86,51 @@ def _distancia(a: tuple[float, float], b: tuple[float, float]) -> float:
     valor = math.sin((lat2 - lat1) / 2) ** 2
     valor += math.cos(lat1) * math.cos(lat2) * math.sin((lon2 - lon1) / 2) ** 2
     return 6_371_000 * 2 * math.asin(math.sqrt(valor))
+
+
+def _palabras_significativas(texto: str) -> set[str]:
+    """Extrae palabras útiles para comparar el nombre solicitado y DENUE."""
+    palabras = re.findall(r"[\wáéíóúñ]+", texto.casefold())
+    return {
+        palabra
+        for palabra in palabras
+        if palabra.isalpha() and len(palabra) > 1 and palabra not in _IGNORAR_NOMBRE
+    }
+
+
+def _buscar_denue(texto: str, categoria: str) -> list[dict]:
+    """Busca en DENUE por número o nombre y filtra coincidencias débiles."""
+    numeros = numeros_de_lugar(texto)
+    if numeros:
+        encontrados = []
+        for numero in numeros:
+            for centro in _CENTROS_DENUE:
+                for resultado in denue.buscar(numero, centro, 5000):
+                    nombre = str(resultado.get("nombre", ""))
+                    actividad = str(resultado.get("categoria", ""))
+                    contenido = f"{nombre} {actividad}".casefold()
+                    if not coincide_numero(texto, nombre):
+                        continue
+                    palabras_tipo = _TIPOS_DENUE.get(categoria)
+                    if palabras_tipo and not any(p in contenido for p in palabras_tipo):
+                        continue
+                    encontrados.append(resultado)
+        return encontrados
+
+    solicitadas = _palabras_significativas(texto)
+    if not solicitadas:
+        return []
+    encontrados = denue.buscar(texto, _CENTROS_DENUE[0], 5000)
+    return [
+        resultado
+        for resultado in encontrados
+        if len(
+            solicitadas
+            & _palabras_significativas(
+                f"{resultado.get('nombre', '')} {resultado.get('categoria', '')}"
+            )
+        ) >= 2
+    ]
 
 
 def _parte_que_donde(texto: str) -> tuple[str, str] | None:
@@ -166,6 +229,13 @@ def nodo(envio) -> dict:
                 fuente = "google"
                 horarios = resultados[0].get("horarios")
                 break
+    if not resultados and os.getenv("DENUE_TOKEN"):
+        try:
+            resultados = _validos(_buscar_denue(texto, categoria))
+        except Exception:
+            resultados = []
+        if resultados:
+            fuente = "denue"
     if not resultados:
         for consulta in variantes:
             resultados = _validos(buscar(consulta))
@@ -271,6 +341,10 @@ def nodo(envio) -> dict:
             supuestos.append(
                 f"Ubicación aproximada: usé la colonia «{zona_aproximada}»; "
                 "dime la dirección exacta"
+            )
+        elif fuente == "denue":
+            supuestos.append(
+                f"Encontré {nombre} en {direccion} (directorio del INEGI)"
             )
         else:
             supuestos.append(f"Encontré {nombre} en {direccion}")

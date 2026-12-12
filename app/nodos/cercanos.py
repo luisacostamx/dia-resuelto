@@ -5,7 +5,7 @@ import os
 import re
 
 from app import config
-from app.herramientas import google_places
+from app.herramientas import denue, google_places
 from app.herramientas.nominatim import buscar
 from app.plan import Lugar
 
@@ -28,6 +28,20 @@ _BUSQUEDAS = {
     "papelería": ("papelería",),
     "oxxo": ("Oxxo", "7-Eleven", "abarrotes"),
     "tienda": ("Oxxo", "abarrotes", "7-Eleven"),
+}
+_DENUE = {
+    "súper": "supermercado",
+    "super": "supermercado",
+    "supermercado": "supermercado",
+    "cajero": "cajero",
+    "tortillas": "tortillería",
+    "tortillería": "tortillería",
+    "paquetería": "paquetería",
+    "banco": "banco",
+    "farmacia": "farmacia",
+    "papelería": "papelería",
+    "oxxo": "oxxo",
+    "tienda": "oxxo",
 }
 
 
@@ -163,6 +177,22 @@ def nodo(estado) -> dict:
         if os.getenv("GOOGLE_MAPS_API_KEY"):
             resultados = _ordenar_zmg(google_places.buscar(texto, cerca_de=centro))
             fuente = "google"
+        if not resultados and os.getenv("DENUE_TOKEN"):
+            consulta_denue = next(
+                (
+                    palabra
+                    for tipo, palabra in _DENUE.items()
+                    if re.search(rf"\b{re.escape(tipo)}\b", texto.casefold())
+                ),
+                None,
+            )
+            if consulta_denue:
+                try:
+                    resultados = denue.buscar(consulta_denue, centro, 800)
+                except Exception:
+                    resultados = []
+                if resultados:
+                    fuente = "denue"
         if not resultados:
             # Sin llave, o Google sin permiso o sin cuota: OpenStreetMap también conoce
             # farmacias, cajeros y Oxxos (amenity=pharmacy, atm, shop=convenience).

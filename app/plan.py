@@ -21,7 +21,7 @@ class Lugar(Modelo):
     direccion: str
     lat: float
     lon: float
-    fuente: Literal["nominatim", "google", "gtfs", "supuesto"]
+    fuente: Literal["nominatim", "google", "denue", "gtfs", "supuesto"]
     horario: Horario | None
 
 
