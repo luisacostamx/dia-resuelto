@@ -6,6 +6,7 @@ import os
 import re
 import sys
 import time
+import unicodedata
 from datetime import datetime
 from pathlib import Path
 
@@ -59,13 +60,17 @@ def revisar(caso: dict, interpretacion: dict, plan: dict) -> list[str]:
     for antes, despues in caso["orden_relativo"]:
         # Se busca en la descripción y en el lugar («Dejar medicina» va a «casa de tu tía»),
         # y una misma vuelta no cuenta para los dos lados.
+        def _sin_acentos(texto):
+            normal = unicodedata.normalize("NFKD", texto.casefold())
+            return "".join(c for c in normal if not unicodedata.combining(c))
+
         def _texto_tarea(t):
             lugar = _texto(t.get("lugar", {}))
-            return f"{t['descripcion']} {lugar.get('nombre', '')}".casefold()
+            return _sin_acentos(f"{t['descripcion']} {lugar.get('nombre', '')}")
 
-        b = next((t for t in tareas if despues.casefold() in _texto_tarea(t)), None)
+        b = next((t for t in tareas if _sin_acentos(despues) in _texto_tarea(t)), None)
         a = next(
-            (t for t in tareas if antes.casefold() in _texto_tarea(t) and t is not b),
+            (t for t in tareas if _sin_acentos(antes) in _texto_tarea(t) and t is not b),
             None,
         )
         if not a or not b or posiciones.get(a["id"], -1) >= posiciones.get(b["id"], -1):
