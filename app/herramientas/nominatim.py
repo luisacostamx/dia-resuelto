@@ -1,6 +1,7 @@
 """Cliente con caché y control de uso para Nominatim."""
 
 import json
+import math
 import threading
 import time
 import unicodedata
@@ -8,7 +9,7 @@ from pathlib import Path
 
 import httpx
 
-from app.config import CAJA_ZMG
+from app.config import CAJA_ZMG, CENTRO_ZMG
 
 _URL = "https://nominatim.openstreetmap.org/search"
 _CACHE = Path(__file__).resolve().parents[2] / ".cache" / "nominatim.json"
@@ -41,6 +42,15 @@ def _escribir_cache(datos: dict[str, list[dict]]) -> None:
 def _corta_direccion(texto: str) -> str:
     partes = [parte.strip() for parte in texto.split(",") if parte.strip()]
     return ", ".join(partes[:3])
+
+
+def _distancia_km(lat: float, lon: float) -> float:
+    """Calcula la distancia aproximada al centro de la ZMG."""
+    lat1, lon1 = map(math.radians, CENTRO_ZMG)
+    lat2, lon2 = math.radians(lat), math.radians(lon)
+    valor = math.sin((lat2 - lat1) / 2) ** 2
+    valor += math.cos(lat1) * math.cos(lat2) * math.sin((lon2 - lon1) / 2) ** 2
+    return 6_371 * 2 * math.asin(math.sqrt(valor))
 
 
 def buscar(
@@ -98,6 +108,9 @@ def buscar(
                         "tipo": item.get("type", ""),
                     }
                 )
+            # Orden estable: se respeta la relevancia de Nominatim y solo se mandan al final
+            # los homónimos de fuera de la ciudad (La Estancia de Ixtlahuacán, no la de Zapopan).
+            resultados.sort(key=lambda item: _distancia_km(item["lat"], item["lon"]) > 20)
             cache[clave] = resultados
             _escribir_cache(cache)
             return resultados

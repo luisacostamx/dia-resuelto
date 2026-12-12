@@ -131,3 +131,43 @@ def test_paqueteria_prueba_marcas_hasta_encontrar(monkeypatch):
     )
     assert consultas == ["paquetería", "DHL", "Estafeta", "FedEx"]
     assert salida["lugares"]["t1"].nombre == "FedEx"
+
+
+def test_generico_anterior_no_ubicado_usa_origen(monkeypatch):
+    monkeypatch.setenv("MODO_DEMO", "0")
+    monkeypatch.delenv("GOOGLE_MAPS_API_KEY", raising=False)
+    origen = Lugar(
+        nombre="Casa",
+        direccion="",
+        lat=20.65,
+        lon=-103.4,
+        fuente="nominatim",
+        horario=None,
+    )
+    pendiente_anterior = _pendiente("lugar sin encontrar", "lugar")
+    pendiente_actual = _pendiente("una farmacia", "una farmacia").model_copy(update={"id": "t2"})
+    consultas = []
+
+    def buscar(texto, **kwargs):
+        consultas.append(kwargs)
+        return [{"nombre": "Farmacia", "direccion": "Cerca", "lat": 20.651, "lon": -103.4}]
+
+    monkeypatch.setattr(cercanos, "buscar", buscar)
+    salida = cercanos.nodo(
+        {
+            "pendientes": [pendiente_anterior, pendiente_actual],
+            "lugares": {
+                "origen": origen,
+                "t1": Lugar(
+                    nombre="lugar",
+                    direccion="",
+                    lat=20.67,
+                    lon=-103.35,
+                    fuente="supuesto",
+                    horario=None,
+                ),
+            },
+        }
+    )
+    assert consultas[0]["viewbox"] == pytest.approx((-103.415, 20.665, -103.385, 20.635))
+    assert salida["lugares"]["t2"].nombre == "Farmacia"

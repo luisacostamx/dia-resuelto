@@ -50,20 +50,41 @@ def _valor(objeto, campo, predeterminado=None):
 
 
 def _ancla(pendiente, pendientes, lugares):
-    """Elige el destino relacionado o anterior, y como último recurso el origen."""
+    """Elige un lugar ubicado, priorizando la vuelta anterior y luego la siguiente."""
     dependencia = _valor(pendiente, "despues_de")
-    if dependencia and dependencia in lugares:
+    if (
+        dependencia
+        and dependencia in lugares
+        and _valor(lugares[dependencia], "fuente") != "supuesto"
+    ):
         return lugares[dependencia]
     ident_actual = _valor(pendiente, "id")
     indice = next(
         (i for i, elemento in enumerate(pendientes) if _valor(elemento, "id") == ident_actual),
         -1,
     )
-    for anterior in reversed(pendientes[:indice]):
+    if indice > 0:
+        anterior = pendientes[indice - 1]
         ident = _valor(anterior, "id")
-        if ident in lugares:
+        if ident in lugares and _valor(lugares[ident], "fuente") != "supuesto":
+            return lugares[ident]
+    for siguiente in pendientes[indice + 1 :]:
+        ident = _valor(siguiente, "id")
+        if ident in lugares and _valor(lugares[ident], "fuente") != "supuesto":
             return lugares[ident]
     return lugares.get("origen")
+
+
+def _ordenar_zmg(resultados: list[dict]) -> list[dict]:
+    """Pone al final los resultados de Google a más de 20 km de la ZMG."""
+    return sorted(
+        resultados,
+        key=lambda item: _distancia(
+            config.CENTRO_ZMG,
+            (float(item["lat"]), float(item["lon"])),
+        )
+        > 20_000,
+    )
 
 
 def _extraer_referencia(texto: str) -> str | None:
@@ -123,11 +144,20 @@ def nodo(estado) -> dict:
                     horario=None,
                 )
         if ancla is None:
-            notas.append(f"Busqué {nombre_generico} cerca de tu ruta")
-            continue
+            ancla = Lugar(
+                nombre="centro",
+                direccion="Centro de Guadalajara, Jalisco",
+                lat=config.CENTRO_ZMG[0],
+                lon=config.CENTRO_ZMG[1],
+                fuente="supuesto",
+                horario=None,
+            )
+            supuestos.append(
+                f"Busqué {nombre_generico} en el centro; dime una referencia"
+            )
         centro = (ancla.lat, ancla.lon)
         if os.getenv("GOOGLE_MAPS_API_KEY"):
-            resultados = google_places.buscar(texto, cerca_de=centro)
+            resultados = _ordenar_zmg(google_places.buscar(texto, cerca_de=centro))
         else:
             lat, lon = centro
             caja = (lon - 0.015, lat + 0.015, lon + 0.015, lat - 0.015)
