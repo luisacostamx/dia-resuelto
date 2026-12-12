@@ -102,7 +102,9 @@ def _extraer_referencia(texto: str) -> str | None:
 def _buscar_referencia(texto: str, centro: tuple[float, float]) -> list[dict]:
     """Geocodifica una referencia para usarla como ancla del genérico."""
     if os.getenv("GOOGLE_MAPS_API_KEY"):
-        return google_places.buscar(texto, cerca_de=centro)
+        encontrados = google_places.buscar(texto, cerca_de=centro)
+        if encontrados:
+            return encontrados
     return buscar(texto, bounded=True)
 
 
@@ -156,12 +158,17 @@ def nodo(estado) -> dict:
             )
             supuestos.append(f"Busqué {nombre_generico} en el centro; dime una referencia")
         centro = (ancla.lat, ancla.lon)
+        resultados = []
+        fuente = "nominatim"
         if os.getenv("GOOGLE_MAPS_API_KEY"):
             resultados = _ordenar_zmg(google_places.buscar(texto, cerca_de=centro))
-        else:
+            fuente = "google"
+        if not resultados:
+            # Sin llave, o Google sin permiso o sin cuota: OpenStreetMap también conoce
+            # farmacias, cajeros y Oxxos (amenity=pharmacy, atm, shop=convenience).
             lat, lon = centro
             caja = (lon - 0.015, lat + 0.015, lon + 0.015, lat - 0.015)
-            resultados = []
+            fuente = "nominatim"
             for consulta in _consultas_nominatim(texto):
                 resultados = buscar(consulta, viewbox=caja, bounded=True)
                 if resultados:
@@ -173,7 +180,6 @@ def nodo(estado) -> dict:
             resultados,
             key=lambda item: _distancia(centro, (float(item["lat"]), float(item["lon"]))),
         )
-        fuente = "google" if os.getenv("GOOGLE_MAPS_API_KEY") else "nominatim"
         lugar = Lugar(
             nombre=str(resultado["nombre"]),
             direccion=str(resultado.get("direccion", "")),

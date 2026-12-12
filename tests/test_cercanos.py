@@ -171,3 +171,23 @@ def test_generico_anterior_no_ubicado_usa_origen(monkeypatch):
     )
     assert consultas[0]["viewbox"] == pytest.approx((-103.415, 20.665, -103.385, 20.635))
     assert salida["lugares"]["t2"].nombre == "Farmacia"
+
+
+def test_google_sin_cuota_cae_a_openstreetmap(monkeypatch):
+    """Con llave de Google pero sin permiso o cuota, la farmacia sale de OpenStreetMap."""
+    monkeypatch.setenv("MODO_DEMO", "0")
+    monkeypatch.setenv("GOOGLE_MAPS_API_KEY", "prueba")
+    monkeypatch.setattr(cercanos.google_places, "buscar", lambda *a, **k: [])
+
+    def buscar(texto, **kwargs):
+        if texto == "Hospital Civil":
+            return [{"nombre": "Hospital Civil", "direccion": "Centro", "lat": 20.687, "lon": -103.343}]
+        return [{"nombre": "Farmacias Guadalajara", "direccion": "Pedro Loza", "lat": 20.689, "lon": -103.344}]
+
+    monkeypatch.setattr(cercanos, "buscar", buscar)
+    salida = cercanos.nodo(
+        {"pendientes": [_pendiente("farmacia cerca del Hospital Civil")], "lugares": {}}
+    )
+    lugar = salida["lugares"]["t1"]
+    assert lugar.nombre == "Farmacias Guadalajara"
+    assert lugar.fuente == "nominatim"
