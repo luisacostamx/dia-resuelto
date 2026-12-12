@@ -57,9 +57,15 @@ def revisar(caso: dict, interpretacion: dict, plan: dict) -> list[str]:
     orden = plan.get("orden", [])
     posiciones = {ident: indice for indice, ident in enumerate(orden)}
     for antes, despues in caso["orden_relativo"]:
-        a = next((t for t in tareas if antes.casefold() in t["descripcion"].casefold()), None)
-        b = next(
-            (t for t in tareas if despues.casefold() in t["descripcion"].casefold()),
+        # Se busca en la descripción y en el lugar («Dejar medicina» va a «casa de tu tía»),
+        # y una misma vuelta no cuenta para los dos lados.
+        def _texto_tarea(t):
+            lugar = _texto(t.get("lugar", {}))
+            return f"{t['descripcion']} {lugar.get('nombre', '')}".casefold()
+
+        b = next((t for t in tareas if despues.casefold() in _texto_tarea(t)), None)
+        a = next(
+            (t for t in tareas if antes.casefold() in _texto_tarea(t) and t is not b),
             None,
         )
         if not a or not b or posiciones.get(a["id"], -1) >= posiciones.get(b["id"], -1):
