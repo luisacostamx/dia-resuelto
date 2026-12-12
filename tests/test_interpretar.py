@@ -4,6 +4,7 @@ from zoneinfo import ZoneInfo
 import pytest
 
 from app.grafo.tipos import Interpretacion, Pendiente
+from app.nodos import interpretar
 
 
 def _pendiente(id_, tipo="flexible", hora=None):
