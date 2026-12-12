@@ -3,6 +3,7 @@
 import json
 import logging
 import os
+import re
 import threading
 import unicodedata
 from pathlib import Path
@@ -68,10 +69,24 @@ _SIGLAS = {
 }
 
 
+_SUC = re.compile(r"\bSUC\b\.?\s*(?:(?=[A-Z0-9]*\d)[A-Z0-9]+\b)?")
+_COLA = re.compile(r"(?:\s+(?:GDL|GDN|GDM|ZAP|TLAQ|(?=[A-Z0-9]*\d)[A-Z0-9]{4,})\.?)+$")
+
+
+def limpiar_sucursal(texto: str) -> str:
+    """«OXXO SUC 50CR6 ANDADOR ZARAGOZA GDL» → «OXXO ANDADOR ZARAGOZA»: sin claves internas."""
+    if not _SUC.search(texto):
+        return texto
+    limpio = _COLA.sub("", _SUC.sub(" ", texto))
+    limpio = re.sub(r"^7 ELEVEN\b", "7-ELEVEN", " ".join(limpio.split()))
+    return limpio or texto
+
+
 def formato_nombre(texto: str) -> str:
     """«FARMACIA CARREY» → «Farmacia Carrey»; respeta siglas (IMSS, CFE) y artículos."""
     if not texto or texto != texto.upper():
         return texto
+    texto = limpiar_sucursal(texto)
     palabras = []
     for indice, palabra in enumerate(texto.split()):
         limpia = palabra.strip(".,;:()")

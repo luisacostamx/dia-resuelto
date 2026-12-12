@@ -132,3 +132,11 @@ def test_formato_nombre_de_denue():
     assert formato_nombre("TIENDA IMSS DEL CAMPESINO") == "Tienda IMSS del Campesino"
     assert formato_nombre("LAZARO CARDENAS 2063, 8 DE JULIO") == "Lazaro Cardenas 2063, 8 de Julio"
     assert formato_nombre("Plaza del Sol") == "Plaza del Sol"
+
+
+def test_nombre_sin_clave_de_sucursal():
+    assert denue.formato_nombre("OXXO SUC 50CR6 ANDADOR ZARAGOZA GDL") == "OXXO Andador Zaragoza"
+    assert denue.formato_nombre("OXXO GAS SUC OBLATOS E09531") == "OXXO Gas Oblatos"
+    assert denue.formato_nombre("7 ELEVEN SUC 0291 PABLO NERUDA") == "7-Eleven Pablo Neruda"
+    assert denue.formato_nombre("BANCO DEL BAJIO SUCURSAL CHAPALITA") == "Banco del Bajio Sucursal Chapalita"
+    assert denue.formato_nombre("UMF NO 46") == "UMF No. 46"
