@@ -181,8 +181,17 @@ def test_google_sin_cuota_cae_a_openstreetmap(monkeypatch):
 
     def buscar(texto, **kwargs):
         if texto == "Hospital Civil":
-            return [{"nombre": "Hospital Civil", "direccion": "Centro", "lat": 20.687, "lon": -103.343}]
-        return [{"nombre": "Farmacias Guadalajara", "direccion": "Pedro Loza", "lat": 20.689, "lon": -103.344}]
+            return [
+                {"nombre": "Hospital Civil", "direccion": "Centro", "lat": 20.687, "lon": -103.343}
+            ]
+        return [
+            {
+                "nombre": "Farmacias Guadalajara",
+                "direccion": "Pedro Loza",
+                "lat": 20.689,
+                "lon": -103.344,
+            }
+        ]
 
     monkeypatch.setattr(cercanos, "buscar", buscar)
     salida = cercanos.nodo(
