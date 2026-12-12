@@ -1,10 +1,10 @@
 """API web y traza de trabajos."""
 
+import json
+import re
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from threading import Lock
-import json
-import re
 from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException, Request

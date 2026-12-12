@@ -1,8 +1,8 @@
 """Agente Ubicador: encuentra lugares concretos con Google o Nominatim."""
 
+import math
 import os
 import re
-import math
 from datetime import date
 
 from app import config
@@ -245,11 +245,13 @@ def nodo(envio) -> dict:
     if resultados:
         if os.getenv("GOOGLE_MAPS_API_KEY"):
             resultados.sort(
-                key=lambda item: _distancia(
-                    config.CENTRO_ZMG,
-                    (float(item["lat"]), float(item["lon"])),
+                key=lambda item: (
+                    _distancia(
+                        config.CENTRO_ZMG,
+                        (float(item["lat"]), float(item["lon"])),
+                    )
+                    > 20_000
                 )
-                > 20_000
             )
         resultado = resultados[0]
         direccion = str(resultado.get("direccion", ""))
@@ -263,8 +265,7 @@ def nodo(envio) -> dict:
         )
         if referencia_aproximada:
             supuestos.append(
-                f"Ubicación aproximada: usé «{referencia_aproximada}»; "
-                "dime la dirección exacta"
+                f"Ubicación aproximada: usé «{referencia_aproximada}»; dime la dirección exacta"
             )
         elif zona_aproximada:
             supuestos.append(

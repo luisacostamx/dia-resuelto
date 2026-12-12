@@ -247,9 +247,7 @@ def test_cajero_sin_resultado_usa_plaza_aproximada(monkeypatch):
         return []
 
     monkeypatch.setattr(ubicar, "buscar", buscar)
-    salida = ubicar.nodo(
-        {"id": "t1", "texto": "cajero de Plaza Patria", "nombre": "cajero"}
-    )
+    salida = ubicar.nodo({"id": "t1", "texto": "cajero de Plaza Patria", "nombre": "cajero"})
     assert salida["lugares"]["t1"].nombre == "cajero"
     assert salida["lugares"]["t1"].lat == 20.72
     assert "Ubicación aproximada" in salida["supuestos"][0]
@@ -267,9 +265,7 @@ def test_extrae_prefijo_de_colonia(monkeypatch):
         return []
 
     monkeypatch.setattr(ubicar, "buscar", buscar)
-    ubicar.nodo(
-        {"id": "t1", "texto": "mi casa en la colonia La Estancia", "nombre": "mi casa"}
-    )
+    ubicar.nodo({"id": "t1", "texto": "mi casa en la colonia La Estancia", "nombre": "mi casa"})
     assert "La Estancia" in consultas
 
 

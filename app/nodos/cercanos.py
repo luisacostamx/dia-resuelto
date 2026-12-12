@@ -79,11 +79,13 @@ def _ordenar_zmg(resultados: list[dict]) -> list[dict]:
     """Pone al final los resultados de Google a más de 20 km de la ZMG."""
     return sorted(
         resultados,
-        key=lambda item: _distancia(
-            config.CENTRO_ZMG,
-            (float(item["lat"]), float(item["lon"])),
-        )
-        > 20_000,
+        key=lambda item: (
+            _distancia(
+                config.CENTRO_ZMG,
+                (float(item["lat"]), float(item["lon"])),
+            )
+            > 20_000
+        ),
     )
 
 
@@ -152,9 +154,7 @@ def nodo(estado) -> dict:
                 fuente="supuesto",
                 horario=None,
             )
-            supuestos.append(
-                f"Busqué {nombre_generico} en el centro; dime una referencia"
-            )
+            supuestos.append(f"Busqué {nombre_generico} en el centro; dime una referencia")
         centro = (ancla.lat, ancla.lon)
         if os.getenv("GOOGLE_MAPS_API_KEY"):
             resultados = _ordenar_zmg(google_places.buscar(texto, cerca_de=centro))

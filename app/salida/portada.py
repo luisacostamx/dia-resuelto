@@ -97,8 +97,11 @@ def capas_osm():
     calles = {"grande": [], "media": [], "chica": []}
     tren, parques = {}, []
     clase = {
-        "motorway": "grande", "trunk": "grande", "primary": "grande",
-        "secondary": "media", "tertiary": "chica",
+        "motorway": "grande",
+        "trunk": "grande",
+        "primary": "grande",
+        "secondary": "media",
+        "tertiary": "chica",
     }
     tolerancia = {"grande": 0.6, "media": 0.8, "chica": 1.2}
     for e in datos["elements"]:
@@ -135,17 +138,19 @@ def tramos_del_plan(plan):
         for p in item["pasos"]:
             puntos = [proyectar(lat, lon) for lat, lon in decodificar_polilinea(p["geometria"])]
             ruta = p.get("ruta") or {}
-            pasos.append({
-                "modo": p["modo"],
-                "ruta": ruta.get("corta"),
-                "color": ruta.get("color"),
-                "sube": (p.get("sube_en") or {}).get("nombre"),
-                "baja": (p.get("baja_en") or {}).get("nombre"),
-                "sale": round(minutos(p["sale"]), 2),
-                "llega": round(minutos(p["llega"]), 2),
-                "metros": round(p.get("distancia_m") or 0),
-                "d": trazo(simplificar(puntos, 0.15)),
-            })
+            pasos.append(
+                {
+                    "modo": p["modo"],
+                    "ruta": ruta.get("corta"),
+                    "color": ruta.get("color"),
+                    "sube": (p.get("sube_en") or {}).get("nombre"),
+                    "baja": (p.get("baja_en") or {}).get("nombre"),
+                    "sale": round(minutos(p["sale"]), 2),
+                    "llega": round(minutos(p["llega"]), 2),
+                    "metros": round(p.get("distancia_m") or 0),
+                    "d": trazo(simplificar(puntos, 0.15)),
+                }
+            )
     return pasos
 
 
@@ -157,11 +162,13 @@ def main():
     o = plan["origen"]
     lugares = [{"nombre": "Casa", "tipo": "casa", "xy": proyectar(o["lat"], o["lon"])}]
     for t in plan["tareas"]:
-        lugares.append({
-            "nombre": t["lugar"]["nombre"],
-            "tipo": "tarea",
-            "xy": proyectar(t["lugar"]["lat"], t["lugar"]["lon"]),
-        })
+        lugares.append(
+            {
+                "nombre": t["lugar"]["nombre"],
+                "tipo": "tarea",
+                "xy": proyectar(t["lugar"]["lat"], t["lugar"]["lon"]),
+            }
+        )
     for lugar in lugares:
         lugar["xy"] = [round(v, 1) for v in lugar["xy"]]
     viaje = {
