@@ -245,6 +245,14 @@ def nodo(envio) -> dict:
                 fuente = "google"
                 horarios = resultados[0].get("horarios")
                 break
+    if not resultados:
+        for consulta in variantes:
+            resultados = _validos(buscar(consulta))
+            if resultados:
+                fuente = "nominatim"
+                break
+    # DENUE es un directorio de negocios: no conoce parques ni plazas. Va después de
+    # OpenStreetMap y rescata lo que éste no tiene (p. ej. «la 46 del IMSS»).
     if not resultados and os.getenv("DENUE_TOKEN"):
         try:
             resultados = _validos(_buscar_denue(texto, categoria))
@@ -252,12 +260,6 @@ def nodo(envio) -> dict:
             resultados = []
         if resultados:
             fuente = "denue"
-    if not resultados:
-        for consulta in variantes:
-            resultados = _validos(buscar(consulta))
-            if resultados:
-                fuente = "nominatim"
-                break
 
     zona_aproximada = None
     if not resultados:

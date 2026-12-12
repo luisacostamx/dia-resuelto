@@ -60,3 +60,10 @@ def test_plan_guardado_sobrevive_reinicio(tmp_path, monkeypatch):
     assert data["eventos"][0]["nota"] == "Listo"
     assert c.get("/api/planes/abcdef123456/dia.ics").status_code == 200
     assert c.get("/api/planes/..%2Fetc").status_code == 404
+
+
+def test_error_sin_vueltas_explica_que_escribir():
+    import app.main as m
+
+    texto = m._error_legible("SIN_VUELTAS")
+    assert "No encontré vueltas" in texto

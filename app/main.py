@@ -107,6 +107,11 @@ def estado(id_: str):
 
 def _error_legible(error: str) -> str:
     """Convierte errores técnicos comunes en un mensaje que pueda entender la persona."""
+    if "SIN_VUELTAS" in error:
+        return (
+            "No encontré vueltas en tu mensaje. Escribe qué tienes que hacer, dónde y a qué hora; "
+            "por ejemplo: «Mañana a las 10 tengo cita en el Hospital Civil y luego voy a Plaza del Sol»."
+        )
     if "El servicio de IA gratuito llegó a su límite" in error:
         return "El servicio de IA está ocupado; intenta de nuevo más tarde."
     return "No pudimos preparar tu día. Intenta de nuevo más tarde."
