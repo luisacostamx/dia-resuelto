@@ -99,3 +99,15 @@ def test_traza_con_estilo_de_portada():
     assert "pagina-noche" in pagina and 'id="mapa-dia"' in pagina and 'id="ver-agentes"' in pagina
     js = c.get("/static/traza.js").text
     assert "viaje.json" in js and "decodificar" in js
+
+
+def test_ajustar_mi_dia():
+    """El resultado trae la barra «Ajustar mi día»: cambio sobre el plan, qué cambió y Deshacer."""
+    pagina = c.get("/traza/demo").text
+    assert 'id="ajustar"' in pagina and 'id="ajuste"' in pagina and 'id="cambios"' in pagina
+    assert "Quitar una vuelta" in pagina and "Agregar una vuelta" in pagina
+    js = c.get("/static/traza.js").text
+    assert "Cambio de última hora: " in js and "function deshacer" in js
+    assert "function diferencias" in js
+    css = c.get("/static/estilos.css").text
+    assert ".ajustar {" in css and ".cambios {" in css

@@ -35,7 +35,8 @@
   <section class="resultado" id="resultado" hidden>
     <div class="res-grid">
       <div class="res-lado">
-        <div class="tarjeta hero">
+        <div class="cambios" id="cambios" hidden aria-live="polite"></div>
+        <div class="tarjeta hero" id="hero">
           <div class="etiqueta">Sal de casa a las</div>
           <div class="hora" id="sale"></div>
           <a class="boton ir-ya" id="ir-primera" target="_blank" rel="noopener">📍 Ir a mi primera parada</a>
@@ -86,7 +87,26 @@
     </div>
   </section>
 </main>
+
+<form class="ajustar" id="ajustar" hidden autocomplete="off">
+  <div class="ajustar-chips" id="ajustar-chips" aria-label="Cambios rápidos">
+    <button type="button" data-texto="También quiero pasar a ">➕ Agregar una vuelta</button>
+    <button type="button" data-texto="Ya no voy a ">❌ Quitar una vuelta</button>
+    <button type="button" data-texto="La cita ahora es a las ">🕘 Cambió una hora</button>
+    <button type="button" data-texto="Ahora salgo a las ">⏰ Salgo más tarde</button>
+    <button type="button" data-texto="Empiezo en ">📍 Empiezo en otro lugar</button>
+  </div>
+  <div class="ajustar-caja">
+    <input id="ajuste" name="ajuste" aria-label="Ajusta tu día" placeholder="¿Algo cambió? Ajusta tu día…" maxlength="300" enterkeyhint="send">
+    <button class="ajustar-enviar" type="submit" aria-label="Ajustar mi día">↑</button>
+  </div>
+  <div class="ajustar-progreso" id="ajustar-progreso" hidden aria-live="polite">
+    <span id="ajustar-icono" aria-hidden="true">🗣️</span><span id="ajustar-texto">Leyendo tu cambio…</span><b id="ajustar-seg">0.0 s</b>
+    <i class="ajustar-barra"><i id="ajustar-avance"></i></i>
+  </div>
+  <p class="ajustar-error" id="ajustar-error" role="alert" hidden></p>
+</form>
 <script>window.PLAN_ID = {{ id|tojson }};</script>
-<script src="/static/traza.js?v=20261211g"></script>
+<script src="/static/traza.js?v=20261211i"></script>
 </body>
 </html>

@@ -234,7 +234,7 @@ function pintarPaso(p) {
       : null);
 }
 
-function pintarResultado(plan, archivos) {
+function pintarResultado(plan, archivos, ajuste = false) {
   const r = plan.resumen;
   $("#sale").textContent = hora(r.sale_de_casa);
   $("#datos").replaceChildren(
@@ -288,7 +288,7 @@ function pintarResultado(plan, archivos) {
           verTramo)));
     } else {
       const t = tareas[i.tarea_id];
-      linea.append(el("li", { className: "evento parada" },
+      linea.append(el("li", { className: "evento parada", "data-lugar": clave(i.lugar) },
         el("div", { className: "t" }, hora(i.llegada).replace(/ .*/, "")), el("div", { className: "punto" }),
         el("div", {},
           el("div", { className: "titulo" }, t?.descripcion || i.lugar.nombre),
@@ -319,15 +319,15 @@ function pintarResultado(plan, archivos) {
 
   $("#fuentes").textContent = "Fuentes: " + (plan.fuentes || []).map((f) => `${f.dato}, ${f.fuente} (${f.corte})`).join(" · ");
 
-  terminar(plan);
+  terminar(plan, ajuste);
 }
 
-function terminar(plan) {
+function terminar(plan, ajuste = false) {
   reloj.fin = reloj.fin ?? ((performance.now() - reloj.inicio) / 1000) * reloj.ritmo;
   $("#segundos").textContent = reloj.fin.toFixed(1);
   const vueltas = eventosVistos.filter((e) => e.nodo === "planificar").length;
   $("#antetitulo").textContent = `9 agentes · ${reloj.fin.toFixed(1)} s${vueltas > 1 ? ` · ${vueltas} vueltas del Planificador` : ""}`;
-  $("#titulo").replaceChildren("¡Listo! ", el("span", {}, "Tu día está resuelto."));
+  $("#titulo").replaceChildren("¡Listo! ", el("span", {}, ajuste ? "Tu día está ajustado." : "Tu día está resuelto."));
   const trabajo = $("#trabajo");
   const boton = $("#ver-agentes");
   trabajo.classList.add("terminado");
@@ -340,6 +340,7 @@ function terminar(plan) {
   pintarMapa(plan);
   $("#resultado").hidden = false;
   requestAnimationFrame(() => $("#resultado").classList.add("visible"));
+  if (ajuste) return;
   setTimeout(() => {
     const destino = matchMedia("(min-width: 900px)").matches ? $("#trabajo") : $("#resultado");
     destino.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -510,7 +511,7 @@ function mostrarOriginal(texto) {
 
 // ---------- arranque ----------
 async function seguirReal() {
-  mostrarOriginal(sessionStorage.getItem(`mensaje-${ID}`));
+  mostrarOriginal(partes(sessionStorage.getItem(`mensaje-${ID}`)).base);
   try {
     const r = await fetch(`/api/planes/${ID}`);
     if (!r.ok) return mostrarError("Este plan ya no existe.");
@@ -519,8 +520,9 @@ async function seguirReal() {
     if (d.estado === "corriendo") return setTimeout(seguirReal, 700);
     if (d.estado === "error") return mostrarError("Algo falló con los agentes.");
     const plan = await (await fetch(`/api/planes/${ID}/plan.json`)).json();
-    mostrarOriginal(plan.mensaje_original);
-    pintarResultado(plan, { "dia.pdf": `/api/planes/${ID}/dia.pdf`, "dia.ics": `/api/planes/${ID}/dia.ics` });
+    mostrarOriginal(partes(plan.mensaje_original).base);
+    pintarResultado(plan, archivosDe(ID));
+    prepararAjuste({ id: ID, plan, archivos: archivosDe(ID), eventos: d.eventos, segundos: reloj.fin });
   } catch {
     setTimeout(seguirReal, 1500);
   }
@@ -545,7 +547,194 @@ async function seguirDemo() {
   }
   reloj.fin = real;
   pintarAgentes(vistos, true);
-  pintarResultado(plan, { "dia.pdf": "/static/demo/dia.pdf", "dia.ics": "/static/demo/dia.ics" });
+  const archivos = { "dia.pdf": "/static/demo/dia.pdf", "dia.ics": "/static/demo/dia.ics" };
+  pintarResultado(plan, archivos);
+  prepararAjuste({ id: "demo", plan, archivos, eventos: vistos, segundos: reloj.fin });
+}
+
+// ---------- Ajustar mi día: un cambio sobre el plan, sin empezar de cero ----------
+// Se manda al mismo motor tu mensaje original más el cambio; luego se compara el plan
+// nuevo con el anterior para mostrar qué cambió. «Deshacer» regresa al anterior.
+const SEPARADOR = "\n\nCambio de última hora: ";
+const CLAVE_CASA = "dia-resuelto.casa";
+const historial = [];
+let actual = null;
+
+function clave(l) { return (l?.nombre || "").toLowerCase().trim(); }
+function partes(mensaje) {
+  const [base, ...cambios] = (mensaje || "").split(SEPARADOR);
+  return { base, cambios };
+}
+function archivosDe(id) { return { "dia.pdf": `/api/planes/${id}/dia.pdf`, "dia.ics": `/api/planes/${id}/dia.ics` }; }
+const pausa = (ms) => new Promise((ok) => setTimeout(ok, ms));
+
+function prepararAjuste(estado) {
+  actual = estado;
+  const form = $("#ajustar");
+  form.hidden = false;
+  document.body.classList.add("con-ajuste");
+  if (form.dataset.listo) return;
+  form.dataset.listo = "1";
+  $("#ajustar-chips").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-texto]");
+    if (!b) return;
+    const caja = $("#ajuste");
+    caja.value = b.dataset.texto;
+    caja.focus();
+    caja.setSelectionRange(caja.value.length, caja.value.length);
+  });
+  form.addEventListener("submit", (e) => { e.preventDefault(); ajustar(); });
+}
+
+function pintarAvance(eventos, inicio) {
+  const siguiente = siguientes(eventos)[0] || "armar";
+  const a = AGENTES.find((x) => x.nodo === siguiente) || AGENTES[0];
+  $("#ajustar-icono").textContent = a.icono;
+  $("#ajustar-texto").textContent = `${a.nombre} · ${a.rol}`;
+  const fase = Math.max(0.3, ...eventos.map((e) => (FASE[e.nodo] ?? 0) + 1));
+  $("#ajustar-avance").style.width = `${Math.min(96, (fase / 5) * 100)}%`;
+  $("#ajustar-seg").textContent = `${((performance.now() - inicio) / 1000).toFixed(1)} s`;
+}
+
+async function esperar(id, inicio) {
+  let fallos = 0;
+  for (;;) {
+    await pausa(700);
+    let d;
+    try {
+      const r = await fetch(`/api/planes/${id}`);
+      if (!r.ok) throw new Error();
+      d = await r.json();
+    } catch {
+      if (++fallos > 8) throw new Error("se perdió la conexión");
+      continue;
+    }
+    pintarAgentes(d.eventos, d.estado !== "corriendo");
+    pintarAvance(d.eventos, inicio);
+    if (d.estado === "listo") return d.eventos;
+    if (d.estado === "error") throw new Error("algo falló con los agentes");
+  }
+}
+
+async function ajustar() {
+  const caja = $("#ajuste");
+  const cambio = caja.value.trim();
+  const form = $("#ajustar");
+  if (cambio.length < 4 || form.classList.contains("trabajando")) return caja.focus();
+  const anterior = actual;
+  const mensaje = anterior.plan.mensaje_original + SEPARADOR + cambio.replace(/([^.!?])$/, "$1.");
+  // La casa guardada se manda, salvo que el cambio diga desde dónde empiezas.
+  let casa = null;
+  try { casa = localStorage.getItem(CLAVE_CASA); } catch {}
+  if (/empiez|salgo de|parto de|estoy en|dej[oa] (el|mi) (carro|coche|auto)/i.test(cambio)) casa = null;
+
+  form.classList.add("trabajando");
+  $("#ajustar-error").hidden = true;
+  $("#ajustar-progreso").hidden = false;
+  $("#ajustar-avance").style.width = "6%";
+  const inicio = performance.now();
+  const contador = setInterval(() => { $("#ajustar-seg").textContent = `${((performance.now() - inicio) / 1000).toFixed(1)} s`; }, 100);
+  try {
+    const r = await fetch("/api/planear", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(casa ? { mensaje, origen: casa } : { mensaje }),
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || "no pudimos empezar");
+    sessionStorage.setItem(`mensaje-${d.id}`, mensaje);
+    pintarAvance([], inicio);
+    const eventos = await esperar(d.id, inicio);
+    const pr = await fetch(`/api/planes/${d.id}/plan.json`);
+    if (!pr.ok) throw new Error("no encontré el plan nuevo");
+    const plan = await pr.json();
+    const segundos = (performance.now() - inicio) / 1000;
+    historial.push(anterior);
+    caja.value = "";
+    mostrar({ id: d.id, plan, archivos: archivosDe(d.id), eventos, segundos }, anterior, cambio);
+  } catch (err) {
+    pintarAgentes(anterior.eventos, true);
+    $("#ajustar-error").textContent = `No pude ajustar tu día: ${err.message}. Tu plan sigue igual.`;
+    $("#ajustar-error").hidden = false;
+  } finally {
+    clearInterval(contador);
+    form.classList.remove("trabajando");
+    $("#ajustar-progreso").hidden = true;
+  }
+}
+
+// Pinta un plan (nuevo o anterior) sin repetir la pantalla de los agentes.
+function mostrar(estado, previo, cambio) {
+  history.replaceState(null, "", `/traza/${estado.id}`);
+  reloj.fin = estado.segundos;
+  pintarAgentes(estado.eventos, true);
+  pintarResultado(estado.plan, estado.archivos, true);
+  prepararAjuste(estado);
+  const hero = $("#hero");
+  hero.classList.remove("recien");
+  void hero.offsetWidth;
+  hero.classList.add("recien");
+  pintarCambios(previo, estado, cambio);
+  $("#cambios").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function deshacer() {
+  const previo = historial.pop();
+  if (!previo) return;
+  mostrar(previo, null, null);
+}
+
+function paradas(plan) {
+  const tareas = Object.fromEntries((plan.tareas || []).map((t) => [t.id, t]));
+  return new Map(plan.itinerario.filter((i) => i.tipo === "parada")
+    .map((i) => [clave(i.lugar), { ...i, texto: tareas[i.tarea_id]?.descripcion || i.lugar.nombre }]));
+}
+
+function diferencias(a, b) {
+  const pa = paradas(a), pb = paradas(b);
+  const lista = [];
+  for (const [k, i] of pb) if (!pa.has(k)) lista.push({ clase: "c-mas", signo: "+", texto: i.texto, nota: `${i.lugar.nombre} · ${hora(i.llegada)}` });
+  for (const [k, i] of pa) if (!pb.has(k)) lista.push({ clase: "c-menos", signo: "−", texto: i.texto, nota: "ya no va" });
+  let horas = 0;
+  for (const [k, i] of pb) {
+    const j = pa.get(k);
+    if (j && Math.abs(minutosEntre(j.llegada, i.llegada)) >= 10 && horas++ < 2) {
+      lista.push({ clase: "c-hora", signo: "🕘", texto: `${i.texto}: ${hora(i.llegada)}`, nota: `antes ${hora(j.llegada)}` });
+    }
+  }
+  const ra = a.resumen, rb = b.resumen;
+  if (Math.abs(minutosEntre(ra.sale_de_casa, rb.sale_de_casa)) >= 1) lista.push({ clase: "c-dato", signo: "🚪", texto: `Sales a las ${hora(rb.sale_de_casa)}`, nota: `antes ${hora(ra.sale_de_casa)}` });
+  if (Math.abs(minutosEntre(ra.termina, rb.termina)) >= 1) lista.push({ clase: "c-dato", signo: "🏁", texto: `Terminas a las ${hora(rb.termina)}`, nota: `antes ${hora(ra.termina)}` });
+  if (Math.abs((ra.costo_total_mxn || 0) - (rb.costo_total_mxn || 0)) >= 0.5) lista.push({ clase: "c-dato", signo: "💵", texto: `Pasajes ${pesos(rb.costo_total_mxn)}`, nota: `antes ${pesos(ra.costo_total_mxn)}` });
+  return { lista, nuevos: [...pb.keys()].filter((k) => !pa.has(k)) };
+}
+
+function pintarCambios(previo, estado, cambio) {
+  const caja = $("#cambios");
+  if (!previo) {
+    caja.replaceChildren(el("h3", {}, "↩ Volviste a tu plan anterior"),
+      ...(historial.length ? [el("div", { className: "cambios-botones" }, botonDeshacer())] : []));
+    caja.hidden = false;
+    return;
+  }
+  const { lista, nuevos } = diferencias(previo.plan, estado.plan);
+  for (const k of nuevos) document.querySelector(`.evento.parada[data-lugar="${CSS.escape(k)}"]`)?.classList.add("nuevo");
+  caja.replaceChildren(
+    el("h3", {}, "✨ Ajusté tu día"),
+    el("p", { className: "cambio-dicho" }, `«${cambio}»`),
+    lista.length
+      ? el("ul", {}, ...lista.map((x) => el("li", { className: x.clase },
+          el("span", { className: "s", "aria-hidden": "true" }, x.signo),
+          el("span", {}, el("span", { className: "t" }, x.texto), " ", el("small", {}, x.nota)))))
+      : el("p", { className: "cambio-dicho" }, "Lo revisé y tu día queda igual: así ya funcionaba."),
+    el("div", { className: "cambios-botones" }, botonDeshacer()));
+  caja.hidden = false;
+}
+
+function botonDeshacer() {
+  const b = el("button", { type: "button", className: "ver-agentes deshacer" }, "↩ Deshacer");
+  b.addEventListener("click", deshacer);
+  return b;
 }
 
 DEMO ? seguirDemo() : seguirReal();

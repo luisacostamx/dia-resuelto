@@ -22,9 +22,10 @@ Una sola toma continua, sin cortar (si algo falla se repite completa).
 | 0:10 | Compartir el mensaje desde Notas/WhatsApp → «Día resuelto» (share target), o pegarlo | «Escribo lo que tengo que hacer, como se lo diría a alguien.» |
 | 0:18 | Botón ➤ → página de los agentes trabajando | «Nueve agentes se reparten el trabajo.» |
 | 0:30 | Resultado: **Sal de casa a las 8:59**, 4 vueltas, $38, Tren Ligero incluido, y el mapa del día. Tocar **📍 Ir a la parada José Clemente Orozco** → Google Maps | «Me dice a qué hora salir, cuánto gasto, y con un toque Maps me lleva a la parada exacta.» |
-| 0:40 | «Tu día, paso a paso»: cada tramo con **🗺️ Ver este tramo en Google Maps** y cada lugar con **📍 Abrir** | «Todo el día está en línea: cada tramo y cada lugar se abren en Maps.» |
-| 0:52 | **Agregar a Google Calendar** (una salida) → evento lleno con el link a la parada. Luego **📤 Compartir mi día** → WhatsApp | «Cada salida va a mi calendario con su link, y lo comparto con quien me espera.» |
-| 0:58 | Bajar a **📴 ¿Mañana sin datos?** y abrir el PDF un segundo | «Y si mañana no voy a tener datos, me lo llevo en PDF.» |
+| 0:38 | «Tu día, paso a paso»: cada tramo con **🗺️ Ver este tramo en Google Maps** y cada lugar con **📍 Abrir** | «Todo el día está en línea: cada tramo y cada lugar se abren en Maps.» |
+| 0:44 | Barra **«¿Algo cambió? Ajusta tu día…»** → botón **❌ Quitar una vuelta** → «Ya no voy a la CFE» → ↑. Los agentes trabajan en la barra (~8 s) y aparece **✨ Ajusté tu día**: CFE tachada, terminas 11:46 (antes 1:16), $28.50 (antes $38), con **↩ Deshacer** | «¿Cambió algo? No empiezo de cero: le digo qué cambió, me reacomoda el día y me enseña qué se movió.» |
+| 0:56 | **↩ Deshacer**, luego **Agregar a Google Calendar** (una salida) y **📤 Compartir mi día** → WhatsApp | «Cada salida va a mi calendario con su link, y lo comparto con quien me espera.» |
+| 1:01 | Bajar a **📴 ¿Mañana sin datos?** y abrir el PDF un segundo | «Y si no voy a tener datos, me lo llevo en PDF.» |
 | 1:05 | Deska: panel **Mi día** con «8:59 a. m., en 13 h» | «En Deska, el panel me cuenta cuánto falta para salir.» |
 
 Mensaje de la demo (el mismo de la landing, el botón «Ejemplo» y `/traza/demo`; corrida real en mivuelta: 8.4 s, el Buscador encuentra una farmacia a 154 m del hospital y el Verificador lo aprueba a la primera):
