@@ -108,7 +108,7 @@ def formato_nombre(texto: str) -> str:
 _INSTITUCION_NUMERADA = re.compile(
     r"\b(?:cl[ií]nica|umf|hgz|hgr|hospital|unidad|m[oó]dulo|escuela|primaria|secundaria|"
     r"telesecundaria|preparatoria|prepa|cbtis|cetis|conalep|consultorio|centro de salud|"
-    r"preescolar|kinder|jard[ií]n de niños)\s+#?\d{1,5}$",
+    r"preescolar|kinder|jard[ií]n de niños|medicina familiar)\b",
     re.IGNORECASE,
 )
 
