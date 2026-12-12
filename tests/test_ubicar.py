@@ -192,6 +192,83 @@ def test_ubicar_persona_en_zona_usa_ubicacion_aproximada(monkeypatch):
     )
 
 
+def test_lugar_de_zona_busca_sucursal_cerca(monkeypatch):
+    monkeypatch.setenv("MODO_DEMO", "0")
+    monkeypatch.delenv("GOOGLE_MAPS_API_KEY", raising=False)
+    consultas = []
+
+    def buscar(texto, **kwargs):
+        consultas.append((texto, kwargs))
+        if texto == "Vallarta":
+            return [
+                {
+                    "nombre": "Vallarta",
+                    "direccion": "Vallarta",
+                    "lat": 20.67,
+                    "lon": -103.39,
+                }
+            ]
+        if texto == "Salud Digna":
+            return [
+                {
+                    "nombre": "Salud Digna",
+                    "direccion": "Sucursal Vallarta",
+                    "lat": 20.671,
+                    "lon": -103.391,
+                }
+            ]
+        return []
+
+    monkeypatch.setattr(ubicar, "buscar", buscar)
+    salida = ubicar.nodo(
+        {"id": "t1", "texto": "Salud Digna de Vallarta", "nombre": "Salud Digna Vallarta"}
+    )
+    assert salida["lugares"]["t1"].nombre == "Salud Digna Vallarta"
+    assert consultas[-1][0] == "Salud Digna"
+    assert consultas[-1][1]["bounded"] is True
+
+
+def test_cajero_sin_resultado_usa_plaza_aproximada(monkeypatch):
+    monkeypatch.setenv("MODO_DEMO", "0")
+    monkeypatch.delenv("GOOGLE_MAPS_API_KEY", raising=False)
+    consultas = []
+
+    def buscar(texto, **kwargs):
+        consultas.append(texto)
+        if texto == "Plaza Patria":
+            return [
+                {
+                    "nombre": "Plaza Patria",
+                    "direccion": "Zapopan",
+                    "lat": 20.72,
+                    "lon": -103.39,
+                }
+            ]
+        return []
+
+    monkeypatch.setattr(ubicar, "buscar", buscar)
+    salida = ubicar.nodo({"id": "t1", "texto": "cajero de Plaza Patria", "nombre": "cajero"})
+    assert salida["lugares"]["t1"].nombre == "cajero"
+    assert salida["lugares"]["t1"].lat == 20.72
+    assert "Ubicación aproximada" in salida["supuestos"][0]
+
+
+def test_extrae_prefijo_de_colonia(monkeypatch):
+    monkeypatch.setenv("MODO_DEMO", "0")
+    monkeypatch.delenv("GOOGLE_MAPS_API_KEY", raising=False)
+    consultas = []
+
+    def buscar(texto):
+        consultas.append(texto)
+        if texto == "La Estancia":
+            return [{"nombre": texto, "direccion": texto, "lat": 20.7, "lon": -103.4}]
+        return []
+
+    monkeypatch.setattr(ubicar, "buscar", buscar)
+    ubicar.nodo({"id": "t1", "texto": "mi casa en la colonia La Estancia", "nombre": "mi casa"})
+    assert "La Estancia" in consultas
+
+
 def test_nominatim_cache_y_limite(tmp_path, monkeypatch):
     from app.herramientas import nominatim
 
@@ -228,3 +305,16 @@ def test_nominatim_mock_transport(tmp_path, monkeypatch):
     resultado = nominatim.buscar("Hospital", cliente)
     cliente.close()
     assert resultado[0]["lat"] == 20.67
+
+
+def test_google_sin_permiso_usa_openstreetmap(monkeypatch):
+    """Si Google responde 403, el plan sigue con Nominatim en vez de fallar."""
+    import httpx
+
+    from app.herramientas import google_places
+
+    monkeypatch.setenv("GOOGLE_MAPS_API_KEY", "prueba")
+    monkeypatch.setenv("MODO_DEMO", "0")
+    monkeypatch.setattr(google_places, "_leer_cache", lambda: {}, raising=False)
+    cliente = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(403, json={})))
+    assert google_places.buscar("Plaza del Sol", client=cliente) == []

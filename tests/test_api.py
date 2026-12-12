@@ -8,7 +8,7 @@ def test_api(tmp_path, monkeypatch):
 
     recibido = {}
 
-    def fake(mensaje, al_evento=None, origen=None):
+    def fake(mensaje, al_evento=None, origen=None, id_=None):
         recibido["origen"] = origen
 
         from app.plan import cargar_plan_demo
@@ -42,3 +42,28 @@ def test_api(tmp_path, monkeypatch):
     for n in ("plan.json", "dia.pdf", "dia.ics"):
         assert c.get(f"/api/planes/{id_}/{n}").status_code == 200
     assert c.post("/api/planear", json={"mensaje": " "}).status_code == 422
+
+
+def test_plan_guardado_sobrevive_reinicio(tmp_path, monkeypatch):
+    """Un link compartido funciona aunque el servidor se haya reiniciado."""
+    import app.main as m
+
+    carpeta = tmp_path / "salidas" / "abcdef123456"
+    carpeta.mkdir(parents=True)
+    (carpeta / "plan.json").write_text("{}", encoding="utf-8")
+    (carpeta / "dia.ics").write_text("BEGIN:VCALENDAR", encoding="utf-8")
+    (carpeta / "eventos.json").write_text('[{"nodo": "armar", "nota": "Listo"}]', encoding="utf-8")
+    monkeypatch.setattr(m, "ROOT", tmp_path)
+    c = TestClient(app)
+    data = c.get("/api/planes/abcdef123456").json()
+    assert data["estado"] == "listo"
+    assert data["eventos"][0]["nota"] == "Listo"
+    assert c.get("/api/planes/abcdef123456/dia.ics").status_code == 200
+    assert c.get("/api/planes/..%2Fetc").status_code == 404
+
+
+def test_error_sin_vueltas_explica_que_escribir():
+    import app.main as m
+
+    texto = m._error_legible("SIN_VUELTAS")
+    assert "No encontré vueltas" in texto

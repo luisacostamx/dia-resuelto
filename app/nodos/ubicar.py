@@ -1,14 +1,15 @@
 """Agente Ubicador: encuentra lugares concretos con Google o Nominatim."""
 
+import math
 import os
 import re
 from datetime import date
 
 from app import config
-from app.herramientas import google_places
+from app.herramientas import denue, google_places
 from app.herramientas.nominatim import buscar
 from app.plan import Horario, Lugar, cargar_plan_demo
-from app.textos import coincide_numero, es_casa
+from app.textos import coincide_numero, es_casa, numeros_de_lugar
 
 _HORARIOS = {
     "salud": ("07:00", "20:00"),
@@ -20,6 +21,39 @@ _HORARIOS = {
     "evento": None,
 }
 _PALABRAS = re.compile(r"\b(?:el|la|de la|de|mi)\b", re.IGNORECASE)
+_CENTROS_DENUE = (
+    (20.6736, -103.3440),
+    (20.7214, -103.3916),
+    (20.6409, -103.3117),
+    (20.6150, -103.4100),
+    (20.6400, -103.2650),
+)
+_TIPOS_DENUE = {
+    "salud": ("hospital", "médic", "clínic", "consultori", "salud", "laborator"),
+    "banco": ("banco", "financ", "crédito"),
+    "tienda": ("tienda", "comercio", "abarrote", "autoservicio", "supermercado"),
+    "gobierno": ("gobierno", "públic", "administración"),
+    "escuela": ("escuela", "educación", "colegio", "universidad"),
+}
+_IGNORAR_NOMBRE = {
+    "a",
+    "al",
+    "algunos",
+    "con",
+    "de",
+    "del",
+    "el",
+    "en",
+    "la",
+    "las",
+    "los",
+    "mi",
+    "por",
+    "para",
+    "un",
+    "una",
+    "y",
+}
 
 
 def _variantes(texto: str) -> list[str]:
@@ -38,12 +72,101 @@ def _variantes(texto: str) -> list[str]:
 
 def _extraer_zona(texto: str) -> str | None:
     """Extrae la colonia o zona indicada al final del nombre personal."""
-    coincidencias = list(re.finditer(r"\ben\s+([^,;]+)|\bde la colonia\s+([^,;]+)", texto, re.I))
+    coincidencias = list(re.finditer(r"\ben\s+([^,;]+)", texto, re.I))
     if not coincidencias:
         return None
     coincidencia = coincidencias[-1]
-    zona = (coincidencia.group(1) or coincidencia.group(2) or "").strip(" .")
+    zona = coincidencia.group(1).strip(" .")
+    prefijo_zona = re.match(
+        r"^(?:(?:la\s+)?colonia|col\.?|fraccionamiento|fracc\.?|(?:el\s+)?barrio)\s+",
+        zona,
+        re.I,
+    )
+    contexto_casa = re.search(r"\bcasa\b", texto[: coincidencia.start()], re.I)
+    if not prefijo_zona and not contexto_casa:
+        return None
+    zona = re.sub(
+        r"^(?:(?:la\s+)?colonia|col\.?|fraccionamiento|fracc\.?|(?:el\s+)?barrio)\s+",
+        "",
+        zona,
+        flags=re.I,
+    ).strip(" .")
     return zona or None
+
+
+def _distancia(a: tuple[float, float], b: tuple[float, float]) -> float:
+    """Calcula la distancia aproximada entre dos coordenadas."""
+    lat1, lon1 = map(math.radians, a)
+    lat2, lon2 = map(math.radians, b)
+    valor = math.sin((lat2 - lat1) / 2) ** 2
+    valor += math.cos(lat1) * math.cos(lat2) * math.sin((lon2 - lon1) / 2) ** 2
+    return 6_371_000 * 2 * math.asin(math.sqrt(valor))
+
+
+def _palabras_significativas(texto: str) -> set[str]:
+    """Extrae palabras útiles para comparar el nombre solicitado y DENUE."""
+    palabras = re.findall(r"[\wáéíóúñ]+", texto.casefold())
+    return {
+        palabra
+        for palabra in palabras
+        if palabra.isalpha() and len(palabra) > 1 and palabra not in _IGNORAR_NOMBRE
+    }
+
+
+def _buscar_denue(texto: str, categoria: str) -> list[dict]:
+    """Busca en DENUE por número o nombre y filtra coincidencias débiles."""
+    numeros = numeros_de_lugar(texto)
+    if numeros:
+        encontrados = []
+        for numero in numeros:
+            for centro in _CENTROS_DENUE:
+                for resultado in denue.buscar(numero, centro, 5000):
+                    nombre = str(resultado.get("nombre", ""))
+                    actividad = str(resultado.get("categoria", ""))
+                    contenido = f"{nombre} {actividad}".casefold()
+                    if not coincide_numero(texto, nombre):
+                        continue
+                    palabras_tipo = _TIPOS_DENUE.get(categoria)
+                    if palabras_tipo and not any(p in contenido for p in palabras_tipo):
+                        continue
+                    encontrados.append(resultado)
+        return encontrados
+
+    solicitadas = _palabras_significativas(texto)
+    if not solicitadas:
+        return []
+    encontrados = denue.buscar(texto, _CENTROS_DENUE[0], 5000)
+    return [
+        resultado
+        for resultado in encontrados
+        if len(
+            solicitadas
+            & _palabras_significativas(
+                f"{resultado.get('nombre', '')} {resultado.get('categoria', '')}"
+            )
+        )
+        >= 2
+    ]
+
+
+def _parte_que_donde(texto: str) -> tuple[str, str] | None:
+    """Separa una descripción de lugar de su referencia final."""
+    coincidencias = list(re.finditer(r"\s+(?:de|en|sobre|por)\s+", texto, re.I))
+    for coincidencia in reversed(coincidencias):
+        que = texto[: coincidencia.start()].strip()
+        donde = texto[coincidencia.end() :].strip(" .")
+        if que and donde and not re.fullmatch(r"(?:el|la|los|las|un|una|\d+)", donde, re.I):
+            return que, donde
+    return None
+
+
+def _buscar_cerca(que: str, centro: tuple[float, float], google: bool) -> list[dict]:
+    """Busca un nombre dentro de una caja pequeña alrededor de su referencia."""
+    if google:
+        return google_places.buscar(que, cerca_de=centro)
+    lat, lon = centro
+    caja = (lon - 0.02, lat + 0.02, lon + 0.02, lat - 0.02)
+    return buscar(que, viewbox=caja, bounded=True)
 
 
 def nodo(envio) -> dict:
@@ -128,6 +251,15 @@ def nodo(envio) -> dict:
             if resultados:
                 fuente = "nominatim"
                 break
+    # DENUE es un directorio de negocios: no conoce parques ni plazas. Va después de
+    # OpenStreetMap y rescata lo que éste no tiene (p. ej. «la 46 del IMSS»).
+    if not resultados and os.getenv("DENUE_TOKEN"):
+        try:
+            resultados = _validos(_buscar_denue(texto, categoria))
+        except Exception:
+            resultados = []
+        if resultados:
+            fuente = "denue"
 
     zona_aproximada = None
     if not resultados:
@@ -140,8 +272,75 @@ def nodo(envio) -> dict:
                 resultados = buscar(zona_aproximada)
                 fuente = "nominatim" if resultados else ""
 
+    referencia_aproximada = None
+    if not resultados:
+        partes = _parte_que_donde(texto)
+        if partes:
+            que, donde = partes
+            ubicaciones = []
+            fuente_referencia = ""
+            if os.getenv("GOOGLE_MAPS_API_KEY"):
+                ubicaciones = google_places.buscar(donde)
+                if ubicaciones:
+                    fuente_referencia = "google"
+            if not ubicaciones:
+                ubicaciones = buscar(donde)
+                if ubicaciones:
+                    fuente_referencia = "nominatim"
+            if not ubicaciones:
+                avenida = f"Avenida {donde}"
+                if os.getenv("GOOGLE_MAPS_API_KEY"):
+                    ubicaciones = google_places.buscar(avenida)
+                    if ubicaciones:
+                        fuente_referencia = "google"
+                if not ubicaciones:
+                    ubicaciones = buscar(avenida)
+                    if ubicaciones:
+                        fuente_referencia = "nominatim"
+            if ubicaciones:
+                referencia = min(
+                    ubicaciones,
+                    key=lambda item: _distancia(
+                        config.CENTRO_ZMG,
+                        (float(item["lat"]), float(item["lon"])),
+                    ),
+                )
+                centro = (float(referencia["lat"]), float(referencia["lon"]))
+                usa_google = bool(os.getenv("GOOGLE_MAPS_API_KEY"))
+                resultados = _validos(_buscar_cerca(que, centro, usa_google))
+                fuente_cercana = "google" if usa_google else "nominatim"
+                if not resultados and usa_google:
+                    lat, lon = centro
+                    caja = (lon - 0.02, lat + 0.02, lon + 0.02, lat - 0.02)
+                    resultados = _validos(buscar(que, viewbox=caja, bounded=True))
+                    fuente_cercana = "nominatim"
+                if resultados:
+                    resultados.sort(
+                        key=lambda item: _distancia(
+                            centro,
+                            (float(item["lat"]), float(item["lon"])),
+                        )
+                    )
+                    fuente = fuente_cercana
+                    if fuente == "google":
+                        horarios = resultados[0].get("horarios")
+                else:
+                    resultados = [referencia]
+                    fuente = fuente_referencia
+                    referencia_aproximada = donde
+
     supuestos = []
     if resultados:
+        if os.getenv("GOOGLE_MAPS_API_KEY"):
+            resultados.sort(
+                key=lambda item: (
+                    _distancia(
+                        config.CENTRO_ZMG,
+                        (float(item["lat"]), float(item["lon"])),
+                    )
+                    > 20_000
+                )
+            )
         resultado = resultados[0]
         direccion = str(resultado.get("direccion", ""))
         lugar = Lugar(
@@ -152,11 +351,17 @@ def nodo(envio) -> dict:
             fuente=fuente,
             horario=None,
         )
-        if zona_aproximada:
+        if referencia_aproximada:
+            supuestos.append(
+                f"Ubicación aproximada: usé «{referencia_aproximada}»; dime la dirección exacta"
+            )
+        elif zona_aproximada:
             supuestos.append(
                 f"Ubicación aproximada: usé la colonia «{zona_aproximada}»; "
                 "dime la dirección exacta"
             )
+        elif fuente == "denue":
+            supuestos.append(f"Encontré {nombre} en {direccion} (directorio del INEGI)")
         else:
             supuestos.append(f"Encontré {nombre} en {direccion}")
     else:

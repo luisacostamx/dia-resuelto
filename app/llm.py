@@ -116,7 +116,8 @@ def _openai_compat(prompt: str) -> str:
             "response_format": {"type": "json_object"},
             "temperature": 0,
         },
-        timeout=60.0,
+        # Gemini a veces tarda; mejor cortar y reintentar que esperar un minuto.
+        timeout=float(os.getenv("LLM_TIMEOUT_S", "60")),
     )
     if respuesta.status_code == 429:
         raise LimiteLLM(_MENSAJE_LIMITE)

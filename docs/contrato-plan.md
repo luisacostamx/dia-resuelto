@@ -42,7 +42,7 @@ Plan
   - `nombre`
   - `direccion`
   - `lat`, `lon`
-  - `fuente`: `"nominatim"`, `"gtfs"` o `"supuesto"`
+  - `fuente`: `"nominatim"`, `"google"`, `"denue"`, `"gtfs"` o `"supuesto"`
   - `horario`: `{abre, cierra}` en formato `"HH:MM"`, o `null` si no se sabe
 - **Tarea**:
   - `id`, por ejemplo `"t1"`

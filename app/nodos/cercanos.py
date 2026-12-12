@@ -5,7 +5,7 @@ import os
 import re
 
 from app import config
-from app.herramientas import google_places
+from app.herramientas import denue, google_places
 from app.herramientas.nominatim import buscar
 from app.plan import Lugar
 
@@ -19,15 +19,29 @@ _BUSQUEDAS = {
     "súper": ("supermercado",),
     "super": ("supermercado",),
     "supermercado": ("supermercado",),
-    "cajero": ("cajero automático",),
+    "cajero": ("cajero automático", "atm"),
     "tortillas": ("tortillería",),
     "tortillería": ("tortillería",),
     "paquetería": ("paquetería", "DHL", "Estafeta", "FedEx", "Correos de México"),
     "banco": ("banco",),
-    "farmacia": ("farmacia",),
+    "farmacia": ("farmacia", "pharmacy"),
     "papelería": ("papelería",),
-    "oxxo": ("tienda de conveniencia",),
-    "tienda": ("tienda de conveniencia",),
+    "oxxo": ("Oxxo", "7-Eleven", "abarrotes"),
+    "tienda": ("Oxxo", "abarrotes", "7-Eleven"),
+}
+_DENUE = {
+    "súper": "supermercado",
+    "super": "supermercado",
+    "supermercado": "supermercado",
+    "cajero": "cajero",
+    "tortillas": "tortillería",
+    "tortillería": "tortillería",
+    "paquetería": "paquetería",
+    "banco": "banco",
+    "farmacia": "farmacia",
+    "papelería": "papelería",
+    "oxxo": "oxxo",
+    "tienda": "oxxo",
 }
 
 
@@ -50,20 +64,43 @@ def _valor(objeto, campo, predeterminado=None):
 
 
 def _ancla(pendiente, pendientes, lugares):
-    """Elige el destino relacionado o anterior, y como último recurso el origen."""
+    """Elige un lugar ubicado, priorizando la vuelta anterior y luego la siguiente."""
     dependencia = _valor(pendiente, "despues_de")
-    if dependencia and dependencia in lugares:
+    if (
+        dependencia
+        and dependencia in lugares
+        and _valor(lugares[dependencia], "fuente") != "supuesto"
+    ):
         return lugares[dependencia]
     ident_actual = _valor(pendiente, "id")
     indice = next(
         (i for i, elemento in enumerate(pendientes) if _valor(elemento, "id") == ident_actual),
         -1,
     )
-    for anterior in reversed(pendientes[:indice]):
+    if indice > 0:
+        anterior = pendientes[indice - 1]
         ident = _valor(anterior, "id")
-        if ident in lugares:
+        if ident in lugares and _valor(lugares[ident], "fuente") != "supuesto":
+            return lugares[ident]
+    for siguiente in pendientes[indice + 1 :]:
+        ident = _valor(siguiente, "id")
+        if ident in lugares and _valor(lugares[ident], "fuente") != "supuesto":
             return lugares[ident]
     return lugares.get("origen")
+
+
+def _ordenar_zmg(resultados: list[dict]) -> list[dict]:
+    """Pone al final los resultados de Google a más de 20 km de la ZMG."""
+    return sorted(
+        resultados,
+        key=lambda item: (
+            _distancia(
+                config.CENTRO_ZMG,
+                (float(item["lat"]), float(item["lon"])),
+            )
+            > 20_000
+        ),
+    )
 
 
 def _extraer_referencia(texto: str) -> str | None:
@@ -79,7 +116,9 @@ def _extraer_referencia(texto: str) -> str | None:
 def _buscar_referencia(texto: str, centro: tuple[float, float]) -> list[dict]:
     """Geocodifica una referencia para usarla como ancla del genérico."""
     if os.getenv("GOOGLE_MAPS_API_KEY"):
-        return google_places.buscar(texto, cerca_de=centro)
+        encontrados = google_places.buscar(texto, cerca_de=centro)
+        if encontrados:
+            return encontrados
     return buscar(texto, bounded=True)
 
 
@@ -123,15 +162,43 @@ def nodo(estado) -> dict:
                     horario=None,
                 )
         if ancla is None:
-            notas.append(f"Busqué {nombre_generico} cerca de tu ruta")
-            continue
+            ancla = Lugar(
+                nombre="centro",
+                direccion="Centro de Guadalajara, Jalisco",
+                lat=config.CENTRO_ZMG[0],
+                lon=config.CENTRO_ZMG[1],
+                fuente="supuesto",
+                horario=None,
+            )
+            supuestos.append(f"Busqué {nombre_generico} en el centro; dime una referencia")
         centro = (ancla.lat, ancla.lon)
+        resultados = []
+        fuente = "nominatim"
         if os.getenv("GOOGLE_MAPS_API_KEY"):
-            resultados = google_places.buscar(texto, cerca_de=centro)
-        else:
+            resultados = _ordenar_zmg(google_places.buscar(texto, cerca_de=centro))
+            fuente = "google"
+        if not resultados and os.getenv("DENUE_TOKEN"):
+            consulta_denue = next(
+                (
+                    palabra
+                    for tipo, palabra in _DENUE.items()
+                    if re.search(rf"\b{re.escape(tipo)}\b", texto.casefold())
+                ),
+                None,
+            )
+            if consulta_denue:
+                try:
+                    resultados = denue.buscar(consulta_denue, centro, 800)
+                except Exception:
+                    resultados = []
+                if resultados:
+                    fuente = "denue"
+        if not resultados:
+            # Sin llave, o Google sin permiso o sin cuota: OpenStreetMap también conoce
+            # farmacias, cajeros y Oxxos (amenity=pharmacy, atm, shop=convenience).
             lat, lon = centro
             caja = (lon - 0.015, lat + 0.015, lon + 0.015, lat - 0.015)
-            resultados = []
+            fuente = "nominatim"
             for consulta in _consultas_nominatim(texto):
                 resultados = buscar(consulta, viewbox=caja, bounded=True)
                 if resultados:
@@ -143,7 +210,6 @@ def nodo(estado) -> dict:
             resultados,
             key=lambda item: _distancia(centro, (float(item["lat"]), float(item["lon"]))),
         )
-        fuente = "google" if os.getenv("GOOGLE_MAPS_API_KEY") else "nominatim"
         lugar = Lugar(
             nombre=str(resultado["nombre"]),
             direccion=str(resultado.get("direccion", "")),

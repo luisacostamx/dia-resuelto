@@ -1,6 +1,7 @@
 """Cliente con caché y control de uso para Nominatim."""
 
 import json
+import math
 import threading
 import time
 import unicodedata
@@ -8,7 +9,7 @@ from pathlib import Path
 
 import httpx
 
-from app.config import CAJA_ZMG
+from app.config import CAJA_ZMG, CENTRO_ZMG
 
 _URL = "https://nominatim.openstreetmap.org/search"
 _CACHE = Path(__file__).resolve().parents[2] / ".cache" / "nominatim.json"
@@ -43,6 +44,15 @@ def _corta_direccion(texto: str) -> str:
     return ", ".join(partes[:3])
 
 
+def _distancia_km(lat: float, lon: float) -> float:
+    """Calcula la distancia aproximada al centro de la ZMG."""
+    lat1, lon1 = map(math.radians, CENTRO_ZMG)
+    lat2, lon2 = math.radians(lat), math.radians(lon)
+    valor = math.sin((lat2 - lat1) / 2) ** 2
+    valor += math.cos(lat1) * math.cos(lat2) * math.sin((lon2 - lon1) / 2) ** 2
+    return 6_371 * 2 * math.asin(math.sqrt(valor))
+
+
 def buscar(
     texto: str,
     client: httpx.Client | None = None,
@@ -65,7 +75,7 @@ def buscar(
             time.sleep(espera)
         _ULTIMA_PETICION = time.monotonic()
         propio = client is None
-        http = client or httpx.Client(timeout=15.0)
+        http = client or httpx.Client(timeout=8.0)
         try:
             oeste, norte, este, sur = viewbox or CAJA_ZMG
             respuesta = http.get(
@@ -82,7 +92,7 @@ def buscar(
                     "User-Agent": "dia-resuelto/0.1 (hackaton Deskathon)",
                     "Accept-Language": "es",
                 },
-                timeout=15.0,
+                timeout=8.0,  # si Nominatim se pone lento, mejor seguir con otra fuente
             )
             respuesta.raise_for_status()
             resultados = []
@@ -98,7 +108,13 @@ def buscar(
                         "tipo": item.get("type", ""),
                     }
                 )
-            cache[clave] = resultados
+            # Orden estable: se respeta la relevancia de Nominatim y solo se mandan al final
+            # los homónimos de fuera de la ciudad (La Estancia de Ixtlahuacán, no la de Zapopan).
+            resultados.sort(key=lambda item: _distancia_km(item["lat"], item["lon"]) > 20)
+            # Solo se guarda lo encontrado: un vacío puede ser saturación de Nominatim y
+            # no debe quedarse para siempre.
+            if resultados:
+                cache[clave] = resultados
             _escribir_cache(cache)
             return resultados
         finally:

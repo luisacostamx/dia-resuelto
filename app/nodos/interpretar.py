@@ -10,6 +10,11 @@ from app.llm import llamar_estructurado
 from app.plan import cargar_plan_demo
 from app.textos import humanizar
 
+
+class SinVueltas(ValueError):
+    """El mensaje no trae nada que planear («hola»)."""
+
+
 SYSTEM = """Interpreta vueltas para mañana en la ZMG. Devuelve JSON según el esquema.
 Usa fecha indicada o mañana; hora_salida=null si no se dijo. Regresa al origen solo
 si lo pide o si el origen es su casa. IDs t1..tn en orden del mensaje (máx. 6).
@@ -357,6 +362,8 @@ def nodo(estado: dict) -> dict:
     if not isinstance(interpretacion, Interpretacion):
         interpretacion = Interpretacion.model_validate(interpretacion)
     interpretacion = _normalizar(interpretacion, mensaje)
+    if not interpretacion.pendientes:
+        raise SinVueltas("SIN_VUELTAS")
     datos = interpretacion.model_dump(exclude={"pendientes"})
     # Los supuestos los escribe la IA y a veces cita ids («después de t1»): se humanizan aquí,
     # en el origen, para que ni las notas ni la pantalla los muestren.
