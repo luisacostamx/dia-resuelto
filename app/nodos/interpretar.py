@@ -8,9 +8,6 @@ from app import config
 from app.grafo.tipos import Interpretacion, Pendiente
 from app.llm import llamar_estructurado
 from app.plan import cargar_plan_demo
-
-
-
 from app.textos import humanizar
 
 
