@@ -23,6 +23,8 @@ def _avisar(motivo) -> None:
     if motivo not in _avisados:
         _avisados.add(motivo)
         _LOG.warning("Google Places no disponible (%s); uso OpenStreetMap", motivo)
+
+
 _CACHE = Path(__file__).resolve().parents[2] / ".cache" / "google.json"
 _LOCK = threading.Lock()
 
