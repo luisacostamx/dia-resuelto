@@ -156,10 +156,10 @@
   // ---------- escenas ----------
   // Agentes (0–10): segundos reales de la corrida de la demo. Día (11–20): minutos del día.
   const AGENTES = [
-    { seg: [0, 1.5], modo: "✍️ Tu mensaje" },
-    { seg: [1.5, 8.9], modo: "📍 Ubicar, buscar y planear" },
-    { seg: [8.9, 9.6], modo: "✅ Verificador" },
-    { seg: [9.6, 9.7], modo: "📲 Listo" },
+    { seg: [0, 1.7], modo: "✍️ Tu mensaje" },
+    { seg: [1.7, 7.6], modo: "📍 Ubicar, buscar y planear" },
+    { seg: [7.6, 8.3], modo: "✅ Verificador" },
+    { seg: [8.3, 8.4], modo: "📲 Listo" },
   ];
   const DIA = [
     { t: [539.73, 556.72], tramos: [0, 1, 2], modo: "🚌 C123-V2", aviso: "<b>📍 Google Maps · Ir a la parada</b>José Clemente Orozco · en tu esquina" },
@@ -168,7 +168,7 @@
     { t: [787.12, 796.33], tramos: [10, 11, 12], modo: "🏠 De vuelta", final: true },
   ];
   const NA = AGENTES.length;
-  const INICIO = 539.73, FIN = 796.33, TOTAL_S = 9.7;
+  const INICIO = 539.73, FIN = 796.33, TOTAL_S = 8.4;
   // [escena del día, lugar] que queda marcado como visitado.
   const VISITA = [[0, 0], [0, 1], [1, 2], [1, 3], [2, 4]];
 
@@ -194,7 +194,7 @@
   const burbuja = $("burbuja"), burbujaTexto = $("burbuja-texto"), chips = [...$("tareas-chips").children];
   const selloNo = $("sello-no"), selloSi = $("sello-si"), entregables = $("entregables"), aviso = $("aviso");
   const MENSAJE = v.mensaje || "";
-  const MARCAS_AGENTES = "<span>0 s</span><span>Entender</span><span>Ubicar</span><span>Planear</span><span>Verificar</span><span>9.7 s</span>";
+  const MARCAS_AGENTES = "<span>0 s</span><span>Entender</span><span>Ubicar</span><span>Planear</span><span>Verificar</span><span>8.4 s</span>";
   const MARCAS_DIA = "<span>8:59</span><span>Hospital</span><span>Farmacia</span><span>CFE</span><span>Mercado</span><span>1:16</span>";
   let marcasActuales = "";
   const ponerMarcas = (html) => { if (html !== marcasActuales) { marcas.innerHTML = html; marcasActuales = html; } };

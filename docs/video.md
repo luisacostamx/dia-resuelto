@@ -27,10 +27,10 @@ Una sola toma continua, sin cortar (si algo falla se repite completa).
 | 0:58 | Bajar a **📴 ¿Mañana sin datos?** y abrir el PDF un segundo | «Y si mañana no voy a tener datos, me lo llevo en PDF.» |
 | 1:05 | Deska: panel **Mi día** con «8:59 a. m., en 13 h» | «En Deska, el panel me cuenta cuánto falta para salir.» |
 
-Mensaje de la demo (el mismo de la landing, el botón «Ejemplo» y `/traza/demo`; corrida real en mivuelta: 9.7 s, el Buscador encuentra una farmacia a 154 m del hospital y el Verificador lo aprueba a la primera):
+Mensaje de la demo (el mismo de la landing, el botón «Ejemplo» y `/traza/demo`; corrida real en mivuelta: 8.4 s, el Buscador encuentra una farmacia a 154 m del hospital y el Verificador lo aprueba a la primera):
 
 ```
-Mañana salgo de la colonia Santa Tere a las 8. Tengo cita en el Hospital Civil a las 9:30, luego surtir la receta en una farmacia (son 15 minutos), pagar la luz en la CFE de Plaza Patria, comprar fruta en el Mercado Corona y regresar a casa.
+Mañana salgo de la colonia Santa Tere a las 8. Tengo cita en el Hospital Civil a las 9:30, luego surtir la receta en una farmacia, pagar la luz en la CFE de Plaza Patria, comprar fruta en el Mercado Corona y regresar a casa.
 ```
 
 ## 1:10 – 1:35 · Qué hacen los agentes por dentro

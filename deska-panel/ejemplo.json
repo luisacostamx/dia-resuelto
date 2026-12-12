@@ -1,7 +1,7 @@
 {
   "version": 1,
   "fecha": "2026-12-12",
-  "mensaje_original": "Mañana salgo de la colonia Santa Tere a las 8. Tengo cita en el Hospital Civil a las 9:30, luego surtir la receta en una farmacia (son 15 minutos), pagar la luz en la CFE de Plaza Patria, comprar fruta en el Mercado Corona y regresar a casa.",
+  "mensaje_original": "Mañana salgo de la colonia Santa Tere a las 8. Tengo cita en el Hospital Civil a las 9:30, luego surtir la receta en una farmacia, pagar la luz en la CFE de Plaza Patria, comprar fruta en el Mercado Corona y regresar a casa.",
   "origen": {
     "nombre": "colonia Santa Tere",
     "direccion": "Colonia Americana, Calle Juan Manuel, Santa Tere",
@@ -48,7 +48,7 @@
       "duracion_min": 15,
       "lugar": {
         "nombre": "Farmacia Carrey",
-        "direccion": "CORONEL CALDERON 764, CENTRO BARRANQUITAS",
+        "direccion": "Coronel Calderon 764, Centro Barranquitas",
         "lat": 20.68802955,
         "lon": -103.34277997,
         "fuente": "denue",
@@ -212,7 +212,7 @@
       "margen_min": 0,
       "lugar": {
         "nombre": "Farmacia Carrey",
-        "direccion": "CORONEL CALDERON 764, CENTRO BARRANQUITAS",
+        "direccion": "Coronel Calderon 764, Centro Barranquitas",
         "lat": 20.68802955,
         "lon": -103.34277997,
         "fuente": "denue",
@@ -546,15 +546,16 @@
   },
   "plan_b": [
     {
-      "si": "Se retrasa la cita en el Hospital Civil",
-      "entonces": "Ir primero a Farmacia Carrey y CFE, dejando el Mercado Corona al final."
+      "si": "se retrasa la cita en el Hospital Civil",
+      "entonces": "ir primero a la Farmacia Carrey o a CFE y dejar el Hospital Civil al final"
     },
     {
-      "si": "El retraso en el Hospital Civil afecta todo el itinerario",
-      "entonces": "Posponer el pago en CFE para el día siguiente y completar solo farmacia y mercado."
+      "si": "el retraso afecta todo el horario de la tarde",
+      "entonces": "posponer la visita al Mercado Corona para el día siguiente"
     }
   ],
   "supuestos": [
+    "Entendí 4 vueltas: Hospital Civil, farmacia, CFE de Plaza Patria y Mercado Corona.",
     "Encontré colonia Santa Tere en Colonia Americana, Calle Juan Manuel, Santa Tere",
     "Encontré Hospital Civil en Hospital Civil Fray Antonio Alcalde, Calle Fray Junípero Serra, Barranquitas",
     "Horario de «Hospital Civil» estimado por tipo de lugar",
@@ -562,7 +563,7 @@
     "Horario de «CFE» estimado por tipo de lugar",
     "Encontré Mercado Corona en Mercado Corona, Calle Independencia, Guadalajara Centro",
     "Horario de «Mercado Corona» estimado por tipo de lugar",
-    "Elegí «Farmacia Carrey, CORONEL CALDERON 764, CENTRO BARRANQUITAS» por estar cerca de «Hospital Civil»"
+    "Elegí «Farmacia Carrey, Coronel Calderon 764, Centro Barranquitas» por estar cerca de «Hospital Civil»"
   ],
   "fuentes": [
     {
