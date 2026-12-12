@@ -251,8 +251,13 @@ function pintarResultado(plan, archivos, ajuste = false) {
 
   pintarPrimeraParada(plan);
   prepararCompartir(plan);
+  const sufijo = `${plan.fecha || "dia"}-${(archivos["dia.ics"].match(/planes\/([0-9a-f]+)\//) || ["", "demo"])[1]}`;
   $("#pdf").href = archivos["dia.pdf"];
+  $("#pdf").download = `dia-resuelto-${sufijo}.pdf`;
   $("#ics").href = archivos["dia.ics"];
+  // En iPhone, sin «download» Safari abre Calendario con «Agregar todo» en vez de un archivo viejo.
+  if (/iPhone|iPad|iPod/.test(navigator.userAgent)) $("#ics").removeAttribute("download");
+  else $("#ics").download = `dia-resuelto-${sufijo}.ics`;
 
   const tramos = plan.itinerario.filter((i) => i.tipo === "tramo");
   $("#calendario").replaceChildren(...tramos.map((t) => {

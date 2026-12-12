@@ -126,7 +126,19 @@ def archivo(id_: str, archivo: str):
         path = ((_desde_disco(id_) or {}).get("archivos") or {}).get(archivo)
     if not path:
         raise HTTPException(404, "Archivo no disponible")
-    return FileResponse(path, filename=archivo)
+    # Nombre único por plan: iOS reutilizaba un «dia.ics» viejo con el mismo nombre.
+    nombre = archivo.replace("dia.", f"dia-resuelto-{id_}.", 1)
+    if archivo == "dia.ics":
+        # «inline» deja que el iPhone abra Calendario con «Agregar todo».
+        return FileResponse(
+            path,
+            media_type="text/calendar; charset=utf-8",
+            headers={
+                "Content-Disposition": f'inline; filename="{nombre}"',
+                "Cache-Control": "no-store",
+            },
+        )
+    return FileResponse(path, filename=nombre, headers={"Cache-Control": "no-store"})
 
 
 @app.get("/traza/{id_}", response_class=HTMLResponse)

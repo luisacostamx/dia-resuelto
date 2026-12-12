@@ -205,3 +205,44 @@ def test_un_oxxo_es_generico():
     assert hechos[1].generico is False
     fijo = oxxo.model_copy(update={"descripcion": "Pasar al Oxxo"})
     assert interpretar._genericos([fijo], "pasar al Oxxo de Av. México")[0].generico is False
+
+
+@pytest.mark.parametrize(
+    ("mensaje", "esperada"),
+    [
+        ("El lunes salgo a las 8 de la mañana", "2026-12-14"),   # sábado → lunes 14
+        ("el martes voy al banco", "2026-12-15"),
+        ("el sábado voy al tianguis", "2026-12-19"),            # hoy es sábado: el próximo
+        ("hoy sábado voy al tianguis", "2026-12-12"),
+        ("mañana voy al banco a las 10 de la mañana", "2026-12-13"),
+        ("pasado mañana voy al banco", "2026-12-14"),
+        ("salgo a las 8 de la mañana al banco", None),            # «de la mañana» es hora
+        ("el lunes o el martes, cuando se pueda", None),
+    ],
+)
+def test_fecha_del_mensaje(mensaje, esperada):
+    from datetime import date
+
+    hoy = date(2026, 12, 12)  # sábado
+    resultado = interpretar.fecha_del_mensaje(mensaje, hoy)
+    assert (resultado.isoformat() if resultado else None) == esperada
+
+
+def test_el_lunes_corrige_fecha_de_la_ia(monkeypatch):
+    """La IA dijo martes; el mensaje dice «el lunes»: gana el código."""
+    import app.nodos.interpretar as m
+
+    monkeypatch.setenv("MODO_DEMO", "0")
+    hoy = datetime.now(ZoneInfo("America/Mexico_City")).date()
+    lunes = hoy + timedelta(days=(0 - hoy.weekday()) % 7 or 7)
+    capturado = {}
+
+    def fake(system, usuario, modelo):
+        capturado["usuario"] = usuario
+        mal = _interpretacion([_pendiente("t1")])
+        return mal.model_copy(update={"fecha": (lunes + timedelta(days=1)).isoformat()})
+
+    monkeypatch.setattr(m, "llamar_estructurado", fake)
+    salida = m.nodo({"mensaje": "El lunes voy al banco"})
+    assert salida["fecha"] == lunes.isoformat()
+    assert f"lunes {lunes.isoformat()}" in capturado["usuario"]

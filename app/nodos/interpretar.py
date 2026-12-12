@@ -243,6 +243,38 @@ def _hora_salida_explicita(mensaje: str) -> str | None:
     return f"{hora:02d}:{minuto:02d}"
 
 
+_DIAS = {"lunes": 0, "martes": 1, "miercoles": 2, "miércoles": 2, "jueves": 3,
+         "viernes": 4, "sabado": 5, "sábado": 5, "domingo": 6}
+_NOMBRES_DIA = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
+
+
+def fecha_del_mensaje(mensaje: str, hoy: date) -> date | None:
+    """Resuelve «el lunes», «hoy», «mañana» o «pasado mañana» sin preguntarle a la IA.
+
+    La IA a veces se equivoca un día al pasar de un nombre de día a una fecha
+    (un sábado, «el lunes» salía martes). Si el mensaje nombra un solo día de la
+    semana, se usa el próximo; «de la mañana» es una hora, no un día.
+    """
+    texto = mensaje.casefold()
+    dias = {_DIAS[d] for d in re.findall(
+        r"\b(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)\b", texto)}
+    if len(dias) == 1:
+        (dia,) = dias
+        delta = (dia - hoy.weekday()) % 7
+        if delta == 0 and not re.search(r"\bhoy\b", texto):
+            delta = 7
+        return hoy + timedelta(days=delta)
+    if dias:
+        return None
+    if re.search(r"\bpasado\s+mañana\b", texto):
+        return hoy + timedelta(days=2)
+    if re.search(r"(?<!la )\bmañana\b", texto):
+        return hoy + timedelta(days=1)
+    if re.search(r"\bhoy\b", texto):
+        return hoy
+    return None
+
+
 def _normalizar(inter: Interpretacion, mensaje: str) -> Interpretacion:
     """Valida ids y horas, limita vueltas y repara dependencias omitidas."""
     try:
@@ -386,14 +418,22 @@ def nodo(estado: dict) -> dict:
     hoy = datetime.now(zona).date()
     manana = hoy + timedelta(days=1)
     mensaje = estado.get("mensaje", "")
+    semana = ", ".join(
+        f"{_NOMBRES_DIA[d.weekday()]} {d.isoformat()}"
+        for d in (hoy + timedelta(days=n) for n in range(1, 8))
+    )
     usuario = (
-        f"Fecha de hoy en Guadalajara: {hoy.isoformat()}. "
-        f"Fecha de mañana en Guadalajara: {manana.isoformat()}.\n"
+        f"Fecha de hoy en Guadalajara: {_NOMBRES_DIA[hoy.weekday()]} {hoy.isoformat()}. "
+        f"Fecha de mañana en Guadalajara: {manana.isoformat()}. "
+        f"Próximos días: {semana}.\n"
         f"Mensaje de la persona: {mensaje}"
     )
     interpretacion = llamar_estructurado(SYSTEM, usuario, Interpretacion)
     if not isinstance(interpretacion, Interpretacion):
         interpretacion = Interpretacion.model_validate(interpretacion)
+    fecha = fecha_del_mensaje(mensaje, hoy)
+    if fecha is not None and fecha.isoformat() != interpretacion.fecha:
+        interpretacion = interpretacion.model_copy(update={"fecha": fecha.isoformat()})
     interpretacion = _normalizar(interpretacion, mensaje)
     if not interpretacion.pendientes:
         raise SinVueltas("SIN_VUELTAS")

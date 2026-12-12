@@ -58,7 +58,11 @@ def test_plan_guardado_sobrevive_reinicio(tmp_path, monkeypatch):
     data = c.get("/api/planes/abcdef123456").json()
     assert data["estado"] == "listo"
     assert data["eventos"][0]["nota"] == "Listo"
-    assert c.get("/api/planes/abcdef123456/dia.ics").status_code == 200
+    ics = c.get("/api/planes/abcdef123456/dia.ics")
+    assert ics.status_code == 200
+    assert ics.headers["content-type"].startswith("text/calendar")
+    assert 'filename="dia-resuelto-abcdef123456.ics"' in ics.headers["content-disposition"]
+    assert ics.headers["content-disposition"].startswith("inline")
     assert c.get("/api/planes/..%2Fetc").status_code == 404
 
 
