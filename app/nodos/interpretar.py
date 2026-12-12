@@ -12,6 +12,8 @@ from app.plan import cargar_plan_demo
 
 class SinVueltas(ValueError):
     """El mensaje no trae nada que planear («hola»)."""
+
+
 from app.textos import humanizar
 
 SYSTEM = """Interpreta vueltas para mañana en la ZMG. Devuelve JSON según el esquema.
