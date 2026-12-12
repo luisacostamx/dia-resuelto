@@ -70,10 +70,7 @@ def buscar(
             if http is None:
                 http = httpx.Client(timeout=15.0)
             lat, lon = cerca_de
-            url = (
-                f"{_URL}/{quote(palabra, safe='')}/{lat},{lon}/{radio}/"
-                f"{quote(token, safe='')}"
-            )
+            url = f"{_URL}/{quote(palabra, safe='')}/{lat},{lon}/{radio}/{quote(token, safe='')}"
             respuesta = http.get(url, timeout=15.0)
             respuesta.raise_for_status()
             try:

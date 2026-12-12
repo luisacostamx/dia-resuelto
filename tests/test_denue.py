@@ -23,9 +23,7 @@ def test_error_http_no_expone_token_en_log(tmp_path, monkeypatch, caplog):
     monkeypatch.setenv("DENUE_TOKEN", token)
     monkeypatch.setattr(denue, "_CACHE", tmp_path / "denue.json")
     monkeypatch.setattr(denue, "_AVISADO", False)
-    cliente = httpx.Client(
-        transport=httpx.MockTransport(lambda request: httpx.Response(403))
-    )
+    cliente = httpx.Client(transport=httpx.MockTransport(lambda request: httpx.Response(403)))
 
     assert denue.buscar("farmacia", (20.68, -103.34), 500, cliente) == []
     cliente.close()

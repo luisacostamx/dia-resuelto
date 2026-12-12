@@ -36,8 +36,23 @@ _TIPOS_DENUE = {
     "escuela": ("escuela", "educación", "colegio", "universidad"),
 }
 _IGNORAR_NOMBRE = {
-    "a", "al", "algunos", "con", "de", "del", "el", "en", "la", "las", "los",
-    "mi", "por", "para", "un", "una", "y",
+    "a",
+    "al",
+    "algunos",
+    "con",
+    "de",
+    "del",
+    "el",
+    "en",
+    "la",
+    "las",
+    "los",
+    "mi",
+    "por",
+    "para",
+    "un",
+    "una",
+    "y",
 }
 
 
@@ -129,7 +144,8 @@ def _buscar_denue(texto: str, categoria: str) -> list[dict]:
             & _palabras_significativas(
                 f"{resultado.get('nombre', '')} {resultado.get('categoria', '')}"
             )
-        ) >= 2
+        )
+        >= 2
     ]
 
 
@@ -343,9 +359,7 @@ def nodo(envio) -> dict:
                 "dime la dirección exacta"
             )
         elif fuente == "denue":
-            supuestos.append(
-                f"Encontré {nombre} en {direccion} (directorio del INEGI)"
-            )
+            supuestos.append(f"Encontré {nombre} en {direccion} (directorio del INEGI)")
         else:
             supuestos.append(f"Encontré {nombre} en {direccion}")
     else:
