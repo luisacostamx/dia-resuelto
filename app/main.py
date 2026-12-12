@@ -3,6 +3,8 @@
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from threading import Lock
+import json
+import re
 from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException, Request
@@ -11,7 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
 
-from app.ejecutar import planear
+from app.ejecutar import ROOT, planear
 
 app = FastAPI(title="Día resuelto")
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
@@ -41,7 +43,12 @@ def _ejecutar(id_, mensaje, origen=None):
                     }
                 )
 
-        _, carpeta = planear(mensaje, evento, origen=origen)
+        _, carpeta = planear(mensaje, evento, origen=origen, id_=id_)
+        with lock:
+            eventos = list(trabajos[id_]["eventos"])
+        (carpeta / "eventos.json").write_text(
+            json.dumps(eventos, ensure_ascii=False), encoding="utf-8"
+        )
         with lock:
             trabajos[id_].update(
                 estado="listo",
@@ -68,11 +75,30 @@ def api_planear(solicitud: Solicitud):
     return {"id": id_}
 
 
+_ARCHIVOS = ("plan.json", "dia.pdf", "dia.ics")
+
+
+def _desde_disco(id_: str) -> dict | None:
+    """Un plan terminado sigue disponible tras reiniciar: vive en salidas/<id>/."""
+    if not re.fullmatch(r"[0-9a-f]{12}", id_):
+        return None
+    carpeta = ROOT / "salidas" / id_
+    if not (carpeta / "plan.json").is_file():
+        return None
+    eventos_json = carpeta / "eventos.json"
+    eventos = json.loads(eventos_json.read_text(encoding="utf-8")) if eventos_json.is_file() else []
+    archivos = {n: str(carpeta / n) for n in _ARCHIVOS if (carpeta / n).is_file()}
+    return {"estado": "listo", "eventos": eventos, "archivos": archivos}
+
+
 @app.get("/api/planes/{id_}")
 def estado(id_: str):
     with lock:
         if id_ not in trabajos:
-            raise HTTPException(404, "No encontrado")
+            guardado = _desde_disco(id_)
+            if guardado is None:
+                raise HTTPException(404, "No encontrado")
+            return guardado
         resultado = {k: trabajos[id_][k] for k in ("estado", "eventos", "archivos")}
         if resultado["estado"] == "error":
             resultado["error"] = _error_legible(trabajos[id_].get("error", ""))
@@ -90,6 +116,8 @@ def _error_legible(error: str) -> str:
 def archivo(id_: str, archivo: str):
     with lock:
         path = trabajos.get(id_, {}).get("archivos", {}).get(archivo)
+    if not path:
+        path = ((_desde_disco(id_) or {}).get("archivos") or {}).get(archivo)
     if not path:
         raise HTTPException(404, "Archivo no disponible")
     return FileResponse(path, filename=archivo)

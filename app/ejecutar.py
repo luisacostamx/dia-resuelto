@@ -14,7 +14,9 @@ from app.salida.pdf import generar_pdf
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def planear(mensaje: str, al_evento=None, origen: str | None = None) -> tuple[Plan, Path]:
+def planear(
+    mensaje: str, al_evento=None, origen: str | None = None, id_: str | None = None
+) -> tuple[Plan, Path]:
     p = cargar_plan_demo()
     grafo = construir_grafo()
     estado: Estado = {"mensaje": mensaje, "lugares": {}, "intentos": 0}
@@ -44,7 +46,8 @@ def planear(mensaje: str, al_evento=None, origen: str | None = None) -> tuple[Pl
                     al_evento(*argumentos)
         inicio = ahora
     plan = plan_final or p.model_copy(update={"mensaje_original": mensaje})
-    carpeta = ROOT / "salidas" / uuid.uuid4().hex[:12]
+    # Misma id que el trabajo de la web: así un plan compartido se encuentra tras un reinicio.
+    carpeta = ROOT / "salidas" / (id_ or uuid.uuid4().hex[:12])
     carpeta.mkdir(parents=True, exist_ok=True)
     (carpeta / "plan.json").write_text(plan.model_dump_json(indent=2), encoding="utf-8")
     generar_pdf(plan, carpeta / "dia.pdf")
