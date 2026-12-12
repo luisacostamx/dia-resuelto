@@ -57,3 +57,15 @@ def test_pdf_con_enlaces_tocables(tmp_path):
     datos = salida.read_bytes()
     assert datos.count(b"/URI (https://www.google.com/maps/") >= 10
     assert b"travelmode=transit" in datos and b"travelmode=walking" in datos
+
+
+def test_lugar_no_encontrado_se_busca_en_maps():
+    """Un lugar «supuesto» se busca en Google Maps en vez de mandar a un punto falso."""
+    from app.salida.pdf import buscar_lugar, es_supuesto
+
+    plan = Plan.model_validate(json.loads(DEMO_REAL.read_text(encoding="utf-8")))
+    casa = plan.origen
+    farmacia = casa.model_copy(update={"nombre": "farmacia", "fuente": "supuesto"})
+    assert es_supuesto(farmacia) and not es_supuesto(casa)
+    url = buscar_lugar(farmacia, casa)
+    assert "farmacia%20cerca%20de%20Ciudad%20del%20Sol" in url and "query=20." not in url

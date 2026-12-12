@@ -205,6 +205,12 @@ const mapaParada = (parada) =>
 const mapaTramo = (de, a) =>
   `https://www.google.com/maps/dir/?api=1&origin=${de.lat},${de.lon}&destination=${a.lat},${a.lon}&travelmode=transit`;
 const mapaLugar = (l) => `https://www.google.com/maps/search/?api=1&query=${l.lat},${l.lon}`;
+// Lugar que los agentes no encontraron (fuente «supuesto»): sus coordenadas son un relleno,
+// así que en vez de mandar a un punto falso se busca en Google Maps cerca de donde vienes.
+const esSupuesto = (l) => l?.fuente === "supuesto";
+const buscarLugar = (l, cerca) =>
+  "https://www.google.com/maps/search/?api=1&query=" +
+  encodeURIComponent(`${l.nombre}${cerca && !esSupuesto(cerca) ? ` cerca de ${cerca.nombre}` : ""}, Guadalajara`);
 const tieneCoordenadas = (parada) => parada && Number.isFinite(parada.lat) && Number.isFinite(parada.lon) && (parada.lat || parada.lon);
 
 function pintarPaso(p) {
@@ -263,13 +269,15 @@ function pintarResultado(plan, archivos) {
     el("div", { className: "t" }, hora(r.sale_de_casa).replace(/ .*/, "")), el("div", { className: "punto" }),
     el("div", {}, el("div", { className: "titulo" }, `Sales de ${plan.origen?.nombre || "casa"}`))));
   let aqui = plan.origen;
+  let anterior = plan.origen;
   const destinos = plan.itinerario.filter((x) => x.tipo === "parada").map((x) => x.lugar);
   for (const i of plan.itinerario) {
     if (i.tipo === "tramo") {
       const hacia = destinos.shift() || plan.regreso || plan.origen;
-      const verTramo = tieneCoordenadas(aqui) && tieneCoordenadas(hacia)
+      const verTramo = tieneCoordenadas(aqui) && tieneCoordenadas(hacia) && !esSupuesto(aqui) && !esSupuesto(hacia)
         ? el("a", { className: "ver-mapa", href: mapaTramo(aqui, hacia), target: "_blank", rel: "noopener" }, "🗺️ Ver este tramo en Google Maps")
         : null;
+      anterior = aqui;
       aqui = hacia;
       linea.append(el("li", { className: "evento" },
         el("div", { className: "t" }, hora(i.sale).replace(/ .*/, "")), el("div", { className: "punto" }),
@@ -285,9 +293,12 @@ function pintarResultado(plan, archivos) {
         el("div", {},
           el("div", { className: "titulo" }, t?.descripcion || i.lugar.nombre),
           el("div", { className: "detalle" }, `${i.lugar.nombre} · hasta las ${hora(i.salida)}${i.margen_min > 0 ? ` · llegas ${i.margen_min} min antes` : ""}`),
-          tieneCoordenadas(i.lugar)
-            ? el("a", { className: "ver-mapa", href: mapaLugar(i.lugar), target: "_blank", rel: "noopener" }, "📍 Abrir en Google Maps")
-            : null)));
+          esSupuesto(i.lugar)
+            ? el("a", { className: "ver-mapa buscar", href: buscarLugar(i.lugar, anterior), target: "_blank", rel: "noopener" },
+                `🔎 Buscar ${i.lugar.nombre}${anterior && !esSupuesto(anterior) ? ` cerca de ${corto(anterior.nombre)}` : ""} en Google Maps`)
+            : tieneCoordenadas(i.lugar)
+              ? el("a", { className: "ver-mapa", href: mapaLugar(i.lugar), target: "_blank", rel: "noopener" }, "📍 Abrir en Google Maps")
+              : null)));
     }
   }
 
@@ -376,7 +387,7 @@ async function pintarMapa(plan) {
   }
   const lugares = [];
   if (tieneCoordenadas(plan.origen)) lugares.push({ l: plan.origen, casa: true });
-  plan.itinerario.filter((x) => x.tipo === "parada" && tieneCoordenadas(x.lugar)).forEach((x, n) => lugares.push({ l: x.lugar, n: n + 1 }));
+  plan.itinerario.filter((x) => x.tipo === "parada" && tieneCoordenadas(x.lugar)).forEach((x, n) => lugares.push({ l: x.lugar, n: n + 1, supuesto: esSupuesto(x.lugar) }));
   if (!trazos.length && lugares.length < 2) return;
   for (const x of lugares) x.xy = proyectar(x.l.lat, x.l.lon);
 
@@ -419,11 +430,11 @@ async function pintarMapa(plan) {
     }
   }
   for (const x of lugares) {
-    const g = s("g", { class: `lugar${x.casa ? " casa" : ""}`, transform: `translate(${x.xy[0].toFixed(1)} ${x.xy[1].toFixed(1)})` }, svg);
+    const g = s("g", { class: `lugar${x.casa ? " casa" : ""}${x.supuesto ? " supuesto" : ""}`, transform: `translate(${x.xy[0].toFixed(1)} ${x.xy[1].toFixed(1)})` }, svg);
     s("circle", { r: ((x.casa ? 5 : 9) * k).toFixed(2), "stroke-width": (2 * k).toFixed(2) }, g);
     if (!x.casa) s("text", { class: "num", "font-size": (10 * k).toFixed(2), dy: (3.5 * k).toFixed(2) }, g).textContent = x.n;
     const etiqueta = s("text", { class: "nombre", "font-size": (11 * k).toFixed(2), x: (12 * k).toFixed(2), dy: (4 * k).toFixed(2), "stroke-width": (3.5 * k).toFixed(2) }, g);
-    etiqueta.textContent = x.casa ? "Casa" : corto(x.l.nombre);
+    etiqueta.textContent = x.casa ? "Casa" : corto(x.l.nombre) + (x.supuesto ? " ?" : "");
     // «Casa» se calla si queda encima de otro lugar.
     if (x.casa && lugares.some((o) => !o.casa && Math.hypot(o.xy[0] - x.xy[0], o.xy[1] - x.xy[1]) < 26 * k)) etiqueta.remove();
   }
@@ -452,7 +463,11 @@ function pintarPrimeraParada(plan) {
     return;
   }
   const primero = plan.itinerario.find((i) => i.tipo === "parada");
-  if (primero && tieneCoordenadas(primero.lugar)) {
+  if (primero && esSupuesto(primero.lugar)) {
+    boton.href = buscarLugar(primero.lugar, plan.origen);
+    boton.textContent = `🔎 Buscar ${primero.lugar.nombre} en Google Maps`;
+    detalle.textContent = "";
+  } else if (primero && tieneCoordenadas(primero.lugar)) {
     boton.href = mapaLugar(primero.lugar);
     boton.textContent = `📍 Ir a ${primero.lugar.nombre}`;
     detalle.textContent = "";

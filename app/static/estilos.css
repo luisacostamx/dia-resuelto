@@ -643,3 +643,6 @@ body.traza {
   .resultado, .traza-burbuja, .traza .agente { transition: none; animation: none !important; }
   .dia-mapa .ruta.transporte { animation: none; stroke-dashoffset: 0; }
 }
+.dia-mapa .lugar.supuesto circle { fill: var(--fondo); stroke: var(--acento); stroke-dasharray: 2 2; }
+.dia-mapa .lugar.supuesto .num { fill: var(--acento); }
+.dia-mapa .lugar.supuesto .nombre { fill: var(--suave); }
