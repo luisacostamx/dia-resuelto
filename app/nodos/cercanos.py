@@ -19,15 +19,15 @@ _BUSQUEDAS = {
     "súper": ("supermercado",),
     "super": ("supermercado",),
     "supermercado": ("supermercado",),
-    "cajero": ("cajero automático",),
+    "cajero": ("cajero automático", "atm"),
     "tortillas": ("tortillería",),
     "tortillería": ("tortillería",),
     "paquetería": ("paquetería", "DHL", "Estafeta", "FedEx", "Correos de México"),
     "banco": ("banco",),
-    "farmacia": ("farmacia",),
+    "farmacia": ("farmacia", "pharmacy"),
     "papelería": ("papelería",),
-    "oxxo": ("tienda de conveniencia",),
-    "tienda": ("tienda de conveniencia",),
+    "oxxo": ("Oxxo", "7-Eleven", "abarrotes"),
+    "tienda": ("Oxxo", "abarrotes", "7-Eleven"),
 }
 
 

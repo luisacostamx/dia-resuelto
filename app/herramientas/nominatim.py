@@ -111,7 +111,10 @@ def buscar(
             # Orden estable: se respeta la relevancia de Nominatim y solo se mandan al final
             # los homónimos de fuera de la ciudad (La Estancia de Ixtlahuacán, no la de Zapopan).
             resultados.sort(key=lambda item: _distancia_km(item["lat"], item["lon"]) > 20)
-            cache[clave] = resultados
+            # Solo se guarda lo encontrado: un vacío puede ser saturación de Nominatim y
+            # no debe quedarse para siempre.
+            if resultados:
+                cache[clave] = resultados
             _escribir_cache(cache)
             return resultados
         finally:
