@@ -41,8 +41,31 @@ def _escribir_cache(datos: dict[str, list[dict]]) -> None:
 
 
 _MINUSCULAS = {"de", "del", "la", "las", "los", "el", "y", "e", "en", "a", "al", "con", "para"}
-_SIGLAS = {"IMSS", "ISSSTE", "CFE", "SAT", "UMF", "HGZ", "HGR", "DIF", "SEP", "UDG", "UAG", "ITESO",
-           "SA", "CV", "SC", "IPN", "INE", "SIAPA", "OXXO", "BBVA", "HSBC", "CETIS", "CBTIS"}
+_SIGLAS = {
+    "IMSS",
+    "ISSSTE",
+    "CFE",
+    "SAT",
+    "UMF",
+    "HGZ",
+    "HGR",
+    "DIF",
+    "SEP",
+    "UDG",
+    "UAG",
+    "ITESO",
+    "SA",
+    "CV",
+    "SC",
+    "IPN",
+    "INE",
+    "SIAPA",
+    "OXXO",
+    "BBVA",
+    "HSBC",
+    "CETIS",
+    "CBTIS",
+}
 
 
 def formato_nombre(texto: str) -> str:
