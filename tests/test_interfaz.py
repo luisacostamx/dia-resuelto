@@ -70,7 +70,7 @@ def test_recorrido_y_tema():
     assert "/static/recorrido.js" in pagina
     assert "/static/tema.js" in pagina
     viaje = c.get("/static/portada/viaje.json").json()
-    assert len(viaje["tramos"]) == 14
+    assert len(viaje["tramos"]) == 13
     assert {t["modo"] for t in viaje["tramos"]} == {"caminar", "camion", "tren"}
     assert all(t["d"].startswith("M") for t in viaje["tramos"])
     assert "OpenStreetMap" in viaje["creditos"]

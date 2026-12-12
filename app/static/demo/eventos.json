@@ -2,67 +2,73 @@
   {
     "nodo": "interpretar",
     "espera_s": 1.6,
-    "duracion_s": 1.38,
-    "nota": "Entendí 3 vueltas: Hospital Civil, CFE, Mercado Corona."
+    "duracion_s": 1.52,
+    "nota": "Entendí 4 vueltas: Hospital Civil, farmacia, CFE, Mercado Corona."
+  },
+  {
+    "nodo": "ubicar",
+    "espera_s": 0.5,
+    "duracion_s": 0.0,
+    "nota": "La farmacia puede ser cualquiera: se la paso al Buscador"
+  },
+  {
+    "nodo": "ubicar",
+    "espera_s": 0.5,
+    "duracion_s": 0.27,
+    "nota": "Encontré el Hospital Civil"
   },
   {
     "nodo": "clima",
-    "espera_s": 0.7,
-    "duracion_s": 0.42,
+    "espera_s": 0.6,
+    "duracion_s": 0.15,
     "nota": "Mañana: de 13.5 a 24.8 °C, sin lluvia"
   },
   {
     "nodo": "ubicar",
-    "espera_s": 0.6,
-    "duracion_s": 0.83,
-    "nota": "Encontré el Hospital Civil"
-  },
-  {
-    "nodo": "ubicar",
-    "espera_s": 0.6,
-    "duracion_s": 0.28,
+    "espera_s": 0.5,
+    "duracion_s": 0.14,
     "nota": "Encontré tu punto de partida en Santa Tere"
   },
   {
     "nodo": "ubicar",
-    "espera_s": 0.6,
-    "duracion_s": 2.66,
+    "espera_s": 0.5,
+    "duracion_s": 0.12,
     "nota": "Encontré el Mercado Corona"
   },
   {
     "nodo": "ubicar",
-    "espera_s": 0.6,
-    "duracion_s": 4.0,
+    "espera_s": 0.5,
+    "duracion_s": 3.06,
     "nota": "Ubiqué la CFE en Plaza Patria (aproximada: confírmala si es otra)"
   },
   {
     "nodo": "cercanos",
-    "espera_s": 0.5,
-    "duracion_s": 0.0,
-    "nota": "No hizo falta buscar nada cerca: tus 3 lugares tienen nombre"
+    "espera_s": 1.0,
+    "duracion_s": 0.5,
+    "nota": "Encontré la Farmacia Carrey a 154 m del Hospital Civil"
   },
   {
     "nodo": "matriz",
     "espera_s": 0.9,
-    "duracion_s": 0.73,
-    "nota": "Calculé 12 trayectos en transporte público entre tus lugares."
+    "duracion_s": 1.56,
+    "nota": "Calculé 20 trayectos en transporte público entre tus lugares."
   },
   {
     "nodo": "planificar",
     "espera_s": 1.0,
-    "duracion_s": 0.7,
-    "nota": "Orden: Hospital Civil → CFE → Mercado Corona"
+    "duracion_s": 1.55,
+    "nota": "Orden: Hospital Civil → Farmacia Carrey → CFE → Mercado Corona"
   },
   {
     "nodo": "rutear",
     "espera_s": 1.0,
-    "duracion_s": 0.66,
-    "nota": "Encontré tus 4 trayectos: C123-V2, T15-C06 con C85, Tren Ligero L3 y C123-V1"
+    "duracion_s": 0.8,
+    "nota": "Encontré tus 5 trayectos: C123-V2, a pie, Tren Ligero L3 de ida y vuelta, y C123-V1"
   },
   {
     "nodo": "verificar",
     "espera_s": 0.9,
-    "duracion_s": 0.0,
+    "duracion_s": 0.01,
     "nota": "Todo cuadra: llegas 13 min antes a tu cita en Hospital Civil"
   },
   {

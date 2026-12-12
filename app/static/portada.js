@@ -63,7 +63,7 @@
   const texto = document.getElementById("heroe-texto");
   const resultado = document.getElementById("heroe-resultado");
   if (!texto || !resultado) return;
-  const MENSAJE = "Mañana: cita a las 9:30 en el Hospital Civil, pagar la luz en la CFE de Plaza Patria y comprar fruta en el Mercado Corona.";
+  const MENSAJE = "Mañana: cita a las 9:30 en el Hospital Civil, surtir la receta en una farmacia, pagar la luz en la CFE de Plaza Patria y comprar fruta en el Mercado Corona.";
   const CICLO = 11000;
   window.__heroe = { progreso: 0 }; // recorrido.js dibuja las rutas del héroe con este progreso
   if (reducido) {
