@@ -78,7 +78,7 @@ def test_interpretar_incluye_fechas_locales_en_prompt(monkeypatch):
 
     def fake(system, usuario, modelo):
         capturado["usuario"] = usuario
-        return _interpretacion([])
+        return _interpretacion([_pendiente("t1")])
 
     monkeypatch.setattr(interpretar, "llamar_estructurado", fake)
     interpretar.nodo({"mensaje": "mañana"})
@@ -128,7 +128,7 @@ def test_no_acepta_salida_inventada_y_extrae_la_dicha(monkeypatch):
     import app.nodos.interpretar as interpretar
 
     monkeypatch.setenv("MODO_DEMO", "0")
-    resultado = _interpretacion([])
+    resultado = _interpretacion([_pendiente("t1")])
     monkeypatch.setattr(interpretar, "llamar_estructurado", lambda *args: resultado)
     sin_hora = interpretar.nodo({"mensaje": "Mañana tengo que ir a la clínica"})
     con_hora = interpretar.nodo({"mensaje": "Mañana salgo de Ciudad del Sol en Zapopan a las 8:30"})
@@ -152,3 +152,14 @@ def test_calcula_duracion_hasta_salida_explicita(monkeypatch):
     monkeypatch.setattr(interpretar, "llamar_estructurado", lambda *args: resultado)
     salida = interpretar.nodo({"mensaje": "Llego al hackatón a la 1 y salgo del hackatón a las 6"})
     assert salida["pendientes"][0].duracion_min == 300
+
+
+def test_mensaje_sin_vueltas_avisa(monkeypatch):
+    import pytest
+
+    import app.nodos.interpretar as interpretar
+
+    monkeypatch.setenv("MODO_DEMO", "0")
+    monkeypatch.setattr(interpretar, "llamar_estructurado", lambda *a: _interpretacion([]))
+    with pytest.raises(interpretar.SinVueltas):
+        interpretar.nodo({"mensaje": "hola"})

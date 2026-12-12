@@ -10,11 +10,13 @@ from app.llm import llamar_estructurado
 from app.plan import cargar_plan_demo
 
 
+
+from app.textos import humanizar
+
+
 class SinVueltas(ValueError):
     """El mensaje no trae nada que planear («hola»)."""
 
-
-from app.textos import humanizar
 
 SYSTEM = """Interpreta vueltas para mañana en la ZMG. Devuelve JSON según el esquema.
 Usa fecha indicada o mañana; hora_salida=null si no se dijo. Regresa al origen solo
