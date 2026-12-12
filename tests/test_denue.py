@@ -138,5 +138,8 @@ def test_nombre_sin_clave_de_sucursal():
     assert denue.formato_nombre("OXXO SUC 50CR6 ANDADOR ZARAGOZA GDL") == "OXXO Andador Zaragoza"
     assert denue.formato_nombre("OXXO GAS SUC OBLATOS E09531") == "OXXO Gas Oblatos"
     assert denue.formato_nombre("7 ELEVEN SUC 0291 PABLO NERUDA") == "7-Eleven Pablo Neruda"
-    assert denue.formato_nombre("BANCO DEL BAJIO SUCURSAL CHAPALITA") == "Banco del Bajio Sucursal Chapalita"
+    assert (
+        denue.formato_nombre("BANCO DEL BAJIO SUCURSAL CHAPALITA")
+        == "Banco del Bajio Sucursal Chapalita"
+    )
     assert denue.formato_nombre("UMF NO 46") == "UMF No. 46"
