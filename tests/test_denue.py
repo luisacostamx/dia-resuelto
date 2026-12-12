@@ -143,3 +143,13 @@ def test_nombre_sin_clave_de_sucursal():
         == "Banco del Bajio Sucursal Chapalita"
     )
     assert denue.formato_nombre("UMF NO 46") == "UMF No. 46"
+
+
+def test_sin_numero_de_tienda():
+    from app.herramientas.denue import sin_numero_de_tienda
+
+    assert sin_numero_de_tienda("Office Max 197") == "Office Max"
+    assert sin_numero_de_tienda("Farmacias Guadalajara #1203") == "Farmacias Guadalajara"
+    hgr = "Hospital General Regional No. 46"
+    assert sin_numero_de_tienda(hgr) == hgr
+    assert sin_numero_de_tienda("Farmacia Carrey") == "Farmacia Carrey"

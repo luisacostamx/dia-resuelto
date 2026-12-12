@@ -103,9 +103,15 @@ def formato_nombre(texto: str) -> str:
     return " ".join(palabras)
 
 
+def sin_numero_de_tienda(nombre: str) -> str:
+    """«Office Max 197» → «Office Max»; respeta «Hospital General Regional No. 46»."""
+    limpio = re.sub(r"(?<!\bNo\.)(?<!\bNo)\s+#?\d{1,5}$", "", nombre)
+    return limpio or nombre
+
+
 def _formatear(resultado: dict) -> dict:
     return resultado | {
-        "nombre": formato_nombre(resultado.get("nombre", "")),
+        "nombre": sin_numero_de_tienda(formato_nombre(resultado.get("nombre", ""))),
         "direccion": formato_nombre(resultado.get("direccion", "")),
     }
 
