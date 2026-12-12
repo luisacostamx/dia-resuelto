@@ -25,7 +25,7 @@ ESTATICO = Path(__file__).resolve().parents[1] / "static"
 PLAN = ESTATICO / "demo" / "plan.json"
 SALIDA = ESTATICO / "portada" / "viaje.json"
 OSM = Path("/tmp/osm/osm.json")
-CAJA = (20.632, -103.428, 20.702, -103.328)  # sur, oeste, norte, este
+CAJA = (20.645, -103.425, 20.728, -103.315)  # sur, oeste, norte, este
 ANCHO = 1000.0
 
 _BB = "({},{},{},{})".format(*CAJA)

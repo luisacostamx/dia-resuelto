@@ -68,4 +68,4 @@ def test_lugar_no_encontrado_se_busca_en_maps():
     farmacia = casa.model_copy(update={"nombre": "farmacia", "fuente": "supuesto"})
     assert es_supuesto(farmacia) and not es_supuesto(casa)
     url = buscar_lugar(farmacia, casa)
-    assert "farmacia%20cerca%20de%20Ciudad%20del%20Sol" in url and "query=20." not in url
+    assert "farmacia%20cerca%20de%20colonia%20Santa%20Tere" in url and "query=20." not in url
